@@ -1,6 +1,7 @@
 // Web development lessons, written for this site to match the course's topics in order.
 // A step shows code and asks what it prints; tests run every example to confirm the marked answer.
 import {reactLessons} from './react-lessons-data.js';
+import {moreReactLessons} from './react-lessons-more-data.js';
 import {lessonTasks} from './lesson-tasks.js';
 const p=(say,code,options,answer,because)=>({say,code,options,answer,because});
 const q=(say,ask,options,answer,because,code)=>({say,ask,options,answer,because,code});
@@ -535,6 +536,6 @@ function analyzeArray(numbers) {
  question:'caesarCipher might use a helper that shifts one letter. Should you test that helper directly?',answer:'Usually not. Test the function other code uses. If the helper is wrong, those tests fail too, and you stay free to rewrite the helper without changing any tests.'}
 ];
 webLessons.find(l=>l.task.page).task.setup+=`const __search=async name=>{document.querySelector('#search').value=name;document.querySelector('form').requestSubmit();await new Promise(r=>setTimeout(r,20))};`;
-webLessons.push(...reactLessons);
+webLessons.push(...reactLessons,...moreReactLessons);
 webLessons.forEach(l=>Object.assign(l.task,lessonTasks[l.title]));
 export const solutionFiles=l=>typeof l.task.solution==='string'?{...l.task.files,[Object.keys(l.task.files)[0]]:l.task.solution}:l.task.solution;

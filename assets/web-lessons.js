@@ -3,7 +3,7 @@ import {read,write,esc,$} from './study-store.js';
 import {webLessons,solutionFiles} from './web-lessons-data.js';
 import {techniqueLessons} from './technique-lessons-data.js';
 import {python,pythonTip} from './algorithm-problems.js';
-import {program,pageDocument,readResults,reactDocument,compileReact,babelFile,reactFiles,showValue} from './lesson-runner.js';
+import {program,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
 const section=document.createElement('section');section.className='view';section.id='view-lesson';section.innerHTML='<div id="lessonRoot"></div>';$('mainContent').append(section);
 const root=$('lessonRoot'),save=()=>write(key,saved);
@@ -46,7 +46,8 @@ export function openLesson(title,done,skip){
 function shell(body){
   const l=now.lesson,n=l.steps.length,part=Math.min(record().part,n+1),stage=part<n?0:part-n+(0);
   const names=[['Learn','学ぶ'],['Write it','書く'],['Say it','話す']];
-  root.innerHTML=`<h1>${esc(l.title)}</h1><p class="mute">${esc(l.why)}</p><div class="study-steps lesson-parts">${names.map(([a,b],i)=>`<button class="${(part<n?0:stage+1)===i?'active':''}" data-part="${i?n+i-1:0}">${a} <span lang="ja">${b}</span></button>`).join('')}</div>${body}${now.skip?`<p style="margin-top:28px"><button class="text-link" id="lessonLeave">${esc(now.skip[0])}</button></p>`:''}`;
+  root.innerHTML=`<h1>${esc(l.title)}</h1><p class="mute">${esc(l.why)}</p><div class="study-steps lesson-parts">${names.map(([a,b],i)=>`<button class="${(part<n?0:stage+1)===i?'active':''}" data-part="${i?n+i-1:0}">${a} <span lang="ja">${b}</span></button>`).join('')}</div>${body}${l.words?`<details class="study-hint lesson-words" ${now.words?'open':''}><summary>Words to know <span lang="ja">用語</span></summary><dl>${l.words.map(([a,b])=>`<dt>${inline(a)}</dt><dd>${inline(b)}</dd>`).join('')}</dl></details>`:''}${now.skip?`<p style="margin-top:28px"><button class="text-link" id="lessonLeave">${esc(now.skip[0])}</button></p>`:''}`;
+  root.querySelector('.lesson-words')?.addEventListener('toggle',e=>{if(now)now.words=e.target.open});
   if(now.skip)$('lessonLeave').onclick=()=>{const f=now.skip[1];stopRunning?.();f()};
   root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.part)));
 }
@@ -73,11 +74,11 @@ function task(){
   <textarea id="lessonCode" class="code-editor" aria-label="Code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
   <div class="row" style="margin-top:14px"><button class="button go" id="lessonRun">Check it</button><button class="button secondary" id="lessonReset">Start over</button><button class="button go" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button></div>
   <div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or try it again.':'Press Check it whenever you like. You’ll see what we tried, what it should give, and what your code gave.'}</p></div><div id="lessonPrinted" hidden><p class="mute">What your code printed with ${t.python?'print':'console.log'} during the checks</p><pre id="lessonOutput" class="lesson-code"></pre></div><div id="lessonPage"></div></div></div>`);
-  const box=$('lessonCode');box.value=files()[tab];
+  const box=$('lessonCode');const showFile=()=>{box.value=files()[tab];box.readOnly=!!t.fixed?.includes(tab)};showFile();
   box.oninput=()=>{r.files[tab]=box.value;if(r.passed){r.passed=false;$('lessonNext').hidden=true}save()};
   // Tab indents; Escape then Tab leaves the editor.
-  let escape=false;box.onkeydown=e=>{if(e.key==='Escape'){escape=true;return}if(e.key==='Tab'&&!e.shiftKey&&!escape){e.preventDefault();box.setRangeText(t.python?'    ':'  ',box.selectionStart,box.selectionEnd,'end');box.oninput()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('lessonRun').click()}if(e.key!=='Tab')escape=false};
-  root.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{tab=b.dataset.file;box.value=files()[tab];root.querySelectorAll('[data-file]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  let escape=false;box.onkeydown=e=>{if(e.key==='Escape'){escape=true;return}if(e.key==='Tab'&&!e.shiftKey&&!escape){e.preventDefault();if(box.readOnly)return;box.setRangeText(t.python?'    ':'  ',box.selectionStart,box.selectionEnd,'end');box.oninput()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('lessonRun').click()}if(e.key!=='Tab')escape=false};
+  root.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{tab=b.dataset.file;showFile();root.querySelectorAll('[data-file]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('lessonReset').onclick=()=>{if(!confirm('Replace your code with the starting code?'))return;r.files={};r.passed=false;save();task()};
   $('lessonNext').onclick=()=>jump(l.steps.length+1);
   $('lessonRun').onclick=async()=>{
@@ -109,12 +110,16 @@ function runPython(t,code,call){return new Promise(resolve=>{
 })}
 let babel;
 const loadBabel=()=>babel??=new Promise((ok,no)=>{const s=document.createElement('script');[s.src,s.integrity]=babelFile;s.crossOrigin='anonymous';s.onload=()=>ok(window.Babel);s.onerror=()=>{babel=null;s.remove();no(Error('The React tools could not be loaded. Check your internet connection and try again.'))};document.head.append(s)});
-let libraries;
-const loadReact=()=>libraries??=Promise.all(reactFiles.map(([url,integrity])=>fetch(url,{integrity,signal:AbortSignal.timeout(20000)}).then(r=>{if(!r.ok)throw Error();return r.text()}))).catch(()=>{libraries=null;throw Error('React could not be loaded. Check your internet connection and try again.')});
+const libraries={};
+const loadReact=code=>Promise.all(librariesFor(code).map(([url,integrity])=>libraries[url]??=fetch(url,{integrity,signal:AbortSignal.timeout(20000)}).then(r=>{if(!r.ok)throw Error();return r.text()}).catch(()=>{delete libraries[url];throw Error('React could not be loaded. Check your internet connection and try again.')})));
 async function runPage(t,files){
   if(!t.react)return framePage(checks=>pageDocument({...t,checks},files),t);
-  try{const [babel,react]=await Promise.all([loadBabel(),loadReact()]),compiled=compileReact(babel,files['App.jsx']),parts=[...files['App.jsx'].matchAll(/export\s+(?:function|const|class)\s+(\w+)/g)].map(m=>m[1]);return await framePage(checks=>reactDocument({...t,parts,checks},compiled,react),t)}
-  catch(e){return{error:String(e.message).replace(/^\/?App\.jsx: /,'')}}
+  // In a testing lesson the learner writes the tests. They run on the working component, and on copies with one mistake each.
+  const name=Object.keys(files)[0],code=files[name];
+  try{const [babel,react]=await Promise.all([loadBabel(),loadReact(code)]),compiled=compileReact(babel,code,name),parts=[...code.matchAll(/export\s+(?:function|const|class)\s+(\w+)/g)].map(m=>m[1]),apps={};
+    if(t.mistakes){const app=t.files['App.jsx'];apps.good=compileReact(babel,app);for(const [key,[from,to]] of Object.entries(t.mistakes))apps[key]=compileReact(babel,app.replace(from,()=>to))}
+    return await framePage(checks=>reactDocument({...t,parts,checks},compiled,react,apps),t)}
+  catch(e){return{error:String(e.message).replace(/^\/?App(\.test)?\.jsx: /,'')}}
 }
 function framePage(document_,t){return new Promise(resolve=>{
   const make=()=>{const f=document.createElement('iframe');f.title='Your page';f.sandbox='allow-scripts allow-forms';return f},frame=make();

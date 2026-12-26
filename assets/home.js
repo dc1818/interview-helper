@@ -23,9 +23,9 @@ function lessonStop(t){
 }
 function cardStop(){
   const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,fresh=ready.length-due,s=day();
-  const task=dailyPlan().find(t=>weekdays[t.d].tasks[t.i][3]==='srs'),done=!ready.length||s.cards||!!(task&&completed[task.id]);
+  const task=dailyPlan().find(t=>weekdays[t.d].tasks[t.i][3]==='srs'),cardsDone=!ready.length||s.cards||!!(task&&completed[task.id]),again=resting()?null:Study.dueProblem(),done=cardsDone&&!again,minutes=cardsDone?0:task?.minutes||15;
   if(!ready.length&&!s.cards)change(x=>{x.cards=true});
-  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:(task?.minutes||15)+' min',what:done?'Nothing left for now.':[due&&due+(due===1?' review':' reviews'),fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:[],action:'Start',done,link:allProblems,start:()=>{$('deckFilter').value='due';go('flashcards')}};
+  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:minutes+(again?15:0)+' min',what:done?'Nothing left for now.':[again&&'Solve '+again.title+' again',!cardsDone&&due&&due+(due===1?' review':' reviews'),!cardsDone&&fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:again?[['Solve '+again.title+' from memory','15 min'],...cardsDone?[]:[['Go through your cards',minutes+' min']]]:[],action:'Start',done,link:allProblems,start:()=>{const cards=()=>{$('deckFilter').value='due';go('flashcards')};if(again)Study.reviewProblem(again,cardsDone?()=>go('today'):cards);else cards()}};
 }
 export function stops(){
   const lessons=dashboardLessons().map(lessonStop).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
