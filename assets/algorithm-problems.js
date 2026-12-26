@@ -2,6 +2,7 @@
 // gives: what each input is. rules: what to watch for. why: how the first test gets its answer.
 // tests: [name, inputs, expected]. idea, cost and answer appear after two tries. A test runs every answer.
 const tree='A tree is `None` when it is empty. Otherwise it is a list: `[value, left, right]`, where left and right are trees.';
+const node='A linked list is `None` when it is empty. Otherwise it is `[value, next]`, where next is the rest of the list.',listNode='LeetCode uses a ListNode with .val and .next instead of lists.';
 const list=[
 ['Hash maps',[
 {title:'Two Sum',level:'Easy',goal:'Find two numbers in a list that add up to a target.',
@@ -354,7 +355,215 @@ def solve(values, k):
         for coin in coins:
             if coin <= total:
                 best[total] = min(best[total], best[total - coin] + 1)
-    return best[amount] if best[amount] != float('inf') else -1`}]]];
+    return best[amount] if best[amount] != float('inf') else -1`}]],
+['Big O',[
+{title:'Best Time to Buy and Sell Stock',level:'Easy',goal:'Find the most you could earn by buying once and selling once later.',
+ gives:[['prices','a list of prices, one for each day']],returns:'The largest profit as a number. If you can’t earn anything, return `0`.',rules:['You must buy before you sell.','Checking every pair of days works, but it takes O(n²) time. Try to go through the list once.'],
+ why:'Buy at 1 and sell at 6. The 7 came before the 1.',tests:[['Buy low, sell later',[[7,1,5,3,6,4]],5],['Prices only fall',[[7,6,4,3]],0],['The lowest price is last',[[3,8,1]],5],['One day',[[5]],0],['No days',[[]],0]],
+ hint:'On each day, ask: if I sold today, what would have been the best day to buy? You only need to remember one number for that.',idea:'Remember the lowest price so far. Each day, compare today’s price minus that with the best profit.',cost:'O(n) time and O(1) space.',
+ answer:`def solve(prices):
+    lowest, best = float('inf'), 0
+    for price in prices:
+        lowest = min(lowest, price)
+        best = max(best, price - lowest)
+    return best`},
+{title:'Maximum Subarray',level:'Medium',goal:'Find the largest sum of neighbors in a list.',
+ gives:[['values','a list of whole numbers with at least one item']],returns:'The largest sum, as a number.',rules:['The numbers must be next to each other. One number is enough.','If all numbers are negative, the answer is the largest one.'],
+ why:'4 - 1 + 2 + 1 is 6.',tests:[['Positive and negative',[[-2,1,-3,4,-1,2,1,-5,4]],6],['Only negative',[[-3,-1,-2]],-1],['One number',[[5]],5],['All of them',[[1,2,3]],6],['A gap that isn’t worth crossing',[[5,-9,6]],6]],
+ hint:'At each number, there are two choices: add it to the sum before it, or start again here. When is starting again better?',idea:'Keep the best sum that ends at this number. It is the number alone, or the number plus the sum before it. This is known as Kadane’s algorithm.',cost:'O(n) time and O(1) space. Trying every start and end would take O(n²).',
+ answer:`def solve(values):
+    here = best = values[0]
+    for value in values[1:]:
+        here = max(value, here + value)
+        best = max(best, here)
+    return best`},
+{title:'Product of Array Except Self',level:'Medium',goal:'For each position, multiply all the other numbers.',
+ gives:[['values','a list of at least two whole numbers']],returns:'A list of the same length. Item `i` is the product of everything except `values[i]`.',rules:['Don’t divide. A zero would break it.','Try to do it in O(n) time.'],
+ why:'The first result is 2 × 3 × 4, which is 24.',tests:[['Four numbers',[[1,2,3,4]],[24,12,8,6]],['One zero',[[2,0,3]],[0,6,0]],['Two zeros',[[0,4,0]],[0,0,0]],['Two numbers',[[5,9]],[9,5]],['Negative numbers',[[-1,2,-3]],[-6,3,-2]]],
+ hint:'Everything except position i is what comes before it and what comes after it. Can you work out both parts with two passes?',idea:'Go from left to right and store the product of everything before each position. Then go back from the right and multiply by everything after it.',cost:'O(n) time. Apart from the result, O(1) space.',
+ answer:`def solve(values):
+    result = []
+    before = 1
+    for value in values:
+        result.append(before)
+        before *= value
+    after = 1
+    for i in range(len(values) - 1, -1, -1):
+        result[i] *= after
+        after *= values[i]
+    return result`}]],
+['Sliding window',[
+{title:'Maximum Average Subarray I',level:'Easy',goal:'Find the largest average of k neighbors.',
+ gives:[['values','a list of whole numbers'],['k','how many neighbors to use']],returns:'The largest average, as a number.',rules:['`k` is at least 1, and never larger than the list.','Don’t add up each stretch from the start.'],
+ why:'12 - 5 - 6 + 50 is 51, and 51 / 4 is 12.75.',tests:[['Four neighbors',[[1,12,-5,-6,50,3],4],12.75],['One number',[[5],1],5],['The whole list',[[1,2,3],3],2],['Negative numbers',[[-4,-2,-6],2],-3]],
+ hint:'All stretches have the same length, so the largest average has the largest sum.',idea:'Slide a window of k numbers. Add the new one, take away the old one, and remember the largest sum.',cost:'O(n) time and O(1) space.',
+ answer:`def solve(values, k):
+    total = best = sum(values[:k])
+    for i in range(k, len(values)):
+        total += values[i] - values[i - k]
+        best = max(best, total)
+    return best / k`},
+{title:'Longest Substring Without Repeating Characters',level:'Medium',goal:'Find how long a piece of text can be without repeating a character.',
+ gives:[['text','a string']],returns:'The length of the longest piece, as a number.',rules:['The characters must be next to each other in the text.','Spaces and punctuation are characters too.'],
+ why:'“abc” has three different letters. Every longer piece repeats one.',tests:[['A repeating pattern',['abcabcbb'],3],['All the same',['bbbb'],1],['An empty string',[''],0],['The repeat is behind the window',['abba'],2],['The best is at the end',['aabcd'],4]],
+ hint:'Move the right end one step at a time. When the new character is already in the window, where must the left end go?',idea:'Remember where you last saw each character. If that is inside the window, move the left end just past it. Never move the left end back.',cost:'O(n) time. The space depends on how many different characters there are.',
+ answer:`def solve(text):
+    last = {}
+    left = best = 0
+    for right, letter in enumerate(text):
+        if letter in last and last[letter] >= left:
+            left = last[letter] + 1
+        last[letter] = right
+        best = max(best, right - left + 1)
+    return best`},
+{title:'Longest Repeating Character Replacement',level:'Medium',goal:'Find the longest stretch of one letter you can make by changing at most k letters.',
+ gives:[['text','a string of capital letters'],['k','how many letters you may change']],returns:'The length of the longest stretch, as a number.',rules:['The letters must be next to each other.','You may change fewer than `k` letters.'],
+ why:'Change the first B in “AABA”, and you get four As.',tests:[['One change',['AABABBA',1],4],['Two changes',['ABAB',2],4],['No changes allowed',['AAB',0],2],['An empty string',['',2],0],['Already the same',['CCC',1],3]],
+ hint:'In a window, keep the most common letter and change all the others. How many is that?',idea:'Count the letters in the window. If its length minus the most common count is larger than k, move the left end.',cost:'O(26 × n) time, which is O(n), and O(26) space, which is O(1).',
+ answer:`def solve(text, k):
+    counts = {}
+    left = best = 0
+    for right, letter in enumerate(text):
+        counts[letter] = counts.get(letter, 0) + 1
+        while right - left + 1 - max(counts.values()) > k:
+            counts[text[left]] -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best`}]],
+['Sorting',[
+{title:'Sort Colors',level:'Medium',goal:'Sort a list that contains only 0, 1 and 2.',
+ gives:[['values','a list of 0s, 1s and 2s']],returns:'The sorted list.',rules:['Don’t use `sort` or `sorted`.','LeetCode wants you to change the list itself and return nothing. Here, return it.'],
+ why:'All 0s come first, then the 1s, then the 2s.',tests:[['A mix',[[2,0,2,1,1,0]],[0,0,1,1,2,2]],['Three numbers',[[2,0,1]],[0,1,2]],['No 1s',[[2,2,0]],[0,2,2]],['An empty list',[[]],[]]],
+ hint:'There are only three values. You could count them. Can you also do it in one pass, by swapping 0s to the front and 2s to the back?',idea:'Keep three positions: where the next 0 goes, where you are, and where the next 2 goes. After you swap a 2 to the back, look at the same position again, because the new number hasn’t been checked.',cost:'O(n) time and O(1) space.',
+ answer:`def solve(values):
+    low, i, high = 0, 0, len(values) - 1
+    while i <= high:
+        if values[i] == 0:
+            values[low], values[i] = values[i], values[low]
+            low += 1
+            i += 1
+        elif values[i] == 2:
+            values[high], values[i] = values[i], values[high]
+            high -= 1
+        else:
+            i += 1
+    return values`},
+{title:'Group Anagrams',level:'Medium',goal:'Put words that use exactly the same letters into groups.',
+ gives:[['words','a list of strings in small letters']],returns:'A list of groups. Each group is a list of words.',rules:['Keep the words in the order they came in.','Put the groups in the order of their first word. LeetCode accepts any order.'],
+ why:'“eat”, “tea” and “ate” use the same letters. “tan” and “nat” do too.',tests:[['Three groups',[['eat','tea','tan','ate','nat','bat']],[['eat','tea','ate'],['tan','nat'],['bat']]],['An empty string',[['']],[['']]],['Nothing',[[]],[]],['The same letters, different amounts',[['ab','abb','ba']],[['ab','ba'],['abb']]]],
+ hint:'What do all the words in a group have in common? If you sort the letters of each one, you get the same thing.',idea:'Sort the letters of each word, and use the result as a dictionary key. Words with the same key belong together.',cost:'O(n × k log k) time for n words of up to k letters, and O(n × k) space.',
+ answer:`def solve(words):
+    groups = {}
+    for word in words:
+        key = ''.join(sorted(word))
+        groups.setdefault(key, []).append(word)
+    return list(groups.values())`},
+{title:'3Sum',level:'Medium',goal:'Find every group of three numbers that adds up to zero.',
+ gives:[['values','a list of whole numbers']],returns:'A list of groups such as `[-1, 0, 1]`. If there are none, return `[]`.',rules:['Don’t use the same position twice in a group.','Don’t return the same three numbers twice.','Put the smallest number first in each group, and sort the groups the same way. LeetCode accepts any order.'],
+ why:'-1 - 1 + 2 and -1 + 0 + 1 are both 0.',tests:[['Two groups',[[-1,0,1,2,-1,-4]],[[-1,-1,2],[-1,0,1]]],['Four zeros',[[0,0,0,0]],[[0,0,0]]],['None',[[1,2,3]],[]],['Too few numbers',[[0,0]],[]],['The same pair twice',[[-2,0,0,2,2]],[[-2,0,2]]]],
+ hint:'Sort first. Then choose one number, and look for a pair that completes it, with two pointers.',idea:'For each number, use two pointers on the part after it. Because the list is sorted, equal numbers are neighbors, so you can skip them.',cost:'O(n²) time. Sorting costs O(n log n), which is less.',
+ answer:`def solve(values):
+    values = sorted(values)
+    result = []
+    for i in range(len(values) - 2):
+        if i > 0 and values[i] == values[i - 1]:
+            continue
+        left, right = i + 1, len(values) - 1
+        while left < right:
+            total = values[i] + values[left] + values[right]
+            if total < 0:
+                left += 1
+            elif total > 0:
+                right -= 1
+            else:
+                result.append([values[i], values[left], values[right]])
+                left += 1
+                while left < right and values[left] == values[left - 1]:
+                    left += 1
+    return result`}]],
+['Linked lists',[
+{title:'Reverse Linked List',level:'Easy',goal:'Turn a linked list around.',
+ gives:[['head','the first node, or `None`']],returns:'The first node of the reversed list.',rules:[node,listNode],
+ why:'1 → 2 → 3 becomes 3 → 2 → 1.',tests:[['Three nodes',[[1,[2,[3,null]]]],[3,[2,[1,null]]]],['One node',[[1,null]],[1,null]],['An empty list',[null],null],['Two nodes',[[5,[6,null]]],[6,[5,null]]]],
+ hint:'Before you change where a node points, save the next one in a variable.',idea:'Go along the list with two variables: the node before, and the current one. Turn each pointer around, then move both on.',cost:'O(n) time and O(1) space.',
+ answer:`def solve(head):
+    before = None
+    while head:
+        after = head[1]
+        head[1] = before
+        before, head = head, after
+    return before`},
+{title:'Merge Two Sorted Lists',level:'Easy',goal:'Join two sorted linked lists into one sorted list.',
+ gives:[['first','the first node of a sorted list, or `None`'],['second','the same for the other list']],returns:'The first node of the joined list.',rules:[node,'Both lists start with their smallest value.',listNode],
+ why:'The values come out as 1, 2, 3, 4.',tests:[['They take turns',[[1,[3,null]],[2,[4,null]]],[1,[2,[3,[4,null]]]]],['One is empty',[null,[0,null]],[0,null]],['Both are empty',[null,null],null],['One is longer',[[1,null],[2,[5,[6,null]]]],[1,[2,[5,[6,null]]]]],['Equal values',[[1,null],[1,null]],[1,[1,null]]]],
+ hint:'You don’t know yet which node comes first. A dummy node in front saves you that special case.',idea:'Always attach the smaller of the two first nodes. When one list is empty, attach all of the other.',cost:'O(n + m) time and O(1) space, because it reuses the nodes.',
+ answer:`def solve(first, second):
+    dummy = [0, None]
+    last = dummy
+    while first and second:
+        if first[0] <= second[0]:
+            last[1], first = first, first[1]
+        else:
+            last[1], second = second, second[1]
+        last = last[1]
+    last[1] = first or second
+    return dummy[1]`},
+{title:'Remove Nth Node From End of List',level:'Medium',goal:'Remove the node that is n places from the end.',
+ gives:[['head','the first node'],['n','which node to remove, counted from the end']],returns:'The first node of the list, or `None` if it is empty now.',rules:[node,'`n` = 1 means the last node. `n` is never larger than the list.','Try to go through the list only once.',listNode],
+ why:'4 is second from the end.',tests:[['Second from the end',[[1,[2,[3,[4,[5,null]]]]],2],[1,[2,[3,[5,null]]]]],['The only node',[[1,null],1],null],['The first node',[[1,[2,null]],2],[2,null]],['The last node',[[1,[2,null]],1],[1,null]]],
+ hint:'Use two pointers. If one is n nodes ahead, where is the other when the first reaches the end?',idea:'Start both at a dummy node. Move one ahead by n, then move both until it is at the last node. The other one is just before the node to remove.',cost:'O(n) time and O(1) space.',
+ answer:`def solve(head, n):
+    dummy = [0, head]
+    ahead = behind = dummy
+    for _ in range(n):
+        ahead = ahead[1]
+    while ahead[1]:
+        ahead = ahead[1]
+        behind = behind[1]
+    behind[1] = behind[1][1]
+    return dummy[1]`}]],
+['Recursion',[
+{title:'Fibonacci Number',level:'Easy',goal:'Find a Fibonacci number with a function that calls itself.',
+ gives:[['n','a whole number, 0 or larger']],returns:'The Fibonacci number at position `n`.',rules:['Position 0 is 0, and position 1 is 1.','Every later one is the sum of the two before it.'],
+ why:'The numbers are 0, 1, 1, 2, 3.',tests:[['Position 4',[4],3],['Position 0',[0],0],['Position 1',[1],1],['Position 10',[10],55]],
+ hint:'What are the two cases where you already know the answer? Everything else is two smaller calls.',idea:'Return n for 0 and 1. Otherwise, add the answers for n - 1 and n - 2.',cost:'O(2ⁿ) time, because it solves the same numbers again and again, and O(n) space for the waiting calls. The dynamic programming lesson makes it O(n).',
+ answer:`def solve(n):
+    if n < 2:
+        return n
+    return solve(n - 1) + solve(n - 2)`},
+{title:'Symmetric Tree',level:'Easy',goal:'Say whether the left half of a tree mirrors the right half.',
+ gives:[['root','the tree, or `None`']],returns:'`True` if it is symmetric. Otherwise, `False`.',rules:[tree,'An empty tree is symmetric.','LeetCode uses a TreeNode with .val, .left and .right instead of lists.'],
+ why:'Fold it down the middle: 2 lies on 2, and 3 lies on 3.',tests:[['A mirror',[[1,[2,[3,null,null],null],[2,null,[3,null,null]]]],true],['Both lean the same way',[[1,[2,null,[3,null,null]],[2,null,[3,null,null]]]],false],['Different values',[[1,[2,null,null],[3,null,null]]],false],['An empty tree',[null],true],['One value',[[1,null,null]],true]],
+ hint:'Write a second function that takes two trees and says whether they mirror each other. Which parts must it compare?',idea:'Two trees mirror each other if their values match, the left of one mirrors the right of the other, and the other way around.',cost:'O(n) time. The space is O(height) for the waiting calls.',
+ answer:`def mirror(a, b):
+    if a is None or b is None:
+        return a is b
+    return a[0] == b[0] and mirror(a[1], b[2]) and mirror(a[2], b[1])
+
+def solve(root):
+    return root is None or mirror(root[1], root[2])`},
+{title:'Decode String',level:'Medium',goal:'Unpack a text in which `3[ab]` means “ab” three times.',
+ gives:[['text','a string such as `2[a3[b]]`']],returns:'The unpacked string.',rules:['The number is the count for the brackets right after it. It can have more than one digit.','Brackets can be inside other brackets.','Digits are only used as counts, and the text is always written correctly.'],
+ why:'3[b] is “bbb”, so 2[a3[b]] is “abbb” twice.',tests:[['Brackets inside brackets',['2[a3[b]]'],'abbbabbb'],['Side by side',['3[a]2[bc]'],'aaabcbc'],['Letters outside',['x2[y]z'],'xyyz'],['Two digits',['10[a]'],'aaaaaaaaaa'],['Nothing to unpack',['abc'],'abc']],
+ hint:'What is inside a pair of brackets is the same kind of problem. Let a function read until its closing bracket, and say where it stopped.',idea:'Read one character at a time. At an opening bracket, call the function for the inside, and repeat what it returns. At a closing bracket, return. A stack works too.',cost:'O(length of the result) time and space, for most texts.',
+ answer:`def solve(text):
+    def read(i):
+        result, count = '', 0
+        while i < len(text) and text[i] != ']':
+            if text[i].isdigit():
+                count = count * 10 + int(text[i])
+            elif text[i] == '[':
+                inside, i = read(i + 1)
+                result += inside * count
+                count = 0
+            else:
+                result += text[i]
+            i += 1
+        return result, i
+    return read(0)[0]`}]]];
+// The order they are taught in. The basics that interviews ask about most come first.
+export const techniqueOrder=['Hash maps','Big O','Two pointers','Sliding window','Binary search','Sorting','Linked lists','Stacks','Recursion','Trees','Graphs and grids','Heaps','Intervals','Dynamic programming'];
+list.sort((a,b)=>techniqueOrder.indexOf(a[0])-techniqueOrder.indexOf(b[0]));
 export const problems=list.flatMap(([group,items])=>items.map(p=>({...p,group,url:'https://leetcode.com/problems/'+p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'/',
   starter:`def solve(${p.gives.map(g=>g[0]).join(', ')}):\n    # Write your solution here\n    pass\n`,tests:p.tests.map(([name,args,expected])=>({name,args,expected}))})));
 /** A value written the way Python writes it. */
@@ -366,6 +575,7 @@ export function python(v){
 export function pythonTip(t,name='solve'){
   const e=t.error||'';let m;if(e===`KeyError: '${name}'`)return`There is no function called ${name}. Keep the line that starts with def ${name}.`;
   if(m=e.match(/^NameError: name '(\w+)' is not defined/))return`There is nothing called ${m[1]}. Is it spelled the same way everywhere, and created before you use it?`;
+  if(/^RuntimeError: Too slow/.test(e))return'It still searches the whole list each time. Which kind of collection can answer “is it in there?” at once?';
   if(/^IndexError/.test(e))return'The code asked for a position that isn’t in the list. Check the first and last step of your loop, and the empty list.';
   if(/^RecursionError/.test(e))return'The function kept calling itself. It needs a case where it stops.';if(/^TypeError.*NoneType/.test(e))return'Something here is None. Check for the empty case first.';
   if(!e&&t.actual==='None'&&t.expected!=='None')return'None means nothing came back. Is a return missing?';return'';

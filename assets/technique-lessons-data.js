@@ -1,9 +1,11 @@
 // One short Python lesson for each algorithm technique, before its LeetCode problems. Written for this site.
 // Titles match the groups in algorithm-problems.js. A test runs every example, exercise and answer.
+import {techniqueOrder} from './algorithm-problems.js';
 const s=(say,code,options,answer,because,ask)=>({say,code,options,answer,because,ask});
 const handbook='https://www.techinterviewhandbook.org/algorithms/',docs='https://docs.python.org/3/';
 const lesson=(title,why,read,docsPage,steps,task,question,answer)=>({title,why,steps,question,answer,links:[['the Tech Interview Handbook',handbook+read+'/'],['the Python documentation',docs+docsPage]],
-  task:{...task,python:true,files:{'solution.py':task.starter},checks:task.tests.map(([name,args,expected])=>({name,args,expected}))}});
+  task:{...task,python:true,files:{'solution.py':task.starter},checks:task.tests.map(([name,args,expected,more])=>({name,args,expected,...more}))}});
+const upTo=n=>Array.from({length:n},(_,i)=>i+1);
 const tree='A tree is `None` when it is empty. Otherwise it is `[value, left, right]`.';
 export const techniqueLessons=[
 lesson('Hash maps','Look things up at once, instead of searching for them.','hash-table','library/collections.html',[
@@ -360,5 +362,212 @@ cheapest([1, 100, 1, 1])  # 2`,starter:`def cheapest(costs):
         two = reach[i - 2] + costs[i - 2]
         reach.append(min(one, two))
     return reach[-1]`},
- 'What is dynamic programming, and how do you spot it?','It means solving smaller versions of a problem and reusing their answers. I look for two signs: the best answer is built from the best answers to smaller parts, and the same parts come up again and again. I write the rule for the last choice, set the first answers, and then either cache a recursive function or fill a list.')
-];
+ 'What is dynamic programming, and how do you spot it?','It means solving smaller versions of a problem and reusing their answers. I look for two signs: the best answer is built from the best answers to smaller parts, and the same parts come up again and again. I write the rule for the last choice, set the first answers, and then either cache a recursive function or fill a list.'),
+
+lesson('Big O','Say how much slower your code gets when the input grows. Interviewers ask this after almost every problem.','study-cheatsheet','library/timeit.html',[
+ s('Big O describes how the work grows with the size of the input, n. It isn’t about seconds. Here the inner line runs once for every pair.',
+`steps = 0
+n = 10
+for i in range(n):
+    for j in range(n):
+        steps += 1
+print(steps)`,['20','100','10'],1,'A loop inside a loop gives n × n steps, so this is O(n²). With 20 items it would take 400: twice the input, four times the work.'),
+ s('Halving is the opposite. Count how often you can halve a number before you reach 1.',
+`steps = 0
+n = 1000
+while n > 1:
+    n = n // 2
+    steps += 1
+print(steps)`,['500','100','9'],2,'That is O(log n). A million items take only about 20 steps.'),
+ s('Only the fastest-growing part counts, and constant factors are dropped. Two loops after each other are n + n steps, which is still O(n).',null,['O(n²)','O(n)','O(2n + 5)'],0,'n² + 3n grows like n² when n gets large, so the 3n disappears.','A function takes n² + 3n steps. What is its Big O?'),
+ s('Some lines hide a loop. Searching a list with `in`, slicing it, or `insert(0, x)` can touch every item. In a set, `in` takes about O(1).',null,['O(n), because there is one loop','O(log n)','O(n²), because `in` searches the list each time'],2,'The loop runs n times, and each search can take n steps. With a set it would be O(n).','You loop over n names and check `if name in other_list` each time. Both lists have n names. How slow is that?'),
+ s('Space works the same way: count the extra memory you use. The input itself usually doesn’t count, but waiting function calls do.',null,['O(n) space','O(1) space','O(n²) space'],1,'Three variables stay three variables, however long the list is.','You go through a list with three variables and make no new list. How much extra space is that?')],
+ {goal:'Turn a slow function into a fast one.',todo:['`shared(first, second)` counts how many numbers in `first` are also in `second`. It works, but it takes O(n²) time.','Rewrite it so that it takes O(n) time. The results must stay the same.','A number that appears twice in `first` counts twice.','The last test uses 1,000 numbers and counts how often you compare two of them. The slow version doesn’t pass it.'],
+ note:'It counts comparisons, not seconds, so a slow computer doesn’t matter.',
+ example:`shared([1, 2, 3], [2, 3, 4])  # 2
+shared([5, 5], [5])  # 2`,starter:`def shared(first, second):
+    count = 0
+    for a in first:
+        for b in second:
+            if a == b:
+                count += 1
+                break
+    return count
+`,hint:'The inner loop only asks “is a in second?” Put second into a set before the loop, and the answer comes at once.',
+ tests:[['Some in both',[[1,2,3],[2,3,4]],2],['A number twice',[[5,5],[5]],2],['Nothing in both',[[1],[2]],0],['An empty list',[[],[1]],0],['Fast enough for 1,000 numbers',[upTo(1000),upTo(1000).reverse()],1000,{compares:5000,show:'shared(1,000 numbers, the same ones backwards)'}]],
+ solution:`def shared(first, second):
+    known = set(second)
+    count = 0
+    for a in first:
+        if a in known:
+            count += 1
+    return count`},
+ 'What is Big O, and why do we use it?','It describes how time or memory grows as the input grows, ignoring constant factors and smaller parts. It lets us compare solutions without measuring on one computer. I say what n is, count the nested loops and hidden loops such as searching a list, and give both time and space.'),
+
+lesson('Sliding window','Look at a stretch of a list, and move it along without starting over.','array','tutorial/datastructures.html',[
+ s('A window is a stretch of neighbors in a list. To move it by one, add the new item and take away the one that drops out. You don’t add everything up again.',
+`values = [2, 5, 1, 8]
+total = 2 + 5
+total += values[2] - values[0]
+print(total)`,['8','13','6'],2,'The window was [2, 5] and is now [5, 1]. 7 + 1 - 2 is 6.'),
+ s('A window can also change its size. The right end moves on every time. The left end only catches up when the window breaks a rule. Here the sum may be at most 7.',
+`values = [4, 2, 1, 5]
+left = total = 0
+for right in range(len(values)):
+    total += values[right]
+    while total > 7:
+        total -= values[left]
+        left += 1
+print(left, total)`,['2 6','1 8','0 12'],0,'Adding 5 makes 12, which is too much. Dropping 4 leaves 8, and dropping 2 leaves 6. The window is [1, 5].'),
+ s('There is a loop inside a loop here, but it isn’t O(n²).',null,['O(log n), because the window shrinks','O(n), because each end only moves forward','O(n²), because of the two loops'],1,'Each item enters the window once and leaves at most once. That is at most 2n moves.','How long does the last example take for n numbers?'),
+ s('Windows fit questions about neighbors: the longest, shortest or best stretch that follows a rule.',null,['The longest stretch without a repeated letter','The two largest numbers in a list','Whether two words have the same letters'],0,'Look for the words “substring” or “subarray”, which mean neighbors. If the items don’t have to be next to each other, a window doesn’t help.','Which question fits a sliding window?')],
+ {goal:'Find the largest sum of neighbors.',todo:['Finish `best_sum(values, size)`. `values` is a list of whole numbers, and `size` is how many neighbors to add.','Add up the first `size` numbers. That is your first window.','Then move the window one step at a time: add the new number, and take away the one that drops out.','Return the largest sum you saw. `size` is at least 1, and never larger than the list.'],
+ example:`best_sum([2, 5, 1, 8], 2)  # 9
+best_sum([4, -1, 3], 1)  # 4`,starter:`def best_sum(values, size):
+    total = sum(values[:size])
+    best = total
+    # Move the window from here.
+    return best
+`,hint:'Let i go from size to the end of the list. The new number is values[i], and the one that drops out is values[i - size].',
+ tests:[['Two neighbors',[[2,5,1,8],2],9],['Windows of one',[[4,-1,3],1],4],['The whole list',[[1,2,3],3],6],['Only negative numbers',[[-5,-2,-3],2],-5],['The best is in the middle',[[1,9,9,1,1],2],18]],
+ solution:`def best_sum(values, size):
+    total = sum(values[:size])
+    best = total
+    for i in range(size, len(values)):
+        total += values[i] - values[i - size]
+        best = max(best, total)
+    return best`},
+ 'How does a sliding window make a solution faster?','It keeps the result for one stretch and updates it when an end moves, instead of working it out again. Both ends only move forward, so it takes O(n) time. I use it for the longest, shortest or best substring or subarray that follows a rule.'),
+
+lesson('Sorting','Put things in order, and know what it costs.','sorting-searching','howto/sorting.html',[
+ s('`sorted` gives you a new list. `list.sort()` changes the list itself, and returns `None`. Mixing them up is a common bug.',
+`values = [3, 1, 2]
+result = values.sort()
+print(result, values)`,['[1, 2, 3] [3, 1, 2]','None [1, 2, 3]','[1, 2, 3] [1, 2, 3]'],1,'The list was sorted in place, so there is nothing to return.'),
+ s('A `key` function says what to compare. For more than one rule, return a tuple: Python compares the first part, and looks at the next one only when those are equal.',
+`words = ['pear', 'fig', 'kiwi']
+print(sorted(words, key=lambda w: (len(w), w)))`,["['fig', 'kiwi', 'pear']","['fig', 'pear', 'kiwi']","['kiwi', 'pear', 'fig']"],0,'“fig” is shortest. The other two have the same length, so the alphabet decides.'),
+ s('Python’s sort is stable: items that compare as equal stay in the order they were in.',
+`orders = [('Mia', 2), ('Aki', 1), ('Ken', 2)]
+orders.sort(key=lambda o: o[1])
+print([name for name, _ in orders])`,["['Aki', 'Ken', 'Mia']","['Mia', 'Aki', 'Ken']","['Aki', 'Mia', 'Ken']"],2,'Mia and Ken both have 2, and Mia came first.'),
+ s('Merge sort cuts the list in half until each piece has one item, then joins the sorted pieces. There are about log n rounds of joining, and each one touches all n items.',null,['O(n log n)','O(n)','O(n²)'],0,'Sorting by comparing can’t do better than this in the general case. Quicksort is also O(n log n) on average, but O(n²) when it splits badly.','How long does merge sort take?')],
+ {goal:'Write merge sort yourself.',todo:['Finish `merge_sort(values)`. `values` is a list of numbers.','A list with 0 or 1 items is already sorted, so return it. That part is done.','Cut the list in the middle, and call `merge_sort` on each half.','Join the two sorted halves by always taking the smaller first number.','Return the new list. Don’t use `sort` or `sorted`.'],
+ note:'Joining works as in the two pointers lesson.',
+ example:`merge_sort([3, 1, 2])  # [1, 2, 3]
+merge_sort([5, 5, 1])  # [1, 5, 5]`,starter:`def merge_sort(values):
+    if len(values) < 2:
+        return values
+    middle = len(values) // 2
+    # Sort both halves, then join them.
+`,hint:'left = merge_sort(values[:middle]) and right = merge_sort(values[middle:]). Then use one position for each half, and add what is left over at the end.',
+ tests:[['Three numbers',[[3,1,2]],[1,2,3]],['Equal numbers',[[5,5,1]],[1,5,5]],['An empty list',[[]],[]],['Backwards',[[9,7,5,3,1]],[1,3,5,7,9]],['Negative numbers',[[0,-4,8,-1]],[-4,-1,0,8]]],
+ solution:`def merge_sort(values):
+    if len(values) < 2:
+        return values
+    middle = len(values) // 2
+    left = merge_sort(values[:middle])
+    right = merge_sort(values[middle:])
+    result = []
+    i, j = 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+    return result + left[i:] + right[j:]`},
+ 'Compare merge sort and quicksort.','Both split the problem and take O(n log n) on average. Merge sort always takes that long, is stable, and needs O(n) extra space. Quicksort sorts in place around a pivot, so it needs little memory, but it takes O(n²) if the pivots split badly. A random pivot makes that unlikely. In real code I use the built-in sort.'),
+
+lesson('Linked lists','Follow and change a chain of items, without losing the rest of it.','linked-list','tutorial/classes.html',[
+ s('In a linked list, each item, called a node, holds a value and the way to the next node. On LeetCode a node is an object with `.val` and `.next`.',
+`class Node:
+    def __init__(self, val, next=None):
+        self.val = val
+        self.next = next
+
+head = Node(1, Node(2, Node(3)))
+print(head.next.val, head.next.next.next)`,['2 None','1 3','2 3'],0,'The first node is called the head. After the last node comes `None`.'),
+ s('On this site, a node is a small list, `[value, next]`, so you can see all of it. To go through the chain, keep a variable that moves on.',
+`node = [4, [7, [9, None]]]
+total = 0
+while node:
+    total += node[0]
+    node = node[1]
+print(total)`,['4','3','20'],2,'It visits 4, 7 and 9, and stops at `None`. There are no positions to jump to, so reaching item i takes O(n).'),
+ s('To reverse a chain, turn each arrow around. But when you change where a node points, you lose the rest, unless you saved it first.',
+`before, node = None, [1, [2, None]]
+while node:
+    after = node[1]
+    node[1] = before
+    before, node = node, after
+print(before)`,['[1, [2, None]]','[2, [1, None]]','[2, None]'],1,'`after` keeps the rest of the chain. At the end, `before` is the new head.'),
+ s('Two pointers at different speeds find the middle: when the fast one reaches the end, the slow one is halfway.',null,['They never meet','They meet only at the head','The fast one catches up with the slow one'],2,'Inside the loop, the gap closes by one each step. If there is no loop, the fast one reaches the end. This is the usual way to detect a cycle with O(1) space.','What happens when the chain ends in a loop?'),
+ s('When the head itself might change, put an extra node in front of it. It is often called a dummy node. Then every real node has one before it.',
+`dummy = [0, [5, [6, None]]]
+dummy[1] = dummy[1][1]
+print(dummy[1])`,['[6, None]','[5, [6, None]]','[0, [6, None]]'],0,'We removed the first real node, without a special case. The answer starts after the dummy.')],
+ {goal:'Remove every node with a certain value.',todo:['Finish `remove(head, value)`. `head` is a node, `[value, next]`, or `None` if the chain is empty.','Put a dummy node before the head, so you can remove the head too. That part is done.','Go along the chain. If the next node has the value, skip it by pointing past it. Otherwise, move on.','Return the chain after the dummy node.'],
+ example:`remove([1, [2, [1, None]]], 1)  # [2, None]
+remove([3, None], 3)  # None`,starter:`def remove(head, value):
+    dummy = [0, head]
+    node = dummy
+    # Look at node[1], the next node, until there is none.
+    return head
+`,hint:'Loop while node[1]. If node[1][0] == value, set node[1] = node[1][1] and stay where you are, because the new next node might also have the value. Else, node = node[1].',
+ tests:[['First and last',[[1,[2,[1,null]]],1],[2,null]],['The only node',[[3,null],3],null],['Two in a row',[[1,[5,[5,[2,null]]]],5],[1,[2,null]]],['Not in the chain',[[1,[2,null]],9],[1,[2,null]]],['An empty chain',[null,1],null]],
+ solution:`def remove(head, value):
+    dummy = [0, head]
+    node = dummy
+    while node[1]:
+        if node[1][0] == value:
+            node[1] = node[1][1]
+        else:
+            node = node[1]
+    return dummy[1]`},
+ 'When is a linked list better than an array?','When I add or remove items in places I already hold, because that only changes a pointer and takes O(1). An array has to move the items behind it. But a linked list has no quick way to reach item i, uses extra memory for the pointers, and is harder on the processor’s cache. So arrays are the usual choice.'),
+
+lesson('Recursion','Let a function solve a smaller version of its own problem.','recursion','library/sys.html#sys.setrecursionlimit',[
+ s('A recursive function calls itself. It needs two parts: a base case, where it stops, and a step that gets closer to it.',
+`def total(values):
+    if not values:
+        return 0
+    return values[0] + total(values[1:])
+
+print(total([4, 1, 5]))`,['4','10','0'],1,'It is 4 + total([1, 5]), and so on. The empty list is the base case.'),
+ s('Each call waits for the one it started. Python keeps the waiting calls on the call stack, and finishes the last one first.',
+`def down(n):
+    if n == 0:
+        return
+    down(n - 1)
+    print(n, end=' ')
+
+down(3)`,['3 2 1','1 2 3','3 3 3'],1,'The print comes after the call, so down(3) prints only when down(2) has finished.'),
+ s('Waiting calls need memory. Python stops at about 1,000 calls inside each other by default, with a RecursionError.',null,['O(1)','O(log n)','O(n)'],2,'There are n calls waiting at the deepest point. A loop would use O(1).','A function calls itself once for each of n items. How much space do the calls use?'),
+ s('Trust the smaller call. Assume it returns the right answer for the smaller part, and only decide how to use it. Data that contains itself, such as folders, suits this best.',
+`def size(folder):
+    count = 0
+    for item in folder:
+        count += size(item) if isinstance(item, list) else 1
+    return count
+
+print(size(['a', ['b', 'c'], [['d']]]))`,['3','6','4'],2,'Lists are folders and strings are files. It finds all four files, however deep they are.')],
+ {goal:'Turn a nested list into a flat one.',todo:['Finish `flatten(items)`. `items` is a list. Each item is a number, or another list like it.','Go through the items. Add a number to the result.','For a list, call `flatten` on it, and add everything it returns.','Return one list with all the numbers, in the same order.'],
+ example:`flatten([1, [2, [3]], 4])  # [1, 2, 3, 4]
+flatten([[], [5]])  # [5]`,starter:`def flatten(items):
+    result = []
+    # Look at each item. Is it a list or a number?
+    return result
+`,hint:'isinstance(item, list) tells you whether it is a list. Use result.extend(…) to add several items, and result.append(…) to add one.',
+ tests:[['Lists inside lists',[[1,[2,[3]],4]],[1,2,3,4]],['An empty list inside',[[[],[5]]],[5]],['Already flat',[[1,2]],[1,2]],['Nothing',[[]],[]],['Very deep',[[[[[[7]]]],8]],[7,8]]],
+ solution:`def flatten(items):
+    result = []
+    for item in items:
+        if isinstance(item, list):
+            result.extend(flatten(item))
+        else:
+            result.append(item)
+    return result`},
+ 'When would you use recursion, and what can go wrong?','I use it when the data or problem contains smaller copies of itself, such as trees or nested folders. I write the base case first, then trust the smaller call. Without a base case that is always reached, it never stops. Deep recursion uses O(depth) memory, and Python limits it, so for a long list I would use a loop.')
+].sort((a,b)=>techniqueOrder.indexOf(a.title)-techniqueOrder.indexOf(b.title));

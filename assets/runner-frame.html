@@ -21,11 +21,21 @@ for _file in _payload_data.get("files", []):
     with open(_file["name"], "w") as _f:
         _f.write(_file["text"])
 _results = []
+_compared = [0]
+class _Counted(int):
+    def __eq__(self, other):
+        _compared[0] += 1
+        return int.__eq__(self, other)
+    __hash__ = int.__hash__
 try:
     exec(compile(_payload_data["code"], "your code", "exec"), _scope)
     for _test in _payload_data.get("tests", []):
         try:
             _args = copy.deepcopy(_test["args"])
+            _limit = _test.get("compares")
+            if _limit:
+                _args = [[_Counted(x) for x in a] for a in _args]
+                _compared[0] = 0
             _actual = _scope[_payload_data.get("function") or "solve"](*_args)
             _expected = _test["expected"]
             _ok = _actual == _expected
@@ -40,6 +50,8 @@ try:
                 _ok = sorted(_actual) == sorted(_expected)
             if _title == "Clone Graph":
                 _ok = _ok and _actual is not _args[0] and all(_actual[k] is not _args[0][k] for k in _actual)
+            if _ok and _limit and _compared[0] > _limit:
+                raise RuntimeError("Too slow. The answer is right, but the code compared two numbers " + format(_compared[0], ",") + " times")
             _results.append({"name":_test["name"], "passed":bool(_ok), "actual":repr(_actual)[:1000], "expected":repr(_expected)[:1000]})
         except Exception as e:
             _results.append({"name":_test["name"], "passed":False, "expected":repr(_test["expected"])[:1000], "error":(type(e).__name__ + ": " + str(e))[:2000], "line":([f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "your code"] or [None])[-1]})

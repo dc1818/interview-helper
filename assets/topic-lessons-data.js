@@ -6,14 +6,14 @@ const mdn='https://developer.mozilla.org/en-US/docs/',handbook='https://www.tech
 export const topicPlan=[
  ['How the internet works',['Opening A Web Page','DNS, TCP And UDP','HTTP And HTTPS','Cookies, Sessions, Tokens And CORS']],
  ['Talking about yourself',['Your Introduction','Your First STAR Story']],
+ ['More about yourself',['Explaining Your Project','Conflict, Failure And Your Own Questions']],
  ['Databases',['Joins And Grouping In Practice','Indexes And Query Plans','Normalization','Transactions, And SQL Or NoSQL']],
  ['Operating systems',['Processes And Threads','Memory','Race Conditions, Locks And Deadlock','Concurrency In Python And JavaScript']],
  ['Object-oriented design',['Classes And Interfaces','Composition Or Inheritance','Common Design Patterns','Designing A Parking Lot']],
  ['Security',['Common Attacks','Passwords And Permissions']],
  ['Tools and teamwork',['Git In A Team','Linux','Docker','CI/CD And Cloud','Debugging And Code Review','How Software Teams Work']],
  ['System design',['How To Run The Conversation','Scaling','Caching','Queues','Copies, Shards And Consistency','Designing A URL Shortener','Designing A Chat App']],
- ['AI basics',['How Models Learn']],
- ['More about yourself',['Explaining Your Project','Conflict, Failure And Your Own Questions']]
+ ['AI basics',['How Models Learn']]
 ];
 const words=v=>v.trim().split(/\s+/).filter(Boolean).length,all=v=>Object.values(v).join(' ');
 const short=(v,fields,n)=>fields.filter(([k])=>words(v[k]||'')<n).map(([,label])=>label);

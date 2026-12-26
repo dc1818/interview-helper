@@ -29,7 +29,7 @@ function openAssignmentHere(w,d,i){const a=assignment(w,d,i);if(a.kind==='srs'||
  if(a.kind==='odin'){odinState.done[lessonIndex]=true;persistOdin()}
  if(a.kind==='topic')finishTopic(a.title.replace('Interview topic: ',''));
  if(a.kind==='python'){cs50State.index=Math.min(pythonLessons.length,cs50State.index+1);saveCS50()}
- if(a.kind==='code')localStorage.setItem('interview-helper-code-next-v1',String(Number(localStorage.getItem('interview-helper-code-next-v1')||0)+1));
+ if(a.kind==='code')finishCode(a.title.replace(/^(LeetCode: |Timed practice: )/,''));
  markExtra(a.kind,a.title,date);renderScheduleTasks();go('today');
  };
  // A new technique starts with its lesson, then goes on to the problem.

@@ -32,7 +32,7 @@ export const resultRow=({name,ok,code,did,want,got,tip,mine='Your code gave'},op
     ${code?`<p class="mute">We ran</p><pre class="lesson-code">${esc(code)}</pre>`:`<p class="mute">What we did</p><p>${esc(did)}</p>`}
     <dl><dt>It should give</dt><dd>${esc(want)}</dd><dt>${mine}</dt><dd class="${ok?'':'off'}">${esc(got)}</dd></dl>${tip?`<p class="tip">${esc(tip)}</p>`:''}</details>`;
 function checkRow(c,r,open,call){
-  if(call)return resultRow({name:c.name,ok:r.ok,code:call+'('+c.args.map(python).join(', ')+')',want:python(c.expected),got:r.error?r.error+(r.line?' (line '+r.line+')':''):r.got,tip:r.ok?'':pythonTip({error:r.error,actual:r.got,expected:python(c.expected)},call)},open);
+  if(call)return resultRow({name:c.name,ok:r.ok,code:c.show||call+'('+c.args.map(python).join(', ')+')',want:python(c.expected),got:r.error?r.error+(r.line?' (line '+r.line+')':''):r.got,tip:r.ok?'':pythonTip({error:r.error,actual:r.got,expected:python(c.expected)},call)},open);
   const code=!c.did,want=c.ok||(c.did&&typeof c.want==='string')?c.want:showValue(c.want);
   const tip=r.ok?'':r.error?explain(r.error,code?c.run:'')||c.tip?.('')||'':c.tip?.(r.got)||(r.got!=='undefined'?'':code&&!c.run.endsWith(')')?`${c.run.split('\n').pop()} hasn’t been set.`:'undefined means nothing came back. Is a return missing?');
 return resultRow({name:c.name,ok:r.ok,code:code&&c.run,did:c.did,want,got:r.error?.replace(/^Error: /,'')||r.got,tip},open);
