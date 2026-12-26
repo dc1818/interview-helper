@@ -1,6 +1,7 @@
 // The back-end part of the course: databases, Node and Express. Written for this site, in the order of the course.
 import {q,lesson,sv,on,by,server,sq,sql} from './server-parts.js';
 import {expressLessons} from './server-app-lessons-data.js';
+import {apiLessons} from './server-api-lessons-data.js';
 const pg='https://www.postgresql.org/docs/current/',node='https://nodejs.org/',ex='https://expressjs.com/en/',mdn='https://developer.mozilla.org/en-US/docs/';
 const js=(say,code,options,answer,because)=>({say,code,js:true,options,answer,because});
 const books={cols:'id INTEGER PRIMARY KEY, title TEXT, year INTEGER, copies INTEGER',rows:[[1,'Kitchen',1988,2],[2,'Snow Country',1948,0],[3,'Naomi',1925,1]]};
@@ -320,4 +321,4 @@ export function createApp() {
 `},{fixed:['app.js']}),
  'What is middleware?','A function that runs between the request and the final answer. It gets the request, the response and next. It can change something, answer by itself, or pass on with next. They run in the order in which I add them. Typical uses are logging, reading the body, checking the login and handling errors. Express is basically a list of such functions.')
 ];
-export const serverLessons=[...lessons,...expressLessons];
+export const serverLessons=[...lessons,...expressLessons,...apiLessons];
