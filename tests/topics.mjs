@@ -6,7 +6,7 @@ const setDate=(page,date)=>page.addInitScript(t=>{const Real=window.RealDate||=D
 const sizes=async(page,name)=>{for(const width of [1920,1120,768,390,320]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' overflows at '+width);if(width===1120||width===390)await page.screenshot({path:`${out}/${name}-${width}.png`,fullPage:true})}await page.setViewportSize({width:1120,height:900})};
 async function lesson(page,l,shots){
   assert.equal(await page.locator('#lessonRoot h1').innerText(),l.title);assert.equal(await page.locator('.lesson-words dt').count(),l.words.length);
-  for(const [i,s] of l.steps.entries()){await page.click(`[data-answer="${s.answer}"]`);assert.match(await page.locator('#lessonRoot .soft b').innerText(),/Yes/);if(shots&&!i)await sizes(page,shots+'-learn');await page.click('#lessonNext')}
+  for(const [i,s] of l.steps.entries()){await page.click(`[data-answer="${s.answer}"]`);assert.match(await page.locator('#lessonRoot .desk-because b').innerText(),/Yes/);if(shots&&!i)await sizes(page,shots+'-learn');await page.click('#lessonNext')}
   const check=async()=>{await page.click('#lessonRun');await page.waitForFunction(()=>!document.querySelector('#lessonRun').disabled&&document.querySelector('.test-result'))};
   await check();assert.equal(await page.locator('#lessonNext').isVisible(),false);assert.equal(await page.locator('.test-result[open]').count(),1);if(shots)await sizes(page,shots+'-fail');
   if(l.task.story)for(const [k] of l.task.story)await page.fill('#story-'+k,l.task.solution[k]);else await page.fill('#lessonCode',l.task.solution);

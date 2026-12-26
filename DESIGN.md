@@ -11,6 +11,16 @@ The owner chose this look: a day is a train line, and each task is a stop on it.
 
 Implementation: index.html owns the curriculum and older screens; assets/home.js draws the home page; assets/site.css holds shared styles, assets/study.css the lesson workspaces and assets/station.css the station look. Check desktop, tablet and 320 to 390px phone widths, lesson completion/reload, review rating, saved data, empty states and all secondary views before shipping.
 
+## Work screens
+
+The owner chose "layout B" from mockups, because a long task beside a small editor felt disjointed. assets/desk.js draws the frame for every screen where code or a story is written; use it for new ones.
+
+- The question lies across the top, in columns, and takes at most 42% of the height. Below it, the work and its result are two equal halves. The frame fills the window, and only the text inside a panel scrolls.
+- Hints, help links, words, answers and notes are tabs that change the top panel. They never make the page longer. Hints and help links are left out of the mock interview.
+- "Explain it" appears in the result panel after the checks pass, not before.
+- Learn and Say it are two panels of the same height. Cards show only the card; adding one is behind a link. Math has working and material at the same height, with lists folded.
+- Up to 900px wide, everything stacks and the page scrolls normally. `test:practice-tools` checks the equal halves and that the frame fits.
+
 ## WaniKani
 
 The learner's own account, through the public API. assets/wanikani-core.js has the answer rules, assets/wanikani-api.js the connection, assets/wanikani.js the screens, and assets/wanikani-sample.js a made-up account for trying the screens and for tests.
@@ -50,7 +60,7 @@ Practice extracts individual native PDF questions on demand, with an actual ques
 
 All four math stages use the same orientation: Watch has selection/actions on the left and video on the right; Read and Practice have notes/questions/working on the left and textbook on the right; Review has card creation on the left and the unit checklist on the right. Use the same column proportions and left-first mobile/keyboard order throughout.
 
-A shared Swap sides button reverses all four math stages and saves the preference in `interview-helper-math-layout-v1`. Material defaults to the right. Swap the working panel in DOM order without remounting the video or PDF; retain form values, selected question, page and playback. Reverse column proportions with the panels, and preserve the chosen DOM order when stacked on phones.
+A shared Swap sides button reverses all four math stages and saves the preference in `interview-helper-math-layout-v1`. Material defaults to the right. Swap the working panel in DOM order without remounting the video or PDF; retain form values, selected question, page and playback. Both columns are equally wide on desktop. Preserve the chosen DOM order when stacked on phones.
 
 Playlist order sets lesson order. Selecting a reading never changes the lesson. List every section of a lesson even when it was read earlier, with a read mark. Lectures for a section are one flat list in playlist order; choosing one replaces only the material panel and keeps notes, drafts and page. Read is clipped to the section and stops before its exercises unless the learner browses the whole book.
 

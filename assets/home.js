@@ -3,12 +3,14 @@ import {read,write,esc,$} from './study-store.js';
 import * as wanikani from './wanikani.js';
 import * as japanese from './japanese.js';
 import * as web from './web-lessons.js';
+import * as mock from './mock.js';
+import * as backup from './backup.js';
 import {problems} from './algorithm-problems.js';
 const key='interview-helper-home-v1',green='#3a9d70';
 // Also on the cards stop, because the Algorithms stop is only there three days a week.
 const allProblems=['See all LeetCode problems',()=>window.Study.algorithms()];
 const names={code:['Algorithms','アルゴリズム','AL',green],sql:['SQL','データベース','SQ',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],topic:['Interview topics','面接準備','IT','#b48ad6'],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
-const order=['code','sql','math','python','topic','odin','rust'];
+const order=['mock','code','sql','math','python','topic','odin','rust'];
 let at=null,shown='';
 const day=()=>{const s=read(key,null);return s?.date===localDate()?s:{date:localDate(),skipped:[],cards:false}};
 const change=f=>{const s=day();f(s);write(key,s)};
@@ -28,12 +30,12 @@ function lessonStop(t){
 }
 function cardStop(){
   const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,fresh=ready.length-due,s=day();
-  const task=dailyPlan().find(t=>weekdays[t.d].tasks[t.i][3]==='srs'),cardsDone=!ready.length||s.cards||!!(task&&completed[task.id]),again=resting()?null:Study.dueProblem(),againTime=again?.sql?Study.sqlMinutes(again):15,done=cardsDone&&!again,minutes=cardsDone?0:task?.minutes||15;
+  const task=dailyPlan().find(t=>weekdays[t.d].tasks[t.i][3]==='srs'),cardsDone=!ready.length||s.cards||!!(task&&completed[task.id]),lesson=resting()?null:Study.dueLesson(),again=lesson?{title:lesson}:resting()?null:Study.dueProblem(),againTime=lesson?20:again?.sql?Study.sqlMinutes(again):15,verb=lesson?'Write ':'Solve ',done=cardsDone&&!again,minutes=cardsDone?0:task?.minutes||15;
   if(!ready.length&&!s.cards)change(x=>{x.cards=true});
-  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:minutes+(again?againTime:0)+' min',what:done?'Nothing left for now.':[again&&'Solve '+again.title+' again',!cardsDone&&due&&due+(due===1?' review':' reviews'),!cardsDone&&fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:again?[['Solve '+again.title+' from memory',againTime+' min'],...cardsDone?[]:[['Go through your cards',minutes+' min']]]:[],action:'Start',done,link:allProblems,start:()=>{const cards=()=>{$('deckFilter').value='due';go('flashcards')};if(again)Study.reviewProblem(again,cardsDone?()=>go('today'):cards);else cards()}};
+  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:minutes+(again?againTime:0)+' min',what:done?'Nothing left for now.':[again&&verb+again.title+' again',!cardsDone&&due&&due+(due===1?' review':' reviews'),!cardsDone&&fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:again?[[verb+again.title+' from memory',againTime+' min'],...cardsDone?[]:[['Go through your cards',minutes+' min']]]:[],action:'Start',done,link:allProblems,start:()=>{const cards=()=>{$('deckFilter').value='due';go('flashcards')};const after=cardsDone?()=>go('today'):cards;if(lesson)Study.reviewLesson(lesson,after);else if(again)Study.reviewProblem(again,after);else cards()}};
 }
 export function stops(){
-  const lessons=dashboardLessons().map(lessonStop).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+  const lessons=dashboardLessons().map(t=>t.assignment.kind==='odin'&&!t.complete&&mock.today()?mock.stop():lessonStop(t)).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
   // Without a textbook there is no math lesson yet, so the stop is where it gets added.
   if(!resting()&&Study.needsTextbook()){const [name,ja,code,color]=names.math;lessons.splice(lessons[0]?.id==='code'?1:0,0,{id:'math',name,ja,code,color,time:'5 min',what:'Add your textbook to begin.',parts:[],action:'Add textbook',done:false,start:Study.math})}
   const skipped=day().skipped;
@@ -56,7 +58,7 @@ export function render(){
   if($('homeNext'))$('homeNext').onclick=()=>{at=null;render();$('homeStart')?.focus()};
   if(focus)($(focus)||$('homeRoot').querySelector(`[data-stop="${focus}"]`))?.focus({preventScroll:true});
 }
-window.Home={render,stops};window.WaniKani=wanikani;window.Japanese=japanese;window.WebLessons=web;
-const before=go;go=function(view){if(view!=='wanikani')wanikani.leave();if(view!=='japanese')japanese.leave();if(view!=='lesson')web.leave();before(view);if(view==='today'){render();wanikani.update()}};
+window.Home={render,stops};window.Mock=mock;window.WaniKani=wanikani;window.Japanese=japanese;window.WebLessons=web;
+const before=go;go=function(view){if(view!=='wanikani')wanikani.leave();if(view!=='japanese')japanese.leave();if(view!=='lesson'&&view!=='mock')web.leave();if(view!=='mock')mock.leave();before(view);backup.footer(view);if(view==='today'){render();wanikani.update()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wanikani.update()});
-render();wanikani.update();
+render();backup.footer('today');wanikani.update();
