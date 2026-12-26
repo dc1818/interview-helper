@@ -61,3 +61,28 @@ export function validateSections(sections,pageCount){
  const ids=new Set();
  return sections.map(s=>{const n=String(s.number).trim(),start=Number(s.start),end=Number(s.end);if(!/^\d{1,2}\.\d{1,2}$/.test(n)||ids.has(n)||!String(s.title).trim()||!Number.isInteger(start)||!Number.isInteger(end)||start<1||end<start||end>pageCount)throw Error('Check section numbers, titles and PDF page ranges. Section numbers must be unique.');ids.add(n);const r={id:n,number:n,title:String(s.title).trim(),start,end,exercise:s.exercise?Number(s.exercise):null,answer:s.answer?Number(s.answer):null};if(r.exercise&&(!Number.isInteger(r.exercise)||r.exercise<start||r.exercise>end))throw Error('Exercise pages must lie within their section.');if(r.answer&&(!Number.isInteger(r.answer)||r.answer<1||r.answer>pageCount))throw Error('Answer pages must be valid PDF pages.');if(s.optional&&Number.isInteger(s.optional.start)&&Number.isInteger(s.optional.end)&&s.optional.start>=1&&s.optional.end>=s.optional.start&&s.optional.end<=pageCount)r.optional=s.optional;return r;});
 }
+// Every lecture that teaches a section, in playlist order. Loose background mentions are left out.
+export function sectionVideos(course,section){
+ return course.videos.filter(v=>!v.course_intro&&!v.course_outro&&[v.primary_match,...(v.coverage_matches||[])].some(m=>m&&m.scope!=='chapter'&&(m===v.primary_match||m.required_study_target||m.relationship==='primary'||m.coverage_strength==='direct')&&(normal(m.section_title)===normal(section.title)||(m.section_number===section.number&&normal(section.title).includes(normal(m.section_title))))));
+}
+// Clip a reading to its own heading and to the start of its exercises (or the next heading).
+// `pages` holds the first and last native pages; top/bottom are fractions of the page height.
+export function readingRange(pages,section){
+ const text=s=>String(s.text).replace(/\s+/g,' ').trim(),lastNumber=section.exercise||section.end;
+ const first=pages.find(p=>p.number===section.start),last=pages.find(p=>p.number===lastNumber);
+ const range={first:section.start,last:lastNumber,top:0,bottom:1};
+ const own=first?.spans.filter(s=>s.size>=14&&s.x<first.width*.46&&(text(s)===section.number||text(s).startsWith(section.number+' '))).sort((a,b)=>b.size-a.size)[0];
+ if(own)range.top=Math.max(0,(own.y-6)/first.height);
+ if(!last)return range;
+ const after=own&&last===first?own.bottom:0;
+ const stop=last.spans.filter(s=>{
+  const t=text(s),number=t.match(/^(\d{1,2}\.\d{1,2})(?:\s+[^\d].*)?$/);
+  if(s.y<=Math.max(50,after))return false;
+  return (s.size>=11&&/^(?:\d{1,2}\.\d{1,2}\s+)?Exercises$|^(?:Key Terms and Results|Review Questions|Supplementary Exercises)$/i.test(t))||(s.size>=16&&number&&number[1]!==section.number);
+ }).sort((a,b)=>a.y-b.y)[0];
+ if(!stop)return range;
+ const hasReading=last.spans.some(s=>s.y>50&&s.baseline<stop.y);
+ if(hasReading||lastNumber===section.start)range.bottom=Math.max(range.top+.02,(stop.y-4)/last.height);
+ else range.last=lastNumber-1;
+ return range;
+}

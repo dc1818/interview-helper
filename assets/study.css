@@ -16,3 +16,6 @@
 .question-snippets[hidden]{display:none}
 
 .solution-scroll{max-width:100%;max-height:650px;overflow:auto}.solution-scroll:has([hidden]){display:none}.solution-scroll .question-snippets{max-width:none;box-sizing:border-box;margin:8px 0}.official-answer .page-text:empty{display:none}#solutionZoomControls[hidden]{display:none}
+
+/* Lesson readings and rewatchable lectures beside the textbook. */
+.lesson-links{margin-top:24px;border-top:1px solid var(--line);padding-top:6px}.lesson-links h3{margin:16px 0 10px}.rewatch-actions{margin:0 0 18px}.pdf-scroll canvas.dark-page{filter:invert(.9) hue-rotate(180deg)}

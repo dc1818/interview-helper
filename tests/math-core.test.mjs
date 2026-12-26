@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildSections,validateSections,groupCourse} from '../assets/math-core.js';
+import {buildSections,validateSections,groupCourse,sectionVideos,readingRange} from '../assets/math-core.js';
 import {problems} from '../assets/practice-data.js';
 const course=JSON.parse(readFileSync(new URL('../assets/math-course.json',import.meta.url)));
 test('recovered playlist keeps all 85 unique videos in exact order',()=>{assert.equal(course.videos.length,85);assert.equal(new Set(course.videos.map(v=>v.youtube_video_id)).size,85);assert.deepEqual(course.videos.map(v=>v.playlist_index),Array.from({length:85},(_,i)=>i+1));});
@@ -16,4 +16,17 @@ test('bookmarks preserve shared exercise pages and keep chapter material separat
  const sections=buildSections(pages,bookmarks);
  assert.equal(sections.length,2);assert.deepEqual(sections.map(s=>[s.start,s.end,s.exercise,s.answer]),[[2,4,3,7],[4,5,5,8]]);
  assert.deepEqual(sections[1].optional,{start:5,end:6});assert.deepEqual(validateSections(sections,8)[1].optional,{start:5,end:6});
+});
+test('section videos follow playlist order, include direct coverage and never a contextual mention',()=>{
+ const list=sectionVideos(course,{number:'2.1',title:'Sets'});assert.ok(list.length>1);assert.ok(list.every((v,i)=>!i||v.playlist_index>list[i-1].playlist_index));
+ const boolean=sectionVideos(course,{number:'12.1',title:'Boolean Functions'});assert.ok(!boolean.some(v=>v.playlist_index===21));
+});
+const span=(text,y,size=10,x=50)=>({text,x,y,size,baseline:y+size*.82,bottom:y+size});
+test('a reading is clipped to its heading and the start of its exercises',()=>{
+ const page=(number,spans)=>({number,width:600,height:800,spans});
+ const pages=[page(4,[span('1.1 First',400,18),span('old exercise',200)]),page(6,[span('1.1 First',30),span('last paragraph',100),span('Exercises',300,14)])];
+ const r=readingRange(pages,{number:'1.1',start:4,exercise:6,end:8});assert.equal(r.first,4);assert.equal(r.last,6);assert.equal(r.top,394/800);assert.equal(r.bottom,296/800);
+ const none=readingRange([pages[0],page(6,[span('Exercises',60,14),span('1. question',90)])],{number:'1.1',start:4,exercise:6,end:8});assert.equal(none.last,5);assert.equal(none.bottom,1);
+ const next=readingRange([pages[0],page(5,[span('body',90),span('1.2',500,18)])],{number:'1.1',start:4,exercise:null,end:5});assert.equal(next.bottom,496/800);
+ assert.deepEqual(readingRange([page(4,[]),page(6,[])],{number:'1.1',start:4,exercise:6,end:8}),{first:4,last:6,top:0,bottom:1});
 });
