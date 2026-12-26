@@ -10,6 +10,7 @@
     "test:web-lessons": "node tests/web-lessons.mjs",
     "test:algorithms": "node tests/algorithms.mjs",
     "test:sql": "node tests/sql.mjs",
+    "test:practice-tools": "node tests/practice-tools.mjs",
     "test:topics": "node tests/topics.mjs",
     "test:web-gaps": "node tests/web-gaps.mjs",
     "test:server-lessons": "node tests/server-lessons.mjs",

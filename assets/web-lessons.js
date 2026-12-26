@@ -8,6 +8,8 @@ import {techniqueLessons} from './technique-lessons-data.js';
 import {topicLessons,topicPlan} from './topic-lessons-data.js';
 import {otherRows,sqlJob,sqlTip,tablesHtml} from './sql-tasks.js';
 import {python,pythonTip} from './algorithm-problems.js';
+import {lessonHelp,helpHtml} from './help-links.js';
+import * as returning from './lesson-reviews.js';
 import {program,serverProgram,readPage,needsSql,sqlFile,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
 const section=document.createElement('section');section.className='view';section.id='view-lesson';section.innerHTML='<div id="lessonRoot"></div>';$('mainContent').append(section);
@@ -18,7 +20,27 @@ export const hasLesson=title=>!!find(title);
 export const known=title=>!!(saved[title]?.known||saved[title]?.finished);
 export function markKnown(title){(saved[title]??={part:0,files:{},tries:0,passed:false,reason:''}).known=true;save()}
 let now=null,stopRunning=null;
-const record=()=>saved[now.lesson.title]??={part:0,files:{},tries:0,passed:false,reason:''};
+// An exercise that comes back has its own record, so the first solution stays as it was.
+const again='again: ',nameOf=()=>(now.again?again:'')+now.lesson.title;
+const record=()=>saved[nameOf()]??={part:0,files:{},tries:0,passed:false,reason:''};
+const returnKey='interview-helper-lesson-reviews-v1';let returns=read(returnKey,{});
+const keepReturns=next=>{if(next!==returns){returns=next;write(returnKey,returns)}};
+/** The exercise that has waited longest, or null. Lessons finished before there were reviews get their first date here. */
+export function dueLesson(){
+  const today=localDate();for(const [t,r] of Object.entries(saved))if(r.finished&&!returns[t])keepReturns(returning.finished(returns,t,today,!r.tries));
+  const t=Object.keys(returns).filter(t=>find(t)&&returns[t].due&&returns[t].due<=today).sort((a,b)=>returns[a].due<returns[b].due?-1:1)[0];
+  return t?{title:t,pressing:returning.pressing(returns[t],today)}:null;
+}
+/** Write it again with an empty editor, then say it aloud. Going back to the explanation or the answer counts as help. */
+export function repeatLesson(title,done){
+  leave();go('lesson');const lesson=find(title);now={lesson,again:true,done:()=>{
+    const alone=!saved[again+title]?.helped;delete saved[again+title];save();keepReturns(returning.again(returns,title,localDate(),alone));const r=returns[title];
+    toast((alone?'Done from memory. ':'Good practice. ')+(r.known?'You know this one now, so it won’t come back.':`It comes back in ${returning.gaps[r.step]} days.`));done();
+  }};
+  const r=record();if(!r.begun){r.begun=true;r.part=lesson.steps.length;save()}draw();
+}
+/** Finished lessons with their question, for the mock interview. */
+export const finishedLessons=()=>Object.keys(saved).filter(t=>saved[t].finished).map(find).filter(Boolean).map(l=>({title:l.title,question:l.question,answer:l.answer,story:!!l.task.story}));
 export const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const steps=list=>list.map(x=>Array.isArray(x)?`<li>${inline(x[0])}<ul>${x[1].map(y=>`<li>${inline(y)}</li>`).join('')}</ul></li>`:`<li>${inline(x)}</li>`).join('');
 /** What to do, in order, and what it looks like when it works. */
@@ -52,12 +74,12 @@ export function openLesson(title,done,skip){
 function shell(body){
   const l=now.lesson,n=l.steps.length,part=Math.min(record().part,n+1),stage=part<n?0:part-n+(0);
   const names=[['Learn','学ぶ'],['Write it','書く'],['Say it','話す']];
-  root.innerHTML=`<h1>${esc(l.title)}</h1><p class="mute">${esc(l.why)}</p><div class="study-steps lesson-parts">${names.map(([a,b],i)=>`<button class="${(part<n?0:stage+1)===i?'active':''}" data-part="${i?n+i-1:0}">${a} <span lang="ja">${b}</span></button>`).join('')}</div>${body}${l.words?`<details class="study-hint lesson-words" ${now.words?'open':''}><summary>Words to know <span lang="ja">用語</span></summary><dl>${l.words.map(([a,b])=>`<dt>${inline(a)}</dt><dd>${inline(b)}</dd>`).join('')}</dl></details>`:''}${now.skip?`<p style="margin-top:28px"><button class="text-link" id="lessonLeave">${esc(now.skip[0])}</button></p>`:''}`;
+  root.innerHTML=`<h1>${esc(l.title)}</h1><p class="mute">${now.again?'You wrote this before. Try it again from memory.':esc(l.why)}</p><div class="study-steps lesson-parts">${names.map(([a,b],i)=>`<button class="${(part<n?0:stage+1)===i?'active':''}" data-part="${i?n+i-1:0}">${a} <span lang="ja">${b}</span></button>`).join('')}</div>${body}${l.words?`<details class="study-hint lesson-words" ${now.words?'open':''}><summary>Words to know <span lang="ja">用語</span></summary><dl>${l.words.map(([a,b])=>`<dt>${inline(a)}</dt><dd>${inline(b)}</dd>`).join('')}</dl></details>`:''}${now.skip?`<p style="margin-top:28px"><button class="text-link" id="lessonLeave">${esc(now.skip[0])}</button></p>`:''}`;
   root.querySelector('.lesson-words')?.addEventListener('toggle',e=>{if(now)now.words=e.target.open});
   if(now.skip)$('lessonLeave').onclick=()=>{const f=now.skip[1];stopRunning?.();f()};
   root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.part)));
 }
-function jump(part){stopRunning?.();record().part=part;save();draw();focusTop()}
+function jump(part){stopRunning?.();const r=record();r.part=part;if(now.again&&part<now.lesson.steps.length&&!r.passed)r.helped=true;save();draw();focusTop()}
 function draw(){const l=now.lesson,part=record().part;if(part<l.steps.length)step(l.steps[part],part);else if(part===l.steps.length)task();else say()}
 
 function step(s,i){
@@ -75,7 +97,7 @@ function step(s,i){
 /** The learner writes about themselves. Only simple things are checked, and the page says so. */
 function storyTask(){
   const l=now.lesson,t=l.task,r=record(),values=()=>Object.fromEntries(t.story.map(([k])=>[k,r.files[k]||'']));
-  shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}<details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details>
+  shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}<details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details>${helpHtml(lessonHelp(l)).replace('Stuck on the syntax?','Not sure what to write?')}
   <details class="study-hint" id="lessonSolution"><summary>See an example</summary><p class="mute">This person is made up. Use your own story.</p>${t.story.map(([k,label])=>`<p><b>${esc(label)}:</b> ${esc(t.solution[k])}</p>`).join('')}</details></div>
   <div>${t.story.map(([k,label,ask])=>`<label for="story-${k}"><b>${esc(label)}</b><br><span class="mute">${esc(ask)}</span></label><textarea id="story-${k}" data-story="${k}" class="story-part">${esc(r.files[k]||'')}</textarea>`).join('')}
   <div class="row" style="margin-top:14px"><button class="button go" id="lessonRun">Check it</button><button class="button go" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button></div><div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or change it.':'We count words and look for a few simple things.'}</p></div></div></div>`);
@@ -92,10 +114,11 @@ function task(){
   const l=now.lesson,t=l.task,r=record(),names=Object.keys(t.files),answer=solutionFiles(l);let tab=names.find(n=>answer[n]!==t.files[n])||names[0]; // open the file that has to change
   const files=()=>({...t.files,...r.files}),page=t.page,call=t.sql?'sql':t.python&&t.starter.match(/def (\w+)/)[1];
   shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}
-  <details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details><details class="study-hint" id="lessonSolution" ${r.tries<2&&!r.passed?'hidden':''}><summary>Show one answer</summary>${Object.entries(solutionFiles(l)).filter(([n,c])=>c!==t.files[n]).map(([n,c])=>`<p class="mute">${n}</p><pre class="lesson-code">${esc(c)}</pre>`).join('')}</details></div><div>${names.length>1?`<div class="tabs" role="group" aria-label="Files">${names.map(n=>`<button data-file="${n}" aria-pressed="${n===tab}">${n}</button>`).join('')}</div>`:`<p class="mute" style="margin-bottom:8px">${names[0]}</p>`}
+  <details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details>${helpHtml(lessonHelp(l))}<details class="study-hint" id="lessonSolution" ${r.tries<2&&!r.passed?'hidden':''}><summary>Show one answer</summary>${Object.entries(solutionFiles(l)).filter(([n,c])=>c!==t.files[n]).map(([n,c])=>`<p class="mute">${n}</p><pre class="lesson-code">${esc(c)}</pre>`).join('')}</details></div><div>${names.length>1?`<div class="tabs" role="group" aria-label="Files">${names.map(n=>`<button data-file="${n}" aria-pressed="${n===tab}">${n}</button>`).join('')}</div>`:`<p class="mute" style="margin-bottom:8px">${names[0]}</p>`}
   <textarea id="lessonCode" class="code-editor" aria-label="Code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
   <div class="row" style="margin-top:14px"><button class="button go" id="lessonRun">Check it</button><button class="button secondary" id="lessonReset">Start over</button><button class="button go" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button></div>
   <div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or try it again.':'Press Check it whenever you like. You’ll see what we tried, what it should give, and what your code gave.'}</p></div><div id="lessonPrinted" hidden><p class="mute">What your code printed with ${t.python?'print':'console.log'} during the checks</p><pre id="lessonOutput" class="lesson-code"></pre></div><div id="lessonPage"></div></div></div>`);
+  $('lessonSolution').ontoggle=()=>{if(now?.again&&!r.passed&&$('lessonSolution').open){r.helped=true;save()}};
   const box=$('lessonCode');const showFile=()=>{box.value=files()[tab];box.readOnly=!!t.fixed?.includes(tab)};showFile();
   box.oninput=()=>{r.files[tab]=box.value;if(r.passed){r.passed=false;$('lessonNext').hidden=true}save()};
   // Tab indents; Escape then Tab leaves the editor.
@@ -134,7 +157,7 @@ function showAnswer(t,html){
   const p=document.createElement('p'),f=document.createElement('iframe');p.className='mute';p.textContent='What your server sends for GET '+t.preview;
   f.title='Your page';f.sandbox='';f.srcdoc='<!doctype html><style>:root{color-scheme:dark}body{background:#17191c;color:#eee;font-family:sans-serif;padding:16px}a{color:#8ec5ff}</style>'+html;place.append(p,f);
 }
-function runPython(t,code,call){return new Promise(resolve=>{
+export function runPython(t,code,call){return new Promise(resolve=>{
   const frame=document.createElement('iframe');frame.hidden=true;frame.sandbox='allow-scripts';frame.src='assets/runner-frame.html';let timer;
   const end=r=>{clearTimeout(timer);removeEventListener('message',hear);frame.remove();stopRunning=null;resolve(r)},limit=(ms,error)=>{clearTimeout(timer);timer=setTimeout(()=>end({error}),ms)};
   const hear=e=>{if(e.source!==frame.contentWindow)return;const d=e.data;
@@ -183,10 +206,10 @@ function say(){
   ${l.task.home?`<details class="study-hint" id="lessonHome"><summary>Build it on your computer, when you have time</summary><ol>${steps(l.task.home)}</ol></details>`:''}<p class="small-text" style="margin-top:32px">Want to read more? ${(l.links||[['The Odin Project lesson',l.url],['the reference',l.more]]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' and ')}. You don’t need them to finish.</p></div>`);
   $('lessonReason').oninput=()=>{r.reason=$('lessonReason').value;save()};
   $('lessonShow').onclick=()=>{
-    if(!open){open=true;$('lessonAnswer').innerHTML=`<div class="soft" style="margin-top:20px"><p class="mute" style="margin:0 0 6px">${l.task.story?'How to use your text':'One good answer'}</p><p style="margin:0">${inline(l.answer)}</p>${l.task.story?l.task.story.map(([k,label])=>`<p style="margin:14px 0 0"><b>${esc(label)}:</b> ${esc(r.files[k]||'')}</p>`).join(''):''}</div>${r.card?'':'<label class="row" style="margin-top:16px"><input type="checkbox" id="lessonCard" checked> Ask me this again in my cards</label>'}`;$('lessonShow').textContent=r.passed?'Finish lesson':'Go to the exercise';return}
+    if(!open){open=true;$('lessonAnswer').innerHTML=`<div class="soft" style="margin-top:20px"><p class="mute" style="margin:0 0 6px">${l.task.story?'How to use your text':'One good answer'}</p><p style="margin:0">${inline(l.answer)}</p>${l.task.story?l.task.story.map(([k,label])=>`<p style="margin:14px 0 0"><b>${esc(label)}:</b> ${esc(r.files[k]||'')}</p>`).join(''):''}</div>${r.card||now.again?'':'<label class="row" style="margin-top:16px"><input type="checkbox" id="lessonCard" checked> Ask me this again in my cards</label>'}`;$('lessonShow').textContent=r.passed?now.again?'Finish':'Finish lesson':'Go to the exercise';return}
     if(!r.passed)return jump(l.steps.length);
     if($('lessonCard')?.checked&&!r.card)r.card=Study.addCard(l.question,l.task.story?l.task.story.map(([k,label])=>label+': '+r.files[k]).join('\n\n'):l.answer,l.category||(l.task.python?'Algorithms':'Software'));
-    r.finished=r.known=true;save();now.done();
+    if(!now.again){r.finished=r.known=true;keepReturns(returning.finished(returns,l.title,localDate(),!r.tries))}save();now.done();
   };
 }
 
