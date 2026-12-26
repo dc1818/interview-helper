@@ -1,0 +1,21 @@
+// Runs every answer with the site's own Python checking code. Needs Python on this computer.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {spawnSync} from 'node:child_process';
+import {problems,python,pythonTip} from '../assets/algorithm-problems.js';
+const frame=fs.readFileSync(new URL('../assets/runner-frame.html',import.meta.url),'utf8'),checker=frame.match(/runPythonAsync\(`([\s\S]*?)`\)/)[1].trimEnd();
+const exe=['python','python3'].find(p=>spawnSync(p,['--version']).status===0);
+function run(jobs){const body=checker.split('\n');body[body.length-1]='print(json.dumps(_result))';
+  const code='import json,sys\nsource='+JSON.stringify(body.join('\n'))+'\nfor job in json.load(sys.stdin):\n    exec(source,{"_payload":json.dumps(job)})\n';
+  const r=spawnSync(exe,['-X','utf8','-c',code],{input:JSON.stringify(jobs),encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n').map(x=>JSON.parse(x))}
+test('27 problems, each fully described and linked',()=>{assert.equal(problems.length,27);assert.equal(new Set(problems.map(p=>p.url)).size,27);
+  const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').replace(/\r/g,''),sets=Function(index.slice(index.indexOf('const codingSets=['),index.indexOf('];',index.indexOf('const codingSets=['))+2)+'return codingSets')();assert.deepEqual([...new Set(sets.flat())],problems.map(p=>p.title));
+  for(const p of problems){assert.ok(p.goal&&p.returns&&p.rules.length&&p.why&&p.hint&&p.idea&&p.cost,p.title);assert.ok(p.tests.length>=3,p.title);assert.match(p.url,/problems\/[a-z0-9-]+\/$/);for(const t of p.tests)assert.equal(t.args.length,p.gives.length,p.title)}});
+test('every answer passes, every starter fails',{skip:!exe&&'Python is not installed'},()=>{
+  run(problems.map(p=>({title:p.title,tests:p.tests,code:p.answer}))).forEach((r,i)=>{assert.equal(r.error,undefined,r.error);assert.deepEqual(r.tests.filter(t=>!t.passed),[],problems[i].title);assert.equal(r.tests.length,problems[i].tests.length)});
+  run(problems.map(p=>({title:p.title,tests:p.tests,code:p.starter}))).forEach((r,i)=>assert.ok(r.tests.some(t=>!t.passed),problems[i].title));
+});
+test('mistakes get a line number and plain advice',{skip:!exe&&'Python is not installed'},()=>{const p=problems[0],one=code=>run([{title:p.title,tests:p.tests,code}])[0];
+  const bad=one('def solve(values, target):\n    return valeus[0]').tests[0];assert.equal(bad.line,2);assert.match(pythonTip(bad),/nothing called valeus/);
+  assert.match(pythonTip(one('x = 1').tests[0]),/no function called solve/);assert.match(pythonTip(one(p.starter).tests[0]),/return missing/);
+  const syntax=one('def solve(values, target)\n    pass');assert.match(syntax.error,/line 1/);assert.doesNotMatch(syntax.error,/_payload/);
+  const clone=problems.find(p=>p.title==='Clone Graph');assert.equal(run([{title:clone.title,tests:clone.tests,code:'def solve(graph):\n    return graph.copy()'}])[0].tests[0].passed,false)});
+test('values are written the Python way',()=>assert.equal(python([null,true,'a',{b:[1]}]),"[None, True, 'a', {'b': [1]}]"));

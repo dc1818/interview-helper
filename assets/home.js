@@ -15,7 +15,7 @@ function lessonStop(t){
   const a=t.assignment,[name,ja,code,color]=names[a.kind]||['Practice','練習','PR',green],timed=/^Timed practice: /.test(a.title);
   const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |Timed practice: )/,'');
   const parts=a.kind!=='code'?[]:timed?[['Solve it with a timer','25 min'],['Write down how it went','5 min']]:[['Try it on your own','30 min'],['Test it and explain it','15 min']];
-  return{id:a.kind,name,ja,code,color,time:t.minutes+' min',what:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
+  return{id:a.kind,name,ja,code,color,time:t.minutes+' min',what:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:a.kind==='code'?['See all LeetCode problems',()=>window.Study.algorithms()]:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
 }
 function cardStop(){
   const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,fresh=ready.length-due,s=day();

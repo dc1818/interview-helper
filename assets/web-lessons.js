@@ -9,7 +9,7 @@ const find=title=>webLessons.find(l=>l.title===title);
 export const hasLesson=title=>!!find(title);
 let now=null,stopRunning=null;
 const record=()=>saved[now.lesson.title]??={part:0,files:{},tries:0,passed:false,reason:''};
-const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+export const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const steps=list=>list.map(x=>Array.isArray(x)?`<li>${inline(x[0])}<ul>${x[1].map(y=>`<li>${inline(y)}</li>`).join('')}</ul></li>`:`<li>${inline(x)}</li>`).join('');
 /** What to do, in order, and what it looks like when it works. */
 const instructions=t=>`<p class="lesson-say">${inline(t.goal)}</p><h2>What to do</h2><ol>${steps(t.todo)}</ol>${t.note?`<p class="mute">${inline(t.note)}</p>`:''}${t.example?`<h2>When it works</h2><pre class="lesson-code">${esc(t.example).replace(/\/\/ .*$/gm,'<span class="gives">$&</span>')}</pre>`:''}${t.look?`<h2>${esc(t.lookTitle||'When it works')}</h2>${t.lookCode?`<pre class="lesson-code">${esc(t.look[0])}</pre>`:`<ul>${steps(t.look)}</ul>`}`:''}`;
@@ -21,12 +21,14 @@ function explain(error,code){
   if(m=error.match(/^TypeError: (\S+) is not a constructor/))return`${m[1]} isn’t a class yet.`;
   return'';
 }
+/** One check: what was run or done, what it should give, what the code gave, and advice. */
+export const resultRow=({name,ok,code,did,want,got,tip},open)=>`<details class="test-result ${ok?'passed':'failed'}" ${open?'open':''}><summary><strong>${ok?'✓':'×'} ${esc(name)}</strong></summary>
+    ${code?`<p class="mute">We ran</p><pre class="lesson-code">${esc(code)}</pre>`:`<p class="mute">What we did</p><p>${esc(did)}</p>`}
+    <dl><dt>It should give</dt><dd>${esc(want)}</dd><dt>Your code gave</dt><dd class="${ok?'':'off'}">${esc(got)}</dd></dl>${tip?`<p class="tip">${esc(tip)}</p>`:''}</details>`;
 function checkRow(c,r,open){
   const code=!c.did,want=c.ok||(c.did&&typeof c.want==='string')?c.want:showValue(c.want);
   const tip=r.ok?'':r.error?explain(r.error,code?c.run:'')||c.tip?.('')||'':c.tip?.(r.got)||(r.got!=='undefined'?'':code&&!c.run.endsWith(')')?`${c.run.split('\n').pop()} hasn’t been set.`:'undefined means nothing came back. Is a return missing?');
-  return`<details class="test-result ${r.ok?'passed':'failed'}" ${open?'open':''}><summary><strong>${r.ok?'✓':'×'} ${esc(c.name)}</strong></summary>
-    ${code?`<p class="mute">We ran</p><pre class="lesson-code">${esc(c.run)}</pre>`:`<p class="mute">What we did</p><p>${esc(c.did)}</p>`}
-    <dl><dt>It should give</dt><dd>${esc(want)}</dd><dt>Your code gave</dt><dd class="${r.ok?'':'off'}">${esc(r.error?.replace(/^Error: /,'')||r.got)}</dd></dl>${tip?`<p class="tip">${esc(tip)}</p>`:''}</details>`;
+return resultRow({name:c.name,ok:r.ok,code:code&&c.run,did:c.did,want,got:r.error?.replace(/^Error: /,'')||r.got,tip},open);
 }
 const focusTop=()=>{window.scrollTo({top:0});const h=root.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});document.title=now?now.lesson.title+' · Interview Helper':document.title};
 
