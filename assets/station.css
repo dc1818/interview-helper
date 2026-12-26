@@ -56,3 +56,4 @@ input.answer-box:focus{outline:3px solid var(--ink);outline-offset:2px}
 .lesson-work .code-tabs button.active,.lesson-work .code-tabs [aria-pressed=true]{border-color:var(--ink)}
 .story-part{field-sizing:content;min-height:110px;margin:8px 0 22px;width:100%}
 .lesson-ask .lesson-code{white-space:pre-wrap;overflow-wrap:anywhere}
+.sql-table{overflow-x:auto;margin:14px 0}.sql-table table{border-collapse:collapse;font-size:15px}.sql-table caption{text-align:left;font-weight:700;padding-bottom:4px}.sql-table th,.sql-table td{text-align:left;padding:5px 16px 5px 0;border-bottom:1px solid #45474b;font-weight:400}.sql-table th{color:var(--muted,#a9abae)}.test-result dd{white-space:pre-wrap}

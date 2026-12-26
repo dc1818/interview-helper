@@ -3,6 +3,7 @@ import {read,write,esc,$} from './study-store.js';
 import {webLessons,solutionFiles} from './web-lessons-data.js';
 import {techniqueLessons} from './technique-lessons-data.js';
 import {topicLessons,topicPlan} from './topic-lessons-data.js';
+import {sqlJob,sqlTip,tablesHtml} from './sql-tasks.js';
 import {python,pythonTip} from './algorithm-problems.js';
 import {program,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
@@ -18,7 +19,7 @@ const record=()=>saved[now.lesson.title]??={part:0,files:{},tries:0,passed:false
 export const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const steps=list=>list.map(x=>Array.isArray(x)?`<li>${inline(x[0])}<ul>${x[1].map(y=>`<li>${inline(y)}</li>`).join('')}</ul></li>`:`<li>${inline(x)}</li>`).join('');
 /** What to do, in order, and what it looks like when it works. */
-const instructions=t=>`<p class="lesson-say">${inline(t.goal)}</p><h2>What to do</h2><ol>${steps(t.todo)}</ol>${t.note?`<p class="mute">${inline(t.note)}</p>`:''}${t.example?`<h2>When it works</h2><pre class="lesson-code">${esc(t.example).replace(/(\/\/|#) .*$/gm,'<span class="gives">$&</span>')}</pre>`:''}${t.look?`<h2>${esc(t.lookTitle||'When it works')}</h2>${t.lookCode?`<pre class="lesson-code">${esc(t.look[0])}</pre>`:`<ul>${steps(t.look)}</ul>`}`:''}`;
+const instructions=t=>`<p class="lesson-say">${inline(t.goal)}</p>${tablesHtml(t.tables)}<h2>What to do</h2><ol>${steps(t.todo)}</ol>${t.note?`<p class="mute">${inline(t.note)}</p>`:''}${t.example?`<h2>When it works</h2><pre class="lesson-code">${esc(t.example).replace(/(\/\/|#) .*$/gm,'<span class="gives">$&</span>')}</pre>`:''}${t.look?`<h2>${esc(t.lookTitle||'When it works')}</h2>${t.lookCode?`<pre class="lesson-code">${esc(t.look[0])}</pre>`:`<ul>${steps(t.look)}</ul>`}`:''}`;
 /** Say an error in plain words, and keep the original for looking up. */
 function explain(error,code){
   let m;if(m=error.match(/^ReferenceError: (\S+) is not defined/))return`There is nothing called ${m[1]}. Is it written yet, and spelled the same way?`;
@@ -32,6 +33,7 @@ export const resultRow=({name,ok,code,did,want,got,tip,mine='Your code gave'},op
     ${code?`<p class="mute">We ran</p><pre class="lesson-code">${esc(code)}</pre>`:`<p class="mute">What we did</p><p>${esc(did)}</p>`}
     <dl><dt>It should give</dt><dd>${esc(want)}</dd><dt>${mine}</dt><dd class="${ok?'':'off'}">${esc(got)}</dd></dl>${tip?`<p class="tip">${esc(tip)}</p>`:''}</details>`;
 function checkRow(c,r,open,call){
+  if(call==='sql')return resultRow({name:c.name,ok:r.ok,did:c.did,want:c.want,got:r.error?.replace(/^\w+: /,'')||r.text,tip:r.ok?'':sqlTip(r.error)||c.tip?.(r.text||'')||(r.text==='nothing written yet'?'Write your SQL in the box, then check it again.':''),mine:'Yours gave'},open);
   if(call)return resultRow({name:c.name,ok:r.ok,code:c.show||call+'('+c.args.map(python).join(', ')+')',want:python(c.expected),got:r.error?r.error+(r.line?' (line '+r.line+')':''):r.got,tip:r.ok?'':pythonTip({error:r.error,actual:r.got,expected:python(c.expected)},call)},open);
   const code=!c.did,want=c.ok||(c.did&&typeof c.want==='string')?c.want:showValue(c.want);
   const tip=r.ok?'':r.error?explain(r.error,code?c.run:'')||c.tip?.('')||'':c.tip?.(r.got)||(r.got!=='undefined'?'':code&&!c.run.endsWith(')')?`${c.run.split('\n').pop()} hasn’t been set.`:'undefined means nothing came back. Is a return missing?');
@@ -58,8 +60,8 @@ function draw(){const l=now.lesson,part=record().part;if(part<l.steps.length)ste
 function step(s,i){
   const n=now.lesson.steps.length;let chosen=null;
   const show=()=>{
-    shell(`<div class="narrow"><p class="mute">${i+1} of ${n}</p><p class="lesson-say">${inline(s.say)}</p>${s.code?`<pre class="lesson-code">${esc(s.code)}</pre>`:''}
-    <h2 style="margin:24px 0 14px">${esc(s.ask||'What does this print?')}</h2><div class="stack" role="group" aria-label="Answers">${s.options.map((o,j)=>`<button class="button secondary choice ${chosen===null?'':j===s.answer?'right':j===chosen?'wrong':''}" data-answer="${j}" ${chosen===null?'':'disabled'}>${esc(o)}</button>`).join('')}</div>
+    shell(`<div class="narrow"><p class="mute">${i+1} of ${n}</p><p class="lesson-say">${inline(s.say)}</p>${tablesHtml(s.tables)}${s.code?`<pre class="lesson-code">${esc(s.code)}</pre>`:''}
+    <h2 style="margin:24px 0 14px">${esc(s.ask||(s.sql?'What does the last query return?':'What does this print?'))}</h2><div class="stack" role="group" aria-label="Answers">${s.options.map((o,j)=>`<button class="button secondary choice ${chosen===null?'':j===s.answer?'right':j===chosen?'wrong':''}" data-answer="${j}" ${chosen===null?'':'disabled'}>${esc(o)}</button>`).join('')}</div>
     <div role="status">${chosen===null?'':`<p class="soft" style="margin:20px 0"><b>${chosen===s.answer?'Yes.':'Not quite.'}</b> ${inline(s.because)}</p>`}</div>${s.react&&chosen!==null?'<p class="mute" style="margin:0">Try it yourself:</p><div id="lessonPage" class="small-page"></div>':''}
     <div class="row" style="margin-top:20px">${chosen!==null?`<button class="button go" id="lessonNext">${i+1<n?'Next':'Now write it'}</button>`:''}${i?'<button class="button secondary" id="lessonBack">Back</button>':''}${chosen===null?'<button class="text-link" id="lessonSkip">I know this. Go to the exercise</button>':''}</div></div>`);
     root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.answer);show();$('lessonNext').focus();if(s.react)runPage({react:true,checks:[]},{'App.jsx':s.code}).then(x=>{if(x.error&&$('lessonPage'))$('lessonPage').textContent=x.error})});
@@ -85,7 +87,7 @@ function storyTask(){
 function task(){
   if(now.lesson.task.story)return storyTask();
   const l=now.lesson,t=l.task,r=record(),names=Object.keys(t.files);let tab=names[0];
-  const files=()=>({...t.files,...r.files}),page=t.page,call=t.python&&t.starter.match(/def (\w+)/)[1];
+  const files=()=>({...t.files,...r.files}),page=t.page,call=t.sql?'sql':t.python&&t.starter.match(/def (\w+)/)[1];
   shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}
   <details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details><details class="study-hint" id="lessonSolution" ${r.tries<2&&!r.passed?'hidden':''}><summary>Show one answer</summary>${Object.entries(solutionFiles(l)).filter(([n,c])=>c!==t.files[n]).map(([n,c])=>`<p class="mute">${n}</p><pre class="lesson-code">${esc(c)}</pre>`).join('')}</details></div><div>${names.length>1?`<div class="tabs" role="group" aria-label="Files">${names.map(n=>`<button data-file="${n}" aria-pressed="${n===tab}">${n}</button>`).join('')}</div>`:`<p class="mute" style="margin-bottom:8px">${names[0]}</p>`}
   <textarea id="lessonCode" class="code-editor" aria-label="Code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
@@ -99,8 +101,8 @@ function task(){
   $('lessonReset').onclick=()=>{if(!confirm('Replace your code with the starting code?'))return;r.files={};r.passed=false;save();task()};
   $('lessonNext').onclick=()=>jump(l.steps.length+1);
   $('lessonRun').onclick=async()=>{
-    const button=$('lessonRun'),used=JSON.stringify(files());button.disabled=true;$('lessonResults').innerHTML=t.python?'<p>Checking… Python takes a few seconds to start.</p>':'<p>Checking…</p>';$('lessonPrinted').hidden=true;
-    const result=await (t.python?runPython(t,files()['solution.py'],call):page?runPage(t,files()):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
+    const button=$('lessonRun'),used=JSON.stringify(files());button.disabled=true;$('lessonResults').innerHTML=t.python||t.sql?`<p>Checking… ${t.sql?'The database':'Python'} takes a few seconds to start.</p>`:'<p>Checking…</p>';$('lessonPrinted').hidden=true;
+    const result=await (t.sql?runPython(sqlJob(t,files()[names[0]])):t.python?runPython(t,files()['solution.py'],call):page?runPage(t,files()):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
     const list=result.results||[],good=list.length===t.checks.length&&list.every(x=>x.ok)&&used===JSON.stringify(files());
     const passed=list.filter(x=>x.ok).length,first=list.findIndex(x=>!x.ok);
     $('lessonResults').innerHTML=`${result.error?`<div class="problem">${list.length?'':'<b>Nothing was checked, because the code couldn’t run.</b>\n'}${esc(result.error)}</div>`:''}${list.length?`<p class="check-count"><b>${good?`All ${passed} checks passed.`:`${passed} of ${t.checks.length} checks passed.`}</b>${first<0?'':' Start with the open one. Click any other to see it.'}</p>`:''}${list.map((x,i)=>checkRow(t.checks[i],x,i===first,call)).join('')}`;
@@ -120,9 +122,9 @@ function runPython(t,code,call){return new Promise(resolve=>{
   const frame=document.createElement('iframe');frame.hidden=true;frame.sandbox='allow-scripts';frame.src='assets/runner-frame.html';let timer;
   const end=r=>{clearTimeout(timer);removeEventListener('message',hear);frame.remove();stopRunning=null;resolve(r)},limit=(ms,error)=>{clearTimeout(timer);timer=setTimeout(()=>end({error}),ms)};
   const hear=e=>{if(e.source!==frame.contentWindow)return;const d=e.data;
-    if(d.type==='frame-ready')frame.contentWindow.postMessage({type:'run',payload:{code,tests:t.checks,function:call}},'*');
+    if(d.type==='frame-ready')frame.contentWindow.postMessage({type:'run',payload:code===undefined?t:{code,tests:t.checks,function:call}},'*');
     if(d.type==='ready')limit(10000,'Stopped after 10 seconds. Look for a loop that never ends.');
-    if(d.type==='result')end({error:d.error,output:d.output,results:(d.tests||[]).map(x=>({ok:x.passed,got:x.actual,error:x.error,line:x.line}))})};
+    if(d.type==='result')end({error:d.error,output:d.output,results:(d.tests||[]).map(x=>({ok:x.passed,got:x.actual,error:x.error,line:x.line,text:x.text}))})};
   limit(60000,'Python could not start. Check your internet connection and try again.');stopRunning=()=>end({});addEventListener('message',hear);document.body.append(frame);
 })}
 let babel;

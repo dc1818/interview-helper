@@ -22,8 +22,8 @@ try{
   await page.click('#homeStart');await lesson(page,topicLessons[0],'code');assert.match(await page.locator('[data-stop=topic]').innerText(),/Done/);assert.equal(await page.evaluate(()=>custom.at(-1).category),'System');
   await day('2026-10-24T15:00:00Z');assert.match(await page.locator('[data-stop=odin]').innerText(),/90 min/);await page.click('[data-stop=topic]');assert.equal(await page.locator('.work h2').innerText(),'DNS, TCP And UDP.');
   await page.click('#homeLink');await sizes(page,'list');
-  for(const [i,l] of topicLessons.entries()){if(!i)continue;await page.click(`[data-topic="${l.title}"]`);await lesson(page,l,i===5?'story':i===6?'project':i===7?'hard':'')}
-  assert.match(await page.evaluate(()=>custom.at(-1).direct),/^A disagreement: In a group project/);assert.match(await page.locator('#lessonRoot').innerText(),/8 of 36 done/);
+  for(const [i,l] of topicLessons.entries()){if(!i)continue;await page.click(`[data-topic="${l.title}"]`);await lesson(page,l,i===5?'story':i===6?'project':i===7?'hard':i===8?'sql':i===10?'tables':'')}
+  assert.match(await page.evaluate(()=>custom.at(-1).direct),/^Atomic: all steps happen/);assert.match(await page.locator('#lessonRoot').innerText(),/12 of 36 done/);
   await page.reload();await ready(page);assert.match(await page.locator('[data-stop=topic]').innerText(),/Done/);await page.evaluate(()=>go('schedule'));await sizes(page,'schedule');
-  assert.deepEqual(errors,[]);console.log('PASS: interview topics on the right days, eight lessons, your own stories, cards, saved progress and narrow screens.');
+  assert.deepEqual(errors,[]);console.log('PASS: interview topics on the right days, 12 lessons, real SQL, your own stories, cards, saved progress and narrow screens.');
 }catch(e){await browser.contexts()[0]?.pages()[0]?.screenshot({path:out+'/failure.png',fullPage:true});console.error(errors);throw e}finally{await browser.close()}

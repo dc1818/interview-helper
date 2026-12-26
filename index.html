@@ -449,7 +449,7 @@ function webLesson(d){const react=[0,2,4].includes(d),i=odinLessons.findIndex((l
 function position(now=new Date()){const idx=currentLesson();return{week:idx<0?12:odinLessons[idx].stage+1,day:(now.getDay()+6)%7,started:true}}
 const topicKey="interview-helper-topics-v1",topicState=JSON.parse(localStorage.getItem(topicKey)||'{"done":{}}');
 // Interview topics that have a lesson, in order. The same titles are in topic-lessons-data.js, and a test compares them.
-const topicTitles=["Opening A Web Page","DNS, TCP And UDP","HTTP And HTTPS","Cookies, Sessions, Tokens And CORS","Your Introduction","Your First STAR Story","Explaining Your Project","Conflict, Failure And Your Own Questions"];
+const topicTitles=["Opening A Web Page","DNS, TCP And UDP","HTTP And HTTPS","Cookies, Sessions, Tokens And CORS","Your Introduction","Your First STAR Story","Explaining Your Project","Conflict, Failure And Your Own Questions","Joins And Grouping In Practice","Indexes And Query Plans","Normalization","Transactions, And SQL Or NoSQL"];
 function finishTopic(title){topicState.done[title]=true;localStorage.setItem(topicKey,JSON.stringify(topicState));renderPlanner();renderToday();renderAllProgress()}
 function persistOdin(){localStorage.setItem(odinKey,JSON.stringify(odinState));renderPlanner();renderToday();renderAllProgress()}
 function reviewPool(){const stage=position().week-1,ids=odinStages.slice(0,stage+1).flatMap(x=>x[4].split(" "));return allCards().filter(c=>ids.includes(c.id)||c.category==="Algorithms"||c.category==="Personal"||c.level==="Personal")}

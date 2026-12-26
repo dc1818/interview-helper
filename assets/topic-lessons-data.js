@@ -1,5 +1,6 @@
 // Interview topics that aren't part of a course: computer science basics, system design and talking about yourself. Written for this site.
 // topicPlan is every planned topic in order. Titles with a lesson below can be opened; index.html lists the same titles as topicTitles.
+import {databaseLessons} from './database-lessons-data.js';
 const s=(say,code,options,answer,because)=>({say,code,options,answer,because});
 const q=(say,ask,options,answer,because,code)=>({say,ask,options,answer,because,code});
 const mdn='https://developer.mozilla.org/en-US/docs/',handbook='https://www.techinterviewhandbook.org/';
@@ -262,5 +263,6 @@ canRead('https://shop.example', 'https://api.example', '*', true); // false`,
    {name:'Three questions',did:'Counted the question marks in “My questions”',want:'3 or more',got:v=>{const n=((v.questions||'').match(/\?/g)||[]).length;return n>=3?'3 or more':String(n)},tip:'If two get answered during the interview, you still have one left.'},
    {name:'Not too long',did:'Counted the words in both stories and “What I do now”',want:'at most 350 words',got:v=>{const n=words([v.conflict,v.failure,v.now].join(' '));return n<=350?'at most 350 words':n+' words'},tip:'Each story should take one to two minutes to say.'}],
   solution:{conflict:'In a group project, a classmate wanted to start with the design, and I wanted to start with the data. We went back and forth for two days. Then I asked what worried them, and they said that we had shown an ugly page the last time. So we agreed on one finished page first, with the real data behind it. It took a day, and it answered both of our worries.',failure:'In the same class I said that I would write the search page, and I didn’t say that I was stuck. I told the others three days before the deadline. We had to leave the search out, and we lost points for it. It was my fault, because they would have helped me if I had asked.',now:'If I’m stuck for more than half a day, I tell the team what I tried and what I need.',questions:'How do you decide what to work on each week? What would I work on in my first three months? What is the most frustrating part of working here?'}},
- question:'Tell me about a time you failed.',answer:'Use your failure story, and say your own part in it plainly. End with the habit you changed. For a conflict, be fair to both sides and say how you decided. At the end of the interview, ask two or three of your own questions.'}
+ question:'Tell me about a time you failed.',answer:'Use your failure story, and say your own part in it plainly. End with the habit you changed. For a conflict, be fair to both sides and say how you decided. At the end of the interview, ask two or three of your own questions.'},
+...databaseLessons
 ];

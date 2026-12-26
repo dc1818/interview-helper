@@ -52,7 +52,7 @@ try:
                 _ok = _ok and _actual is not _args[0] and all(_actual[k] is not _args[0][k] for k in _actual)
             if _ok and _limit and _compared[0] > _limit:
                 raise RuntimeError("Too slow. The answer is right, but the code compared two numbers " + format(_compared[0], ",") + " times")
-            _results.append({"name":_test["name"], "passed":bool(_ok), "actual":repr(_actual)[:1000], "expected":repr(_expected)[:1000]})
+            _results.append({"name":_test["name"], "passed":bool(_ok), "actual":repr(_actual)[:1000], "expected":repr(_expected)[:1000], "text":_actual[:1000] if isinstance(_actual, str) else None})
         except Exception as e:
             _results.append({"name":_test["name"], "passed":False, "expected":repr(_test["expected"])[:1000], "error":(type(e).__name__ + ": " + str(e))[:2000], "line":([f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename == "your code"] or [None])[-1]})
     _result = {"tests":_results}

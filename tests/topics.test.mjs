@@ -14,7 +14,8 @@ test('a topic takes its time from web development, and no day gets longer',()=>{
 });
 for(const l of topicLessons)test(l.title+': examples, checks and answers are right',async()=>{
   const t=l.task;assert.ok(t.goal.length<90&&t.todo.length>=2&&(t.example||t.look)&&l.links.length&&l.words.length>=3&&l.category);
-  for(const s of l.steps){assert.equal(new Set(s.options).size,3);if(!s.ask)assert.equal((await run(s.code)).trim(),s.options[s.answer])}
+  for(const s of l.steps){assert.equal(new Set(s.options).size,3);if(!s.ask&&!s.sql)assert.equal((await run(s.code)).trim(),s.options[s.answer])}
+  if(t.sql)return; // sql.test.mjs runs these
   if(t.story){for(const c of t.checks){assert.equal(c.got(t.solution),c.want,c.name);assert.ok(c.did&&c.tip)}const none=t.checks.filter(c=>c.got({})!==c.want);assert.ok(none.length>=2);return}
   const good=await checked(t,t.solution);assert.deepEqual(good.filter(r=>!r.ok),[]);assert.equal(good.length,t.checks.length);assert.ok((await checked(t,t.files['main.js'])).some(r=>!r.ok));
   const lines=t.example.split('\n'),checks=[],want=[];lines.forEach((line,i)=>{const m=line.match(/^(.*); \/\/ (.+)$/);if(m){checks.push({run:[...lines.slice(0,i),m[1]].join('\n')});want.push(m[2])}});
