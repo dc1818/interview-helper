@@ -1,8 +1,7 @@
 // Runs every SQL example and exercise in SQLite, with the site's own checking code. Needs Python on this computer.
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {spawnSync} from 'node:child_process';
+import test from 'node:test';import assert from 'node:assert/strict';
 import {databaseLessons} from '../assets/database-lessons-data.js';import {sqlJob,sqlTip,tablesHtml} from '../assets/sql-tasks.js';
-const frame=fs.readFileSync(new URL('../assets/runner-frame.html',import.meta.url),'utf8').replace(/\r/g,''),checker=frame.match(/runPythonAsync\(`([\s\S]*?)`\)/)[1].trimEnd(),exe=['python','python3'].find(p=>spawnSync(p,['--version']).status===0),skip=!exe&&'Python is not installed';
-function run(jobs){const body=checker.split('\n');body[body.length-1]='print(json.dumps(_result))';const r=spawnSync(exe,['-X','utf8','-c','import json,sys\nsource='+JSON.stringify(body.join('\n'))+'\nfor job in json.load(sys.stdin):\n    exec(source,{"_payload":json.dumps(job)})\n'],{input:JSON.stringify(jobs),encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n').map(x=>JSON.parse(x))}
+import {run,skip} from './sql-runner.mjs';
 const one=(t,sql)=>run([sqlJob(t,sql)])[0].tests,lesson=t=>databaseLessons.find(l=>l.title.startsWith(t)).task;
 for(const l of databaseLessons)test(l.title+': queries, checks and the answer are right',{skip},()=>{
   for(const s of l.steps.filter(s=>s.sql))assert.equal(one({tables:s.tables,checks:[{name:'x',want:s.options[s.answer]}]},s.code)[0].text,s.options[s.answer]);

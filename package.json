@@ -9,6 +9,7 @@
     "test:backlog": "node tests/backlog.mjs",
     "test:web-lessons": "node tests/web-lessons.mjs",
     "test:algorithms": "node tests/algorithms.mjs",
+    "test:sql": "node tests/sql.mjs",
     "test:topics": "node tests/topics.mjs",
     "test:textbook": "node tests/textbook.mjs",
     "test:exercises": "node tests/exercises.mjs",

@@ -25,7 +25,7 @@
     <section class="view active" id="view-today"><div id="homeRoot"><p role="status">Getting your day ready. If this stays here, reload the page.</p></div></section>
 
     <section class="view" id="view-schedule">
-      <div class="page-head"><div><h1>Schedule</h1><p>Web development every study day: React on Monday, Wednesday and Friday, the rest on Tuesday, Thursday and Saturday. LeetCode from Monday to Friday. CS50P Python on Monday, Wednesday and Friday. Interview topics on Tuesday, Thursday and Saturday. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
+      <div class="page-head"><div><h1>Schedule</h1><p>Web development every study day: React on Monday, Wednesday and Friday, the rest on Tuesday, Thursday and Saturday. LeetCode from Monday to Friday, and SQL on Saturday. CS50P Python on Monday, Wednesday and Friday. Interview topics on Tuesday, Thursday and Saturday. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
       <div class="planner">
         <aside class="card week-panel"><strong>Learning tracks</strong><div class="week-grid" id="weekGrid"></div><p style="margin:9px 0 0;color:var(--muted);font-size:.74rem">Completion is stored on this device.</p></aside>
         <article class="card planner-main"><div class="week-title"><div><span class="badge" id="weekTag"></span><h2 id="weekTitle"></h2><p id="weekOutcome"></p></div><span class="time-label">13 hr total</span></div><div class="day-tabs" id="dayTabs"></div><div class="day-summary"><div><h3 id="dayTitle"></h3><p id="dayFocus"></p></div><span class="time-label" id="dayTime"></span></div><div class="task-list" id="taskList"></div></article>
@@ -297,7 +297,7 @@ const weekdays=[
   },
   {
     "name": "Saturday",
-    "focus": "Odin full-stack development",
+    "focus": "SQL, web development and interview topics",
     "minutes": 150,
     "tasks": [
       [
@@ -307,9 +307,15 @@ const weekdays=[
         "srs"
       ],
       [
-        90,
-        "Odin project work",
-        "Continue the same unfinished project; take breaks within this time.",
+        45,
+        "SQL practice",
+        "Old problems that are due, then new ones.",
+        "sql"
+      ],
+      [
+        45,
+        "Web development",
+        "Next lesson, or the same unfinished project.",
         "odin"
       ],
       [
@@ -499,6 +505,7 @@ function assignment(w,d,i){const t=weekdays[d].tasks[i],kind=t[3],idx=webLesson(
 if(kind==="topic"){const next=topicTitles.find(x=>!topicState.done[x]);return{title:next?"Interview topic: "+next:"Every topic so far is done",steps:["Learn it, write it, and say it aloud on this site."],done:"Finish the lesson.",kind,finished:!next}}
 if(kind==="srs")return{title:"Flashcards: answer aloud",steps:["Answer due cards aloud, then reveal and rate your recall.","Review up to five new cards. Stop when the allotted time is up."],done:"Finish the queue or use the allotted time.",kind};
 if(kind==="notes")return{title:"Save your stopping point + one useful card",steps:["Write the exact Odin section, exercise or bug to resume.","If you learned a concept you could not explain, add one short question and a verified answer to Flashcards. Include its lesson URL in your answer.","If nothing new needs a card, test an edge case and record the result."],done:"Save a resume note and, when useful, one personal flashcard.",kind};
+if(kind==="sql"){const n=window.Study?.sqlStep?.();return{title:"SQL practice",steps:[n?"Next: "+n.p.title+".":"Nothing is due today."],done:"Solve the problems that fit into the time.",kind,finished:!n}}
 const name=nextCode();if(!name)return{title:"Every problem is solved",steps:["Nothing is due today."],done:"Nothing to do.",kind:"code",finished:true};return{title:(d===5?"Timed practice: ":"LeetCode: ")+name,steps:["Solve it here in Python. The LeetCode link is there if you want to try it on their site too.",d===5?"Set a 25-minute timer, then spend five minutes recording the result.":"Spend 30 minutes attempting the problem without solutions, then 15 minutes testing and explaining complexity.","If you are stuck, record a useful hint and resume this same problem next time. Advance only when you have reviewed the attempt and understand the approach."],done:"Save code, test cases, complexity and one recognition cue.",url:"https://leetcode.com/problems/"+name.toLowerCase().replace(/[()]/g,"").replace(/[^a-z0-9]+/g,"-")+"/",kind:"code"};
 }
 function openAssignment(w,d,i){if(window.Study)return Study.open(w,d,i);return openLegacyAssignment(w,d,i)}
@@ -508,7 +515,7 @@ const actions=add("div","");actions.className="lesson-actions";
 if(a.kind==="srs"){const b=document.createElement("button");b.textContent="Review aloud";actions.append(b);b.className="button";b.onclick=()=>{document.getElementById("lessonDialog").close();document.getElementById("deckFilter").value="due";go("flashcards")};}
 if(!a.finished&&isToday&&!completed[blockId]){const done=add("button",a.kind==="srs"?"Mark review session complete":a.kind==="code"?"Mark problem complete":a.kind==="jsden"?"Mark question batch complete":"Mark lesson complete");done.className="button";actions.append(done);done.onclick=()=>{if(localDate()!==openedDate||completed[blockId]){document.getElementById("lessonDialog").close();renderToday();return}if(a.kind==="odin"){const idx=webLesson(d);if(idx>=0){odinState.done[idx]=true;persistOdin()}}else if(a.kind==="python"){cs50State.index=Math.min(pythonLessons.length,cs50State.index+1);saveCS50()}else if(a.kind==="jsden"){extraState.jsden=Math.min(jsdenQuestions.length,extraState.jsden+3);saveExtra()}else if(a.kind==="code"){finishCode(a.title.replace(/^(LeetCode: |Timed practice: )/,""))}completed[blockId]=true;completionTitles[blockId]=a.title;localStorage.setItem("interview-helper-completion-titles-v1",JSON.stringify(completionTitles));localStorage.setItem(progressKey,JSON.stringify(completed));document.getElementById("lessonDialog").close();renderToday();renderScheduleTasks();renderAllProgress();toast("Marked complete.")};}if(!isToday)add("p","Schedule preview. This block will appear on Today on its scheduled day.");document.getElementById("lessonDialog").showModal()}
 
-function taskList(target,w,d,only=null,append=false,idOverride=null){if(!append)target.replaceChildren();weekdays[d].tasks.forEach((t,i)=>{if(only!==null&&i!==only)return;const row=document.createElement("div");row.className="task";if(!t[0]){row.textContent="Rest. Unfinished lessons wait.";target.append(row);return}const a=assignment(w,d,i),finishedToday=!!(idOverride&&completed[idOverride]);const time=document.createElement("span");time.className="task-time";time.textContent=t[0]+" min";const copy=document.createElement("div"),title=document.createElement("div"),note=document.createElement("div");title.className="task-name";title.textContent=finishedToday?(completionTitles[idOverride]||({topic:"Interview topic",odin:"Odin: Full Stack JavaScript",python:"CS50P",jsden:"JS Den",code:"LeetCode",srs:"Flashcards"}[a.kind])):a.title;note.className="task-note";note.textContent=finishedToday?"Completed today. The next item waits for this track’s next scheduled day.":a.finished?"Selected track complete.":a.steps[0];copy.append(title,note);const b=document.createElement(finishedToday||a.finished?"span":"button");b.className="task-link";b.textContent=finishedToday?"✓ Complete":a.finished?"Track complete":"View assignment";if(!finishedToday&&!a.finished)b.onclick=()=>openAssignment(w,d,i);row.style.gridTemplateColumns="52px minmax(0,1fr) auto";row.append(time,copy,b);target.append(row)})}
+function taskList(target,w,d,only=null,append=false,idOverride=null){if(!append)target.replaceChildren();weekdays[d].tasks.forEach((t,i)=>{if(only!==null&&i!==only)return;const row=document.createElement("div");row.className="task";if(!t[0]){row.textContent="Rest. Unfinished lessons wait.";target.append(row);return}const a=assignment(w,d,i),finishedToday=!!(idOverride&&completed[idOverride]);const time=document.createElement("span");time.className="task-time";time.textContent=t[0]+" min";const copy=document.createElement("div"),title=document.createElement("div"),note=document.createElement("div");title.className="task-name";title.textContent=finishedToday?(completionTitles[idOverride]||({topic:"Interview topic",odin:"Odin: Full Stack JavaScript",python:"CS50P",jsden:"JS Den",code:"LeetCode",sql:"SQL practice",srs:"Flashcards"}[a.kind])):a.title;note.className="task-note";note.textContent=finishedToday?"Completed today. The next item waits for this track’s next scheduled day.":a.finished?"Selected track complete.":a.steps[0];copy.append(title,note);const b=document.createElement(finishedToday||a.finished?"span":"button");b.className="task-link";b.textContent=finishedToday?"✓ Complete":a.finished?"Track complete":"View assignment";if(!finishedToday&&!a.finished)b.onclick=()=>openAssignment(w,d,i);row.style.gridTemplateColumns="52px minmax(0,1fr) auto";row.append(time,copy,b);target.append(row)})}
 function dashboardLessons(now=new Date()){
   return dailyPlan(now).filter(t=>weekdays[t.d].tasks[t.i][3]!=="srs").map(t=>({...t,assignment:assignment(t.w,t.d,t.i),complete:!!completed[t.id]}));
 }

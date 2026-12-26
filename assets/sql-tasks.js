@@ -4,7 +4,9 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const literal=v=>v===null?'NULL':typeof v==='number'?String(v):"'"+String(v).replaceAll("'","''")+"'";
 const columns=cols=>cols.split(/,(?![^(]*\))/).map(c=>c.trim().split(' ')[0]);
 export const setup=(tables={},rows={})=>Object.entries(tables).map(([name,t])=>`CREATE TABLE ${name} (${t.cols});\n`+(rows[name]||t.rows).map(r=>`INSERT INTO ${name} VALUES (${r.map(literal).join(', ')});\n`).join('')).join('');
-export const tablesHtml=tables=>Object.entries(tables||{}).map(([name,t])=>`<div class="sql-table"><table><caption>${esc(name)}</caption><thead><tr>${columns(t.cols).map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr>${r.map(v=>`<td>${v===null?'NULL':esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+export const tablesHtml=tables=>Object.entries(tables||{}).map(([name,t])=>`<div class="sql-table"><table><caption>${esc(name)}</caption><thead><tr>${columns(t.cols).map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${t.rows.length?'':`<tr><td colspan="9" class="mute">no rows</td></tr>`}${t.rows.map(r=>`<tr>${r.map(v=>`<td>${v===null?'NULL':esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+/** The tables a check brought its own rows for. */
+export const otherRows=(tables,rows)=>tablesHtml(Object.fromEntries(Object.entries(rows||{}).map(([name,list])=>[name,{...tables[name],rows:list}])));
 const checker=`import sqlite3
 
 def _parts(sql):
@@ -28,11 +30,19 @@ def _run(db, parts):
     for part in parts:
         cursor = db.execute(part)
         if cursor.description:
-            rows = cursor.fetchall()
+            rows = cursor.fetchmany(1000)
     return rows
 
+def _value(v):
+    if v is None:
+        return 'NULL'
+    if isinstance(v, float):
+        v = round(v, 6)
+        return str(int(v)) if v == int(v) else str(v)
+    return str(v)
+
 def _text(rows):
-    return '\\n'.join(' | '.join('NULL' if v is None else str(v) for v in row) for row in rows) or 'no rows'
+    return '\\n'.join(' | '.join(_value(v) for v in row) for row in rows) or 'no rows'
 
 def check(sql, setup, then, mode):
     db, parts = _open(setup), _parts(sql)

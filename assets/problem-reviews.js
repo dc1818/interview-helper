@@ -12,10 +12,11 @@ export function reviewed(saved,title,today,alone){
   const kept=Math.max(r.kept||0,gaps[r.step]);if(r.step===gaps.length-1)return put({step:r.step,due:null,kept,clean:!!r.clean,known:true});
   return put(plan(today,r.step+1,{kept,clean:!!r.clean}));
 }
-/** A harder problem of the same technique, solved without help, also counts as practice for the easier ones that are due soon. */
+/** A harder problem of the same technique, solved without help, also counts as practice for the easier ones that are due soon.
+ *  Not for one that was solved today: without a pause in between, nothing was remembered. */
 export function covered(saved,titles,today){
   const next={...saved},soon=addDays(today,7);
-  for(const t of titles){const r=saved[t];if(r?.due&&r.due<=soon&&r.step<gaps.length-1)next[t]={...r,...plan(today,r.step+1)}}
+  for(const t of titles){const r=saved[t];if(r?.due&&r.due<=soon&&r.step<gaps.length-1&&r.due!==addDays(today,gaps[r.step]))next[t]={...r,...plan(today,r.step+1)}}
   return next;
 }
 /** Problems that are due, longest waiting first. */

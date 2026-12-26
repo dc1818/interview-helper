@@ -7,6 +7,7 @@ A self-contained interview preparation dashboard for junior software engineering
 - A home page that shows today as a train line: one stop at a time, with how long it takes
 - WaniKani lessons and reviews from your own account (unofficial), sent back as you finish them
 - Web development lessons that teach, check and quiz each topic on the site, with step-by-step exercises and checks that show what was tried, what it should give and what your code gave (22 of 53 so far: JavaScript and all of React, including testing, routing and fetching). React on Monday, Wednesday and Friday, the rest on the other study days
+- 60 SQL problems on Saturday, in our own words and with real SQL in the browser: seven skills, from basics to interview level, mixed and hard. They open with progress and come back after 3, 7, 21 and 60 days
 - Interview topics on Tuesday, Thursday and Saturday (12 of 36 so far): how the internet works, databases with real SQL, and preparing your own introduction, project and stories
 - 18 short Python lessons, one for each algorithm technique, that open before the first problem that needs them
 - Solved problems come back after 3, 7, 21 and 60 days, to solve again from memory

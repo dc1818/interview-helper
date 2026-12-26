@@ -7,14 +7,19 @@ import {problems} from './algorithm-problems.js';
 const key='interview-helper-home-v1',green='#3a9d70';
 // Also on the cards stop, because the Algorithms stop is only there three days a week.
 const allProblems=['See all LeetCode problems',()=>window.Study.algorithms()];
-const names={code:['Algorithms','アルゴリズム','AL',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],topic:['Interview topics','面接準備','IT','#b48ad6'],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
-const order=['code','math','python','topic','odin','rust'];
+const names={code:['Algorithms','アルゴリズム','AL',green],sql:['SQL','データベース','SQ',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],topic:['Interview topics','面接準備','IT','#b48ad6'],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
+const order=['code','sql','math','python','topic','odin','rust'];
 let at=null,shown='';
 const day=()=>{const s=read(key,null);return s?.date===localDate()?s:{date:localDate(),skipped:[],cards:false}};
 const change=f=>{const s=day();f(s);write(key,s)};
 const resting=()=>new Date().getDay()===0;
 
+function sqlStop(t){
+  const [name,ja,code,color]=names.sql,s=Study.sqlStep(),left=t.minutes-Study.sqlDay().used,done=t.complete||!s;
+  return{id:'sql',name,ja,code,color,time:left+' min',what:done?'':s.again?`Solve ${s.p.title} again.`:s.p.title+'.',parts:done?[]:[[s.again?'Solve it again from memory':'Solve the first one',s.minutes+' min'],...left>s.minutes?[['Go on with the next ones',left-s.minutes+' min']]:[]],action:'Start',done,link:['See all SQL problems',()=>Study.algorithms('sql')],start:()=>openAssignment(t.w,t.d,t.i)};
+}
 function lessonStop(t){
+  if(t.assignment.kind==='sql')return sqlStop(t);
   const a=t.assignment,[name,ja,code,color]=names[a.kind]||['Practice','練習','PR',green],timed=/^Timed practice: /.test(a.title);
   const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |Interview topic: |Timed practice: )/,'');
   const again=a.kind==='code'&&!t.complete&&Study.dailyReview(title),parts=a.kind!=='code'?[]:again?[['Solve it again from memory','15 min'],['Try a second way, or explain it aloud','30 min']]:timed?[['Solve it with a timer','25 min'],['Write down how it went','5 min']]:[['Try it on your own','30 min'],['Test it and explain it','15 min']];
@@ -23,9 +28,9 @@ function lessonStop(t){
 }
 function cardStop(){
   const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,fresh=ready.length-due,s=day();
-  const task=dailyPlan().find(t=>weekdays[t.d].tasks[t.i][3]==='srs'),cardsDone=!ready.length||s.cards||!!(task&&completed[task.id]),again=resting()?null:Study.dueProblem(),done=cardsDone&&!again,minutes=cardsDone?0:task?.minutes||15;
+  const task=dailyPlan().find(t=>weekdays[t.d].tasks[t.i][3]==='srs'),cardsDone=!ready.length||s.cards||!!(task&&completed[task.id]),again=resting()?null:Study.dueProblem(),againTime=again?.sql?Study.sqlMinutes(again):15,done=cardsDone&&!again,minutes=cardsDone?0:task?.minutes||15;
   if(!ready.length&&!s.cards)change(x=>{x.cards=true});
-  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:minutes+(again?15:0)+' min',what:done?'Nothing left for now.':[again&&'Solve '+again.title+' again',!cardsDone&&due&&due+(due===1?' review':' reviews'),!cardsDone&&fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:again?[['Solve '+again.title+' from memory','15 min'],...cardsDone?[]:[['Go through your cards',minutes+' min']]]:[],action:'Start',done,link:allProblems,start:()=>{const cards=()=>{$('deckFilter').value='due';go('flashcards')};if(again)Study.reviewProblem(again,cardsDone?()=>go('today'):cards);else cards()}};
+  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:minutes+(again?againTime:0)+' min',what:done?'Nothing left for now.':[again&&'Solve '+again.title+' again',!cardsDone&&due&&due+(due===1?' review':' reviews'),!cardsDone&&fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:again?[['Solve '+again.title+' from memory',againTime+' min'],...cardsDone?[]:[['Go through your cards',minutes+' min']]]:[],action:'Start',done,link:allProblems,start:()=>{const cards=()=>{$('deckFilter').value='due';go('flashcards')};if(again)Study.reviewProblem(again,cardsDone?()=>go('today'):cards);else cards()}};
 }
 export function stops(){
   const lessons=dashboardLessons().map(lessonStop).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));

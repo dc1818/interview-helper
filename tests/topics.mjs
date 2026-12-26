@@ -20,7 +20,7 @@ try{
   await day('2026-10-27T15:00:00Z');assert.deepEqual((await stops()).filter(x=>['code','topic','odin'].includes(x)),['code','topic','odin']);assert.match(await page.locator('[data-stop=odin]').innerText(),/30 min/);
   await page.click('[data-stop=topic]');assert.equal(await page.locator('.work h2').innerText(),'Opening A Web Page.');assert.match(await page.locator('.work').innerText(),/30 min/);await sizes(page,'stop');
   await page.click('#homeStart');await lesson(page,topicLessons[0],'code');assert.match(await page.locator('[data-stop=topic]').innerText(),/Done/);assert.equal(await page.evaluate(()=>custom.at(-1).category),'System');
-  await day('2026-10-24T15:00:00Z');assert.match(await page.locator('[data-stop=odin]').innerText(),/90 min/);await page.click('[data-stop=topic]');assert.equal(await page.locator('.work h2').innerText(),'DNS, TCP And UDP.');
+  await day('2026-10-24T15:00:00Z');assert.match(await page.locator('[data-stop=odin]').innerText(),/45 min/);await page.click('[data-stop=topic]');assert.equal(await page.locator('.work h2').innerText(),'DNS, TCP And UDP.');
   await page.click('#homeLink');await sizes(page,'list');
   for(const [i,l] of topicLessons.entries()){if(!i)continue;await page.click(`[data-topic="${l.title}"]`);await lesson(page,l,i===5?'story':i===6?'project':i===7?'hard':i===8?'sql':i===10?'tables':'')}
   assert.match(await page.evaluate(()=>custom.at(-1).direct),/^Atomic: all steps happen/);assert.match(await page.locator('#lessonRoot').innerText(),/12 of 36 done/);

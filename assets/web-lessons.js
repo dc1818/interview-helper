@@ -3,7 +3,7 @@ import {read,write,esc,$} from './study-store.js';
 import {webLessons,solutionFiles} from './web-lessons-data.js';
 import {techniqueLessons} from './technique-lessons-data.js';
 import {topicLessons,topicPlan} from './topic-lessons-data.js';
-import {sqlJob,sqlTip,tablesHtml} from './sql-tasks.js';
+import {otherRows,sqlJob,sqlTip,tablesHtml} from './sql-tasks.js';
 import {python,pythonTip} from './algorithm-problems.js';
 import {program,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
@@ -29,11 +29,11 @@ function explain(error,code){
   return'';
 }
 /** One check: what was run or done, what it should give, what the code gave, and advice. */
-export const resultRow=({name,ok,code,did,want,got,tip,mine='Your code gave'},open)=>`<details class="test-result ${ok?'passed':'failed'}" ${open?'open':''}><summary><strong>${ok?'✓':'×'} ${esc(name)}</strong></summary>
-    ${code?`<p class="mute">We ran</p><pre class="lesson-code">${esc(code)}</pre>`:`<p class="mute">What we did</p><p>${esc(did)}</p>`}
+export const resultRow=({name,ok,code,did,more='',want,got,tip,mine='Your code gave'},open)=>`<details class="test-result ${ok?'passed':'failed'}" ${open?'open':''}><summary><strong>${ok?'✓':'×'} ${esc(name)}</strong></summary>
+    ${code?`<p class="mute">We ran</p><pre class="lesson-code">${esc(code)}</pre>`:`<p class="mute">What we did</p><p>${esc(did)}</p>${more}`}
     <dl><dt>It should give</dt><dd>${esc(want)}</dd><dt>${mine}</dt><dd class="${ok?'':'off'}">${esc(got)}</dd></dl>${tip?`<p class="tip">${esc(tip)}</p>`:''}</details>`;
-function checkRow(c,r,open,call){
-  if(call==='sql')return resultRow({name:c.name,ok:r.ok,did:c.did,want:c.want,got:r.error?.replace(/^\w+: /,'')||r.text,tip:r.ok?'':sqlTip(r.error)||c.tip?.(r.text||'')||(r.text==='nothing written yet'?'Write your SQL in the box, then check it again.':''),mine:'Yours gave'},open);
+export function checkRow(c,r,open,call,tables){
+  if(call==='sql')return resultRow({name:c.name,ok:r.ok,did:c.did,more:otherRows(tables,c.rows),want:c.want,got:r.error?.replace(/^\w+: /,'')||r.text,tip:r.ok?'':sqlTip(r.error)||c.tip?.(r.text||'')||(r.text==='nothing written yet'?'Write your SQL in the box, then check it again.':''),mine:'Yours gave'},open);
   if(call)return resultRow({name:c.name,ok:r.ok,code:c.show||call+'('+c.args.map(python).join(', ')+')',want:python(c.expected),got:r.error?r.error+(r.line?' (line '+r.line+')':''):r.got,tip:r.ok?'':pythonTip({error:r.error,actual:r.got,expected:python(c.expected)},call)},open);
   const code=!c.did,want=c.ok||(c.did&&typeof c.want==='string')?c.want:showValue(c.want);
   const tip=r.ok?'':r.error?explain(r.error,code?c.run:'')||c.tip?.('')||'':c.tip?.(r.got)||(r.got!=='undefined'?'':code&&!c.run.endsWith(')')?`${c.run.split('\n').pop()} hasn’t been set.`:'undefined means nothing came back. Is a return missing?');
@@ -105,7 +105,7 @@ function task(){
     const result=await (t.sql?runPython(sqlJob(t,files()[names[0]])):t.python?runPython(t,files()['solution.py'],call):page?runPage(t,files()):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
     const list=result.results||[],good=list.length===t.checks.length&&list.every(x=>x.ok)&&used===JSON.stringify(files());
     const passed=list.filter(x=>x.ok).length,first=list.findIndex(x=>!x.ok);
-    $('lessonResults').innerHTML=`${result.error?`<div class="problem">${list.length?'':'<b>Nothing was checked, because the code couldn’t run.</b>\n'}${esc(result.error)}</div>`:''}${list.length?`<p class="check-count"><b>${good?`All ${passed} checks passed.`:`${passed} of ${t.checks.length} checks passed.`}</b>${first<0?'':' Start with the open one. Click any other to see it.'}</p>`:''}${list.map((x,i)=>checkRow(t.checks[i],x,i===first,call)).join('')}`;
+    $('lessonResults').innerHTML=`${result.error?`<div class="problem">${list.length?'':'<b>Nothing was checked, because the code couldn’t run.</b>\n'}${esc(result.error)}</div>`:''}${list.length?`<p class="check-count"><b>${good?`All ${passed} checks passed.`:`${passed} of ${t.checks.length} checks passed.`}</b>${first<0?'':' Start with the open one. Click any other to see it.'}</p>`:''}${list.map((x,i)=>checkRow(t.checks[i],x,i===first,call,t.tables)).join('')}`;
     if(!good)$('lessonResults').scrollIntoView({block:'nearest'});
     if(result.output?.trim()){$('lessonPrinted').hidden=false;$('lessonOutput').textContent=result.output}
     r.passed=good;if(!good)r.tries++;save();$('lessonNext').hidden=!good;if(r.tries>=2||good)$('lessonSolution').hidden=false;if(good)$('lessonNext').focus({preventScroll:true});

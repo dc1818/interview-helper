@@ -10,7 +10,7 @@ test('the daily list has every written topic, in the planned order, and no title
 test('a topic takes its time from web development, and no day gets longer',()=>{
   const days=Function(html.match(/const weekdays=\[[\s\S]*?\n\];/)[0]+';return weekdays')();
   assert.deepEqual(days.map(d=>d.tasks.reduce((n,t)=>n+t[0],0)),[120,120,120,120,120,150,0]);for(const d of days)assert.equal(d.minutes,d.tasks.reduce((n,t)=>n+t[0],0));
-  for(const i of [1,3])assert.deepEqual(days[i].tasks.map(t=>[t[0],t[3]]),[[15,'srs'],[30,'odin'],[30,'topic'],[45,'code']]);assert.deepEqual(days[5].tasks.map(t=>t[3]),['srs','odin','topic']);assert.deepEqual(days.map(d=>d.tasks.some(t=>t[3]==='code')),[true,true,true,true,true,false,false]);
+  for(const i of [1,3])assert.deepEqual(days[i].tasks.map(t=>[t[0],t[3]]),[[15,'srs'],[30,'odin'],[30,'topic'],[45,'code']]);assert.deepEqual(days[5].tasks.map(t=>t[3]),['srs','sql','odin','topic']);assert.deepEqual(days.map(d=>d.tasks.some(t=>t[3]==='code')),[true,true,true,true,true,false,false]);
 });
 for(const l of topicLessons)test(l.title+': examples, checks and answers are right',async()=>{
   const t=l.task;assert.ok(t.goal.length<90&&t.todo.length>=2&&(t.example||t.look)&&l.links.length&&l.words.length>=3&&l.category);
