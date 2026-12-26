@@ -67,7 +67,8 @@ export function shuffle(list,random=Math.random){const a=[...list];for(let i=a.l
 export class Quiz{
   constructor(subjects,random=Math.random){this.random=random;this.items=subjects.map(subject=>({subject,left:hasReading(subject)?['meaning','reading']:['meaning'],wrong:{meaning:0,reading:0},touched:false}));this.total=this.items.length;this.finished=[];this.current=null;this.pick()}
   pick(){
-    const open=this.items.filter(i=>i.left.length),last=this.current;if(!open.length){this.current=null;return null}
+    // Only ten items are open at a time, so stopping a long run leaves few half-done and a missed one comes back soon.
+    const open=this.items.filter(i=>i.left.length).slice(0,10),last=this.current;if(!open.length){this.current=null;return null}
     const choices=open.flatMap(item=>item.left.map(part=>({item,part}))),other=choices.filter(c=>!last||c.item!==last.item||(c.part!==last.part&&open.length===1));
     const pool=other.length?other:choices;this.current=pool[Math.floor(this.random()*pool.length)];this.result=null;return this.current;
   }

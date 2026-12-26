@@ -20,11 +20,11 @@ export function stop(){
   const s=api.state();if(!s)return{...base,time:refreshProblem?'Not loaded':'Loading',what:refreshProblem||'Getting your lessons and reviews.',action:'Open WaniKani',parts:[]};
   if(s.vacation)return{...base,time:'On vacation',done:true,what:'Vacation mode is on in your WaniKani account.',action:'Open WaniKani',parts:[]};
   const {lessonsToday,reviewsToday}=api.available(),r=estimate(reviewsToday,api.pace().reviews,[8,16]),l=estimate(lessonsToday,null,[90,150]),range=x=>x[0]+' to '+x[1]+' min';
-  const total=[r,l].filter(Boolean).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]),first=Math.min(10,reviewsToday);
-  const reviewText=reviewsToday>10?reviewsToday+' reviews today, in sets of ten':words(first).replace(/^./,c=>c.toUpperCase())+(first===1?' review':' reviews'),lessonText='up to '+words(lessonsToday)+(lessonsToday===1?' lesson':' lessons');
+  const total=[r,l].filter(Boolean).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]),capital=x=>x.replace(/^./,c=>c.toUpperCase());
+  const reviewText=words(reviewsToday)+(reviewsToday===1?' review':' reviews'),lessonText=words(lessonsToday)+(lessonsToday===1?' lesson':' lessons');
   return{...base,done:!reviewsToday&&!lessonsToday,time:range(total),note:refreshProblem,link:['WaniKani settings and extra reviews',open],
-    what:reviewsToday?reviewText+(lessonsToday?', then '+lessonText:'')+'.':lessonsToday?lessonText.replace(/^u/,'U')+'.':'Nothing left for today.',
-    parts:[r&&['Reviews',range(r)],l&&['Lessons',range(l)]].filter(Boolean),action:reviewsToday?'Start '+words(first)+(first===1?' review':' reviews'):lessonsToday?'Start lessons':'Open WaniKani',start:reviewsToday?startReviews:lessonsToday?startLessons:open};
+    what:reviewsToday?capital(reviewText)+(lessonsToday?', then '+lessonText:'')+'.':lessonsToday?capital(lessonText)+'.':'Nothing left for today.',
+    parts:[r&&['Reviews',range(r)],l&&['Lessons',range(l)]].filter(Boolean),action:reviewsToday?'Start '+reviewText:lessonsToday?'Start lessons':'Open WaniKani',start:reviewsToday?startReviews:lessonsToday?startLessons:open};
 }
 export async function update(maxAge=120000){
   if(!api.connected()||api.isSample()||run)return;
@@ -84,11 +84,18 @@ function edit(s,field,place){
 const show=html=>{root().innerHTML=html};
 function fail(e,retry){run=null;show(`<h1>That did not work</h1><p class="problem">${esc(e.message)}</p><div class="row"><button class="button go" id="wkRetry">Try again</button><button class="button secondary" id="wkSettings">Connection settings</button></div>`);$('wkRetry').onclick=retry;$('wkSettings').onclick=()=>settings()}
 function begin(){go('wanikani');problem='';run=null;return++screen}
+/** Your own synonyms are needed before the first question. Related items follow, first ones first, so a long run starts quickly. */
 async function loadExtras(r,list){
   const redraw=()=>{if(run===r&&!$('wkEdit'))r.refreshDetails?.()};
-  await Promise.all([
-    api.materials(list.map(s=>s.id)).then(m=>{r.materials=m;r.materialsReady=true}).catch(()=>{}),
-    api.subjects(list.flatMap(s=>[...(s.data.component_subject_ids||[]),...(s.data.visually_similar_subject_ids||[]),...(s.data.amalgamation_subject_ids||[]).slice(0,24)])).then(m=>{r.related=m}).catch(()=>{}).then(()=>{r.relatedReady=true})]);
+  const related=async()=>{
+    for(let i=0;i<list.length&&run===r;i+=20){
+      try{(await api.subjects(list.slice(i,i+20).flatMap(s=>[...(s.data.component_subject_ids||[]),...(s.data.visually_similar_subject_ids||[]),...(s.data.amalgamation_subject_ids||[]).slice(0,24)]))).forEach((s,id)=>r.related.set(id,s))}catch{break}
+      if(i+20<list.length)redraw();
+    }
+    r.relatedReady=true;redraw();
+  };
+  related();
+  await api.materials(list.map(s=>s.id)).then(m=>{r.materials=m;r.materialsReady=true}).catch(()=>{});
   redraw();
 }
 const newRun=data=>({related:new Map(),relatedReady:false,materials:new Map(),materialsReady:false,saved:new Map(),...data});
@@ -110,7 +117,7 @@ function hub(){
   const {reviews,lessons,lessonsToday,reviewsToday}=api.available(),waiting=api.outbox().length;
   const next=!reviews.length&&s.next?new Intl.DateTimeFormat(undefined,{weekday:'long',hour:'numeric',minute:'2-digit'}).format(new Date(s.next)):'';
   show(`<h1>WaniKani</h1><p class="mute">Level ${esc(s.level)}</p>${refreshProblem&&!api.isSample()?`<p class="problem">${esc(refreshProblem)} Showing what was saved earlier.</p>`:''}
-  <div class="list" style="margin-top:20px"><div><span><b>Reviews</b><br><span class="mute">${s.vacation?'Vacation mode is on.':reviews.length?(reviewsToday?reviewsToday+' left today':'Today’s reviews are done')+'. '+reviews.length+' waiting in all.':next?'None now. More from '+esc(next)+'.':'None now.'}</span></span>${reviews.length?`<button class="button ${reviewsToday?'':'secondary'}" id="wkReviews">${reviewsToday?'Start a set':'Do more anyway'}</button>`:''}</div>
+  <div class="list" style="margin-top:20px"><div><span><b>Reviews</b><br><span class="mute">${s.vacation?'Vacation mode is on.':reviews.length?(reviewsToday?reviewsToday+' left today':'Today’s reviews are done')+'. '+reviews.length+' waiting in all.':next?'None now. More from '+esc(next)+'.':'None now.'}</span></span>${reviews.length?`<button class="button ${reviewsToday?'':'secondary'}" id="wkReviews">${reviewsToday?'Start reviews':'Do more anyway'}</button>`:''}</div>
   <div><span><b>Lessons</b><br><span class="mute">${lessonsToday?plural(lessonsToday,'lesson')+' left today':lessons.length?'You have done today’s lessons.':'None now.'}</span></span>${lessons.length?`<button class="button ${lessonsToday?'':'secondary'}" id="wkLessons">${lessonsToday?'Start lessons':'Do more anyway'}</button>`:''}</div>
   ${waiting?`<div><span><b>${plural(waiting,'answer')} not sent yet</b><br><span class="mute">Saved in this browser.</span></span><button class="button secondary" id="wkSend">Send now</button></div>`:''}
   <div><span><b>Settings</b><br><span class="mute">Reviews and lessons a day, and your token</span></span><button class="button secondary" id="wkSettings">Open</button></div></div>${footer()}`);
@@ -120,7 +127,7 @@ function hub(){
 export function settings(message=''){
   begin();const on=api.connected()&&!api.isSample();
   show(`<div class="narrow"><h1>${on?'WaniKani settings':'Connect WaniKani'}</h1><p>${on?'Your account is connected in this browser.':'Your lessons and reviews will come from your account, and your answers will go back to it.'}</p><p class="problem" id="wkMessage" role="alert">${esc(message)}</p>
-  ${on?`<div class="field" style="margin:24px 0"><label for="wkDailyReviews">Reviews a day, most</label><input id="wkDailyReviews" type="number" min="0" max="1000" step="10" value="${api.settings().reviews}" style="width:110px"></div><div class="field" style="margin:24px 0"><label for="wkDaily">New lessons a day</label><input id="wkDaily" type="number" min="0" max="50" value="${api.settings().lessons}" style="width:110px"></div><h2>Change your token</h2>`:''}
+  ${on?`<div class="field" style="margin:24px 0"><label for="wkDailyReviews">Reviews a day</label><input id="wkDailyReviews" type="number" min="0" max="1000" step="10" value="${api.settings().reviews}" style="width:110px"></div><div class="field" style="margin:24px 0"><label for="wkDaily">New lessons a day</label><input id="wkDaily" type="number" min="0" max="50" value="${api.settings().lessons}" style="width:110px"></div><h2>Change your token</h2>`:''}
   <form id="wkForm"><div class="list"><div><span><b>1. Make a new token on WaniKani</b><br><span class="mute">Tick these four: ${permissions.join(', ')}.</span></span><a class="button secondary" style="display:inline-flex;align-items:center" href="https://www.wanikani.com/settings/personal_access_tokens" target="_blank" rel="noopener">Open WaniKani</a></div><div style="padding-bottom:8px"><span><label for="wkToken"><b>2. Paste it here</b></label><br><span class="mute">It stays in this browser and is only sent to WaniKani.</span></span></div></div>
   <input id="wkToken" type="password" autocomplete="off" spellcheck="false" style="width:100%;min-height:60px"><div class="row" style="margin:16px 0 32px"><button class="button go" id="wkConnect">Connect</button>${on?'<button type="button" class="button secondary" id="wkRemove">Remove token</button>':'<button type="button" class="button secondary" id="wkSample">Try it with a made-up account</button>'}</div></form>
   <div class="soft"><h2>What gets saved to your WaniKani account</h2><p style="margin:6px 0 0">Lessons you finish, review answers, your synonyms and your notes. An answer is sent once every part of an item is right, and it can’t be taken back after that.</p></div>${footer()}</div>`);
@@ -138,11 +145,11 @@ export async function startReviews(){
   const id=begin();show('<p role="status">Getting your reviews…</p>');
   try{
     if(!api.isSample()){await api.flush();await api.refresh()}
-    const left=api.available(),size=Math.min(10,left.reviewsToday||10);let list=left.reviews;if(id!==screen)return;if(!list.length)return hub();
+    const left=api.available(),size=left.reviewsToday||api.settings().reviews||100;let list=left.reviews;if(id!==screen)return;if(!list.length)return hub();
     if(api.state().order==='lower_levels_first'){const all=await api.subjects(list.map(a=>a.subject));list=shuffle(list).sort((a,b)=>(all.get(a.subject)?.data.level??99)-(all.get(b.subject)?.data.level??99)).slice(0,size)}else list=shuffle(list).slice(0,size);
     const found=await api.subjects(list.map(a=>a.subject)),items=list.map(a=>found.get(a.subject)).filter(s=>s&&!s.data.hidden_at);if(id!==screen)return;
     if(!items.length)throw Error('WaniKani did not return these items.');
-    const r=run=newRun({kind:'review',quiz:new Quiz(items),assignments:new Map(list.map(a=>[a.subject,a]))});const extras=loadExtras(r,items);await extras;if(id!==screen||run!==r)return;question();
+    const r=run=newRun({kind:'review',quiz:new Quiz(items),assignments:new Map(list.map(a=>[a.subject,a]))});await loadExtras(r,items);if(id!==screen||run!==r)return;question();
   }catch(e){if(id===screen)fail(e,startReviews)}
 }
 const synonyms=s=>run.materials.get(s.id)?.data.meaning_synonyms||[];
@@ -151,19 +158,19 @@ function question(){
   const s=c.item.subject,reading=c.part==='reading';r.warn='';r.typed='';r.close=false;r.asked=Date.now();r.tab=reading?'Reading':'Meaning';
   r.draw=()=>{
     const answered=q.result!==null;
-    show(`<div class="row spread" style="margin-bottom:12px"><span class="mute">${q.finished.length+1} of ${q.total}${r.kind==='lesson'?' in this quiz':' in this set'}</span><span class="mute" id="wkSync" role="status"></span></div>
+    show(`<div class="row spread" style="margin-bottom:12px"><span class="mute">${q.finished.length+1} of ${q.total}${r.kind==='lesson'?' in this quiz':''}</span><span class="mute" id="wkSync" role="status"></span></div>
     <section class="hero flat k-${s.object}"><h1 class="ch" lang="ja" style="margin:0">${face(s)}</h1></section><p class="ask ${reading?'reading':''}">${kinds[s.object]} <b>${reading?'Reading':'Meaning'}</b></p>
     <input class="answer-box ${answered?q.result?'right':'wrong':''}" id="wkAnswer" aria-label="${reading?'Reading, in kana':'Meaning, in English'}" placeholder="${reading?'答え':'Your response'}" ${reading?'lang="ja"':''} autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" ${answered?'readonly':''}>
-    <p class="say" id="wkSay" aria-live="polite">${esc(answered?q.result?r.close?'Correct, but check the spelling: '+mainMeaning(s):'Correct':'Not quite. You will see it again in this set.':r.warn)}</p>
+    <p class="say" id="wkSay" aria-live="polite">${esc(answered?q.result?r.close?'Correct, but check the spelling: '+mainMeaning(s):'Correct':'Not quite. You will see it again soon.':r.warn)}</p>
     <div class="row center"><button class="button go" id="wkNext">${answered?'Next':'Check'}</button>${answered?'<button class="button secondary" id="wkUndo">Undo</button>':''}</div>
     ${answered?`<div id="wkDetails" style="margin-top:28px"></div>`:''}
-    ${r.kind==='review'&&!answered?'<div class="row center" style="margin-top:36px"><button class="text-link" id="wkWrap">Finish this set early</button></div>':''}${footer()}`);
+    ${r.kind==='review'&&!answered?'<div class="row center" style="margin-top:36px"><button class="text-link" id="wkWrap">Stop here and finish the ones I started</button></div>':''}${footer()}`);
     const input=$('wkAnswer');input.value=r.typed;status();
     input.oninput=e=>{if(q.result!==null)return;if(reading&&!e.isComposing){const end=input.selectionStart===input.value.length;if(end)input.value=toKana(input.value)}r.typed=input.value;if(r.warn){r.warn='';$('wkSay').textContent=''}};
     input.addEventListener('compositionend',()=>{r.typed=input.value});
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat){e.preventDefault();check()}};
     $('wkNext').onclick=check;if($('wkUndo'))$('wkUndo').onclick=()=>{q.undo();r.typed='';r.asked=Date.now();r.draw()};
-    if($('wkWrap'))$('wkWrap').onclick=()=>{q.wrapUp();toast(q.items.length?'Finishing the ones you started.':'Set finished.');question()};
+    if($('wkWrap'))$('wkWrap').onclick=()=>{q.wrapUp();toast(q.items.length?'Finishing the ones you started.':'Reviews finished.');question()};
     if(answered)r.refreshDetails();input.focus({preventScroll:true});
   };
   r.refreshDetails=()=>{const el=$('wkDetails');if(!el)return;if(!tabsFor(s).includes(r.tab))r.tab=tabsFor(s)[0];el.innerHTML=tabBar(s,r.tab)+`<div class="details">${details(s,r.tab)}</div>`;wireDetails(s,t=>{r.tab=t;r.refreshDetails()})};
@@ -185,8 +192,8 @@ function finish(){
   const r=run,q=r.quiz,lesson=r.kind==='lesson';
   r.summary=()=>{
     const {reviews,lessonsToday,reviewsToday}=api.available(),unsent=api.outbox().length;
-    show(`<div class="narrow"><h1>${q.finished.length?lesson?'Lessons learned':'Set finished':'Nothing finished yet'}</h1><p class="mute" id="wkSync" role="status"></p><div class="list" style="margin:20px 0 28px">${q.finished.map(i=>{const a=r.assignments.get(i.subject.id),done=r.saved.get(a.id);return`<div><span class="row"><span class="chip k-${i.subject.object}"><b lang="ja">${face(i.subject)}</b></span> ${esc(mainMeaning(i.subject))}</span><span class="mute">${done?.refused?esc(done.refused):done?(lesson?'✓ Saved':`${esc(stageName(a.stage))} → <b style="color:var(--ink)">${esc(stageName(done.stage))}</b>`):problem?'Not sent yet':'Saving…'}</span></div>`}).join('')}</div>
-    <div class="row">${reviewsToday&&!lesson?`<span class="mute" style="width:100%">${reviewsToday} left today</span><button class="button go" id="wkMore">Another ${words(Math.min(10,reviewsToday))}</button>`:lessonsToday?`<button class="button go" id="wkLearn">${lesson?'More lessons':'Start lessons'}</button>`:''}${unsent&&problem?'<button class="button secondary" id="wkSend">Send now</button>':''}${!reviewsToday&&reviews.length&&!lesson?'<button class="button secondary" id="wkExtra">Ten extra</button>':''}<button class="button ${(reviewsToday&&!lesson)||lessonsToday?'secondary':'go'}" id="wkHome">Back to today</button></div>${footer()}</div>`);
+    const next=Math.min(api.state().batch,lessonsToday),buttons=`<div class="row" style="margin-top:20px">${reviewsToday&&!lesson?`<span class="mute" style="width:100%">${reviewsToday} left today</span><button class="button go" id="wkMore">Do ${reviewsToday===1?'it':'them'} now</button>`:lessonsToday?`<button class="button go" id="wkLearn">${next===1?'Next lesson':`${lesson?'Next':'Start'} ${words(next)} lessons`}</button>`:''}${unsent&&problem?'<button class="button secondary" id="wkSend">Send now</button>':''}${!reviewsToday&&reviews.length&&!lesson?'<button class="button secondary" id="wkExtra">Do more anyway</button>':''}<button class="button ${(reviewsToday&&!lesson)||lessonsToday?'secondary':'go'}" id="wkHome">Back to today</button></div>`;
+    show(`<div class="narrow"><h1>${q.finished.length?lesson?'Lessons learned':plural(q.finished.length,'review')+' finished':'Nothing finished yet'}</h1><p class="mute" id="wkSync" role="status"></p>${buttons}<div class="list" style="margin:20px 0 28px">${q.finished.map(i=>{const a=r.assignments.get(i.subject.id),done=r.saved.get(a.id);return`<div><span class="row"><span class="chip k-${i.subject.object}"><b lang="ja">${face(i.subject)}</b></span> ${esc(mainMeaning(i.subject))}</span><span class="mute">${done?.refused?esc(done.refused):done?(lesson?'✓ Saved':`${esc(stageName(a.stage))} → <b style="color:var(--ink)">${esc(stageName(done.stage))}</b>`):problem?'Not sent yet':'Saving…'}</span></div>`}).join('')}</div>${footer()}</div>`);
     status();if(!problem&&!unsent&&$('wkSync'))$('wkSync').textContent=api.isSample()?'Sample account. Nothing was sent.':q.finished.length?'Everything is saved to WaniKani.':'';
     if($('wkMore'))$('wkMore').onclick=startReviews;if($('wkExtra'))$('wkExtra').onclick=startReviews;if($('wkLearn'))$('wkLearn').onclick=startLessons;if($('wkSend'))$('wkSend').onclick=send;$('wkHome').onclick=()=>go('today');
   };

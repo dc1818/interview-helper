@@ -40,7 +40,7 @@ A WaniKani token, if you add one, stays in this browser and is only sent to Wani
 
 ## Tests
 
-`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, `npm run test:web-lessons` checks every web development lesson, `npm run test:topics` checks the interview topics, `npm run test:algorithms` checks the LeetCode-style problems, and `npm run test:browser` checks the coding, math and card tools.
+`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, `npm run test:backlog` checks a made-up account with 523 reviews waiting, `npm run test:web-lessons` checks every web development lesson, `npm run test:topics` checks the interview topics, `npm run test:algorithms` checks the LeetCode-style problems, and `npm run test:browser` checks the coding, math and card tools.
 
 ## Hosting
 

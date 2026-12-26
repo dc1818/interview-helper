@@ -94,7 +94,7 @@ export async function subjects(ids){
   for(let i=0;i<missing.length;i+=300){const got=await pages('subjects?ids='+missing.slice(i,i+300).join(','));got.forEach(s=>out.set(s.id,s));await keep(got)}
   return out;
 }
-export async function materials(ids){const out=new Map();if(ids.length)(await pages('study_materials?subject_ids='+ids.join(','))).forEach(m=>out.set(m.data.subject_id,m));return out}
+export async function materials(ids){const out=new Map();for(let i=0;i<ids.length;i+=300)(await pages('study_materials?subject_ids='+ids.slice(i,i+300).join(','))).forEach(m=>out.set(m.data.subject_id,m));return out}
 export function saveMaterial(subject,existing,changes){
   return existing?request('study_materials/'+existing.id,{method:'PUT',body:{study_material:changes}}):request('study_materials',{method:'POST',body:{study_material:{subject_id:subject,...changes}}});
 }

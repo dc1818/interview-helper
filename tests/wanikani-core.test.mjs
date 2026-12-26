@@ -25,3 +25,8 @@ test('a quiz finishes an item only when both parts are right, and undo removes t
 test('wrapping up keeps only started items',()=>{const q=new Quiz([kanji,vocab,radical],()=>0);const first=q.current.item;q.answer(true);q.next();q.wrapUp();assert.deepEqual(q.items,[first]);assert.equal(q.current.item,first)});
 test('markup is split, never treated as HTML',()=>{assert.deepEqual(markup('a <kanji>win</kanji> <img src=x>'),[{kind:null,text:'a '},{kind:'kanji',text:'win'},{kind:null,text:' <img src=x>'}])});
 test('lesson order, estimates and distance',()=>{assert.deepEqual([vocab,kanji,radical].sort(lessonOrder).map(x=>x.object),['radical','kanji','vocabulary']);assert.equal(estimate(0),null);assert.deepEqual(estimate(60,null,[10,20]),[10,20]);assert.deepEqual(estimate(60,{n:50,sec:500},[1,2]),[9,13]);assert.equal(distance('kitten','sitting'),3)});
+test('a long run keeps at most ten items half-done',()=>{
+  const many=Array.from({length:120},(_,i)=>({...kanji,id:i+1})),q=new Quiz(many);let answers=0;
+  while(q.current){q.answer(++answers%7!==0);q.next();assert.ok(q.items.filter(i=>i.touched&&i.left.length).length<=10)}
+  assert.equal(q.finished.length,120);assert.equal(new Set(q.finished.map(i=>i.subject.id)).size,120);
+});

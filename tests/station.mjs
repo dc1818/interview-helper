@@ -38,7 +38,7 @@ try{
   // Sample account sends nothing and leaves nothing behind.
   await page.click('#wkSample');await page.click('#wkReviews');await page.locator('#wkAnswer').waitFor();await answer(false);await page.click('#backDashboard');assert.equal(writes.length,0);assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>/wanikani-(state|outbox|token)/.test(k))),false);
   await page.click('[data-stop=wanikani]');await page.click('#homeStart');await page.fill('#wkToken',token);await page.click('#wkConnect');await page.locator('#wkReviews').waitFor();await sizes('wanikani');
-  await page.click('#backDashboard');assert.match(await page.locator('.work h2').innerText(),/^Eight reviews, then up to six lessons\.$/);
+  await page.click('#backDashboard');assert.match(await page.locator('.work h2').innerText(),/^Eight reviews, then six lessons\.$/);
   // The daily amount caps what the home page asks for, and the backlog stays out of sight.
   await page.click('#homeLink');await page.click('#wkSettings');await page.fill('#wkDailyReviews','3');await page.press('#wkDailyReviews','Tab');await sizes('settings');await page.click('#backDashboard');assert.match(await page.locator('.work h2').innerText(),/^Three reviews, then/);
   await page.click('#homeLink');await page.click('#wkSettings');await page.fill('#wkDailyReviews','8');await page.press('#wkDailyReviews','Tab');await page.click('#backDashboard');

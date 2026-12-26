@@ -16,7 +16,7 @@ Implementation: index.html owns the curriculum and older screens; assets/home.js
 The learner's own account, through the public API. assets/wanikani-core.js has the answer rules, assets/wanikani-api.js the connection, assets/wanikani.js the screens, and assets/wanikani-sample.js a made-up account for trying the screens and for tests.
 
 - The token has its own localStorage key, is only sent to api.wanikani.com, is left out of every download, and can be removed. WaniKani content is kept in this browser's IndexedDB only and is deleted with the token.
-- Reviews come in sets of ten. An item is sent once every part is right. Lessons start on the account after their quiz and are never sent as reviews.
+- Today's reviews come in one run, 100 unless the learner changes it, with ten items open at a time. Lessons are ten a day, in the account's own group size. An item is sent once every part is right. Lessons start on the account after their quiz and are never sent as reviews.
 - A review can't be taken back. Answers are saved before sending; after an unclear failure, the account is checked before anything is sent again.
 - The wrong kind of answer (meaning for reading, or another real reading) warns without counting as a mistake.
 - Mnemonics are split into text and highlights, never inserted as HTML. Show everything the API gives: explanations, hints, readings, sentences, audio, parts, related items, synonyms and notes.
