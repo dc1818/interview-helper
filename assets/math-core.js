@@ -82,7 +82,8 @@ export function readingRange(pages,section){
  }).sort((a,b)=>a.y-b.y)[0];
  if(!stop)return range;
  const hasReading=last.spans.some(s=>s.y>50&&s.baseline<stop.y);
- if(hasReading||lastNumber===section.start)range.bottom=Math.max(range.top+.02,(stop.y-4)/last.height);
+ // The top only limits the bottom when the reading starts and ends on the same page.
+ if(hasReading||last===first)range.bottom=Math.max(last===first?range.top+.02:0,(stop.y-4)/last.height);
  else range.last=lastNumber-1;
  return range;
 }

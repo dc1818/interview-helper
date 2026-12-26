@@ -86,7 +86,7 @@ function toggleVideo(v){if(progress.videos[v.youtube_video_id])delete progress.v
 function stopVideo(){document.querySelectorAll('#videoHolder iframe,#videoHolder video').forEach(el=>{el.removeAttribute('src');el.remove()});if(mediaUrl){URL.revokeObjectURL(mediaUrl);mediaUrl=null}}
 // Rewatching swaps only the material panel, so the lesson, notes and page stay where they were.
 function openSectionVideo(v){
- stopVideo();if(renderTask)renderTask.cancel();drawSequence++;
+ stopVideo();msg('');if(renderTask)renderTask.cancel();drawSequence++;
  const panel=document.createElement('section');panel.className='card pad study-material';panel.id='sectionVideo';panel.setAttribute('aria-label','Lecture video');
  panel.innerHTML=`<div class="actions rewatch-actions"><button id="backToPage" class="button secondary" type="button">← Back to PDF page ${pageNumber}</button><button id="markRewatch" class="button" type="button"></button></div><h2>${esc(v.video_title)}</h2><div class="video-holder" id="videoHolder"></div><p class="muted"><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.youtube_video_id)}">Open on YouTube ↗</a></p>`;
  document.querySelector('#mathStage .textbook-pane, #sectionVideo').replaceWith(panel);

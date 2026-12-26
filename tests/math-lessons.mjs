@@ -21,7 +21,7 @@ try{
  const where=await page.locator('#pdfPage').inputValue();
  // Rewatching opens on the material side without touching the lesson, notes or page.
  await page.locator('#mathNotes').fill('Kept while rewatching');const count=await page.locator('[data-rewatch]').count();assert.ok(count>1);
- for(const i of [0,count-1]){await page.locator('[data-rewatch]').nth(i).click();await page.locator('#sectionVideo iframe').waitFor({state:'attached'});assert.equal(await page.locator('#sectionVideo').count(),1);assert.equal(await page.locator('#pdfCanvas').count(),0);assert.equal(await page.locator('#mathUnit').inputValue(),'1')}
+ for(const i of [0,count-1]){await page.locator('[data-rewatch]').nth(i).click();await page.locator('#sectionVideo iframe').waitFor({state:'attached'});assert.equal(await page.locator('#sectionVideo').count(),1);assert.equal(await page.locator('#pdfCanvas').count(),0);assert.equal(await page.locator('#mathMessage').textContent(),'');assert.equal(await page.locator('#mathUnit').inputValue(),'1')}
  const box=await page.evaluate(()=>[document.querySelector('.study-working').getBoundingClientRect().x,document.getElementById('sectionVideo').getBoundingClientRect().x]);assert.ok(box[1]>box[0]);
  await page.screenshot({path:out+'/lesson-rewatch.png',fullPage:true});
  await page.locator('#markRewatch').click();assert.match(await page.locator('[data-rewatch]').nth(count-1).textContent(),/Watched/);await page.locator('#markRewatch').click();assert.doesNotMatch(await page.locator('[data-rewatch]').nth(count-1).textContent(),/Watched/);
