@@ -1,6 +1,8 @@
 // Lessons: learn it, write it, say it. Content is in web-lessons-data.js and technique-lessons-data.js.
 import {read,write,esc,$} from './study-store.js';
 import {webLessons,solutionFiles} from './web-lessons-data.js';
+import {gapLessons} from './web-gaps-data.js';
+import {checkTypes,compilerFile,libraryFiles} from './type-check.js';
 import {techniqueLessons} from './technique-lessons-data.js';
 import {topicLessons,topicPlan} from './topic-lessons-data.js';
 import {otherRows,sqlJob,sqlTip,tablesHtml} from './sql-tasks.js';
@@ -9,7 +11,7 @@ import {program,pageDocument,readResults,reactDocument,compileReact,babelFile,li
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
 const section=document.createElement('section');section.className='view';section.id='view-lesson';section.innerHTML='<div id="lessonRoot"></div>';$('mainContent').append(section);
 const root=$('lessonRoot'),save=()=>write(key,saved);
-const find=title=>[...webLessons,...techniqueLessons,...topicLessons].find(l=>l.title===title);
+const find=title=>[...webLessons,...gapLessons,...techniqueLessons,...topicLessons].find(l=>l.title===title);
 export const hasLesson=title=>!!find(title);
 /** True once a lesson has been finished, even if it is open again. */
 export const known=title=>!!(saved[title]?.known||saved[title]?.finished);
@@ -86,7 +88,7 @@ function storyTask(){
 }
 function task(){
   if(now.lesson.task.story)return storyTask();
-  const l=now.lesson,t=l.task,r=record(),names=Object.keys(t.files);let tab=names[0];
+  const l=now.lesson,t=l.task,r=record(),names=Object.keys(t.files),answer=solutionFiles(l);let tab=names.find(n=>answer[n]!==t.files[n])||names[0]; // open the file that has to change
   const files=()=>({...t.files,...r.files}),page=t.page,call=t.sql?'sql':t.python&&t.starter.match(/def (\w+)/)[1];
   shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}
   <details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details><details class="study-hint" id="lessonSolution" ${r.tries<2&&!r.passed?'hidden':''}><summary>Show one answer</summary>${Object.entries(solutionFiles(l)).filter(([n,c])=>c!==t.files[n]).map(([n,c])=>`<p class="mute">${n}</p><pre class="lesson-code">${esc(c)}</pre>`).join('')}</details></div><div>${names.length>1?`<div class="tabs" role="group" aria-label="Files">${names.map(n=>`<button data-file="${n}" aria-pressed="${n===tab}">${n}</button>`).join('')}</div>`:`<p class="mute" style="margin-bottom:8px">${names[0]}</p>`}
@@ -101,8 +103,8 @@ function task(){
   $('lessonReset').onclick=()=>{if(!confirm('Replace your code with the starting code?'))return;r.files={};r.passed=false;save();task()};
   $('lessonNext').onclick=()=>jump(l.steps.length+1);
   $('lessonRun').onclick=async()=>{
-    const button=$('lessonRun'),used=JSON.stringify(files());button.disabled=true;$('lessonResults').innerHTML=t.python||t.sql?`<p>Checking… ${t.sql?'The database':'Python'} takes a few seconds to start.</p>`:'<p>Checking…</p>';$('lessonPrinted').hidden=true;
-    const result=await (t.sql?runPython(sqlJob(t,files()[names[0]])):t.python?runPython(t,files()['solution.py'],call):page?runPage(t,files()):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
+    const button=$('lessonRun'),used=JSON.stringify(files());button.disabled=true;$('lessonResults').innerHTML=t.python||t.sql?`<p>Checking… ${t.sql?'The database':'Python'} takes a few seconds to start.</p>`:t.types?'<p>Checking… TypeScript takes a few seconds to start.</p>':'<p>Checking…</p>';$('lessonPrinted').hidden=true;
+    const result=await (t.sql?runPython(sqlJob(t,files()[names[0]])):t.python?runPython(t,files()['solution.py'],call):page?runPage(t,files()):t.types?runTypes(t,names[0],files()[names[0]]):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
     const list=result.results||[],good=list.length===t.checks.length&&list.every(x=>x.ok)&&used===JSON.stringify(files());
     const passed=list.filter(x=>x.ok).length,first=list.findIndex(x=>!x.ok);
     $('lessonResults').innerHTML=`${result.error?`<div class="problem">${list.length?'':'<b>Nothing was checked, because the code couldn’t run.</b>\n'}${esc(result.error)}</div>`:''}${list.length?`<p class="check-count"><b>${good?`All ${passed} checks passed.`:`${passed} of ${t.checks.length} checks passed.`}</b>${first<0?'':' Start with the open one. Click any other to see it.'}</p>`:''}${list.map((x,i)=>checkRow(t.checks[i],x,i===first,call,t.tables)).join('')}`;
@@ -127,6 +129,15 @@ function runPython(t,code,call){return new Promise(resolve=>{
     if(d.type==='result')end({error:d.error,output:d.output,results:(d.tests||[]).map(x=>({ok:x.passed,got:x.actual,error:x.error,line:x.line,text:x.text}))})};
   limit(60000,'Python could not start. Check your internet connection and try again.');stopRunning=()=>end({});addEventListener('message',hear);document.body.append(frame);
 })}
+let compiler;const typeCache={};
+/** The real TypeScript compiler. It only reads the learner's code. What has to run goes to the sandbox, as usual. */
+const loadTypeScript=()=>compiler??=Promise.all([new Promise((ok,no)=>{const s=document.createElement('script');[s.src,s.integrity]=compilerFile;s.crossOrigin='anonymous';s.onload=()=>ok(window.ts);s.onerror=()=>{s.remove();no(Error())};document.head.append(s)}),Promise.all(libraryFiles.map(async([url,integrity])=>{const r=await fetch(url,{integrity,signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error();return[url.split('/').pop(),await r.text()]}))]).catch(()=>{compiler=null;throw Error('TypeScript could not be loaded. Check your internet connection and try again.')});
+async function runTypes(t,name,code){
+  try{const [ts,files]=await loadTypeScript(),{results,js}=checkTypes(ts,Object.fromEntries(files),name,code,t.checks,typeCache),checks=t.checks.filter((c,i)=>!results[i]);
+    const ran=checks.length?await runCode(program({...t,checks},{'main.js':js})):{},values=[...(ran.results||[])];
+    return{output:ran.output,results:results.map(r=>r||values.shift()||{ok:false,error:ran.error||'The code couldn’t run.'})};
+  }catch(e){return{error:e.message}}
+}
 let babel;
 const loadBabel=()=>babel??=new Promise((ok,no)=>{const s=document.createElement('script');[s.src,s.integrity]=babelFile;s.crossOrigin='anonymous';s.onload=()=>ok(window.Babel);s.onerror=()=>{babel=null;s.remove();no(Error('The React tools could not be loaded. Check your internet connection and try again.'))};document.head.append(s)});
 const libraries={};
@@ -173,7 +184,7 @@ function notWritten(title,done){
 /** Every lesson in order. Ticking one says you already know it; the day's lesson is the first without a tick. */
 export function openList(){
   leave();go('lesson');now=null;
-  root.innerHTML=`<h1>Web development</h1><p>Tick anything you already know. Each day opens the first lesson without a tick: React on Monday, Wednesday and Friday, and the others on Tuesday, Thursday and Saturday.</p>${odinStages.map((s,i)=>`<h2 style="margin:28px 0 6px">${esc(s[0])}</h2><div class="list web-list">${odinLessons.map((l,j)=>l.stage!==i?'':`<div><label class="row"><input type="checkbox" data-know="${j}" ${odinState.done[j]?'checked':''}> <span>${esc(l.title)}</span></label>${hasLesson(l.title)?`<button class="button secondary small" data-open="${j}">Open</button>`:'<span class="mute small-text">Not written yet</span>'}</div>`).join('')}</div>`).join('')}`;
+  root.innerHTML=`<h1>Web development</h1><p>Tick anything you already know. Each day opens the first lesson without a tick: React on Monday, Wednesday and Friday, and the others on Tuesday, Thursday and Saturday.</p>${stageOrder.map(i=>[odinStages[i],i]).map(([s,i])=>`<h2 style="margin:28px 0 6px">${esc(s[0])}</h2><div class="list web-list">${odinLessons.map((l,j)=>l.stage!==i?'':`<div><label class="row"><input type="checkbox" data-know="${j}" ${odinState.done[j]?'checked':''}> <span>${esc(l.title)}</span></label>${hasLesson(l.title)?`<button class="button secondary small" data-open="${j}">Open</button>`:'<span class="mute small-text">Not written yet</span>'}</div>`).join('')}</div>`).join('')}`;
   root.querySelectorAll('[data-know]').forEach(b=>b.onchange=()=>{odinState.done[b.dataset.know]=b.checked;persistOdin()});
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(odinLessons[b.dataset.open].title,()=>{odinState.done[b.dataset.open]=true;persistOdin();toast('Lesson finished.');openList()}));
   window.scrollTo({top:0});

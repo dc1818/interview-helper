@@ -66,7 +66,8 @@ export function pageDocument(task,files){
   return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${files['style.css']||''}</style></head><body>${files['index.html']||''}
 <script>const __errors=[];addEventListener('error',e=>__errors.push(e.message));addEventListener('unhandledrejection',e=>__errors.push(String(e.reason&&e.reason.message||e.reason)));addEventListener('submit',e=>{if(!e.defaultPrevented){e.preventDefault();const m='The form would reload the page here. Call event.preventDefault() first.';if(!__errors.includes(m))__errors.push(m)}});${safe(task.setup||'')}</script>
 <script>${safe(files['app.js']||'')}</script>
-<script>(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));${safe(runner(task.checks))}
+<script>(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<200&&!(document.readyState==='complete'&&innerWidth&&document.documentElement.clientWidth);i++)await wait(10); // on a busy computer, the preview gets its size a little later
+${safe(runner(task.checks))}
 parent.postMessage({type:'lesson-page',results:__results,error:__errors.join('\\n')},'*')})()</script></body></html>`;
 }
 // React 18 is the last version that comes as plain script files. The parts taught here work the same in newer versions.
@@ -132,6 +133,7 @@ ${testing?`${showValue}\n${sameValue}\n${safe(testTools2)}\nconst test=it;`:''}<
 },__apps={${Object.entries(apps).map(([name,code])=>`${name}(exports,require){${safe(code)}\n}`).join(',')}};${testing?'':'const exports={};__main(exports,__require);'}</script>
 <script>(async()=>{
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),h=window.React&&React.createElement,send=(results,error)=>parent.postMessage({type:'lesson-page',results,error},'*');
+for(let i=0;i<200&&!innerWidth;i++)await wait(10);
 if(!window.React||!window.ReactDOM)return send(null,'React could not start. Reload the page and try again.');
 ${testing?`let __list;try{__list=typeof __main==='function'?await runTests(__apps.good?'good':''):[]}catch(e){__note(e.message)}if(!__list)return send(null,__errors.join('\\n')||'The test file could not run.');
 const __root=document.getElementById('root'),__row=(tag,name,text)=>{const x=document.createElement(tag);x.className=name;x.textContent=text;__root.append(x)};

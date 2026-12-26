@@ -11,6 +11,7 @@
     "test:algorithms": "node tests/algorithms.mjs",
     "test:sql": "node tests/sql.mjs",
     "test:topics": "node tests/topics.mjs",
+    "test:web-gaps": "node tests/web-gaps.mjs",
     "test:textbook": "node tests/textbook.mjs",
     "test:exercises": "node tests/exercises.mjs",
     "test:math-lessons": "node tests/math-lessons.mjs",

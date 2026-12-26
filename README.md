@@ -6,7 +6,7 @@ A self-contained interview preparation dashboard for junior software engineering
 
 - A home page that shows today as a train line: one stop at a time, with how long it takes
 - WaniKani lessons and reviews from your own account (unofficial), sent back as you finish them
-- Web development lessons that teach, check and quiz each topic on the site, with step-by-step exercises and checks that show what was tried, what it should give and what your code gave (22 of 53 so far: JavaScript and all of React, including testing, routing and fetching). React on Monday, Wednesday and Friday, the rest on the other study days
+- Web development lessons that teach, check and quiz each topic on the site, with step-by-step exercises and checks that show what was tried, what it should give and what your code gave (53 of 84 so far: JavaScript, React, HTML and CSS, TypeScript, and Python for interviews. SQL, back end, login, testing and deployment from the course are still missing). React on Monday, Wednesday and Friday, the rest on the other study days
 - 60 SQL problems on Saturday, in our own words and with real SQL in the browser: seven skills, from basics to interview level, mixed and hard. They open with progress and come back after 3, 7, 21 and 60 days
 - Interview topics on Tuesday, Thursday and Saturday, 63 lessons: how the internet works, the interview itself, databases, operating systems, APIs, object-oriented design, tools, security, system design, computer science and AI basics, with exercises that run
 - 18 short Python lessons, one for each algorithm technique, that open before the first problem that needs them
@@ -41,7 +41,7 @@ A WaniKani token, if you add one, stays in this browser and is only sent to Wani
 
 ## Tests
 
-`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, `npm run test:backlog` checks a made-up account with 523 reviews waiting, `npm run test:web-lessons` checks every web development lesson, `npm run test:topics` checks the interview topics, `npm run test:algorithms` checks the LeetCode-style problems, and `npm run test:browser` checks the coding, math and card tools.
+`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, `npm run test:backlog` checks a made-up account with 523 reviews waiting, `npm run test:web-lessons` and `npm run test:web-gaps` check the web development lessons, `npm run test:topics` checks the interview topics, `npm run test:algorithms` checks the LeetCode-style problems, and `npm run test:browser` checks the coding, math and card tools.
 
 ## Hosting
 
@@ -56,7 +56,7 @@ See DESIGN.md for the approved visual direction and interface validation checkli
 - The real 85-video mapping comes from Discrete Mathematics Study Helper release 2.8.12. Watch completion is manual. Reading and exercise completion are shared across groups that revisit a section. The importer uses PDF bookmarks when available, preserves shared boundary pages, and links section exercises, odd-numbered answers and optional chapter material. Unmatched page references can be corrected manually. Practice now extracts individual questions, preserves their native formulas/tables/diagrams, and offers previous/next navigation, per-question drafts and reversible completion. Odd answers are linked to the exact section and exercise number, hidden by default, and remain available in the source PDF for diagrams. Answers are never fabricated or automatically graded.
 - Scanned PDFs require OCR before import. The web parser is a browser adaptation with editable boundaries, not the desktop PyMuPDF parser; see THIRD_PARTY.md.
 - Scheduled algorithms have original Python exercises and runnable practice tests. Python can use small imported text/CSV/JSON files and supplied stdin lines. They are temporary per run.
-- JavaScript runs in a worker. Web development lessons show pages and React components in a sandboxed preview. React, React Router, React Testing Library and Babel load from jsDelivr at pinned versions with integrity checks, so React lessons need an internet connection. Backend servers/databases and official course checks remain in the linked development environment.
+- JavaScript runs in a worker. Web development lessons show pages and React components in a sandboxed preview. React, React Router, React Testing Library, Babel and the TypeScript compiler load from jsDelivr at pinned versions with integrity checks, so React and TypeScript lessons need an internet connection. Backend servers/databases and official course checks remain in the linked development environment.
 - Rust currently provides four foundation lessons (mutability, functions, borrowing, Option/match) with real compilation via Rust Playground. Running code sends only that code to the public service, as stated beside the button.
 - Runtime downloads and YouTube require internet access. Code and notes remain saved if a service fails. Code drafts are private browser storage, not cloud synchronization.
 
