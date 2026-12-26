@@ -20,7 +20,7 @@ try{
  if(last>first){await page.locator('#pdfNext').click();assert.equal(await page.locator('#pdfPage').inputValue(),String(first+1))}
  const where=await page.locator('#pdfPage').inputValue();
  // Rewatching opens on the material side without touching the lesson, notes or page.
- await page.locator('#mathNotes').fill('Kept while rewatching');const count=await page.locator('[data-rewatch]').count();assert.ok(count>1);
+ await page.locator('#mathNotes').fill('Kept while rewatching');await page.locator('#lessonList>summary').click();const count=await page.locator('[data-rewatch]').count();assert.ok(count>1);
  for(const i of [0,count-1]){await page.locator('[data-rewatch]').nth(i).click();await page.locator('#sectionVideo iframe').waitFor({state:'attached'});assert.equal(await page.locator('#sectionVideo').count(),1);assert.equal(await page.locator('#pdfCanvas').count(),0);assert.equal(await page.locator('#mathMessage').textContent(),'');assert.equal(await page.locator('#mathUnit').inputValue(),'1')}
  const box=await page.evaluate(()=>[document.querySelector('.study-working').getBoundingClientRect().x,document.getElementById('sectionVideo').getBoundingClientRect().x]);assert.ok(box[1]>box[0]);
  await page.screenshot({path:out+'/lesson-rewatch.png',fullPage:true});
@@ -36,7 +36,7 @@ try{
  await page.locator('#pdfScope').click();assert.equal(await page.locator('#pdfPage').getAttribute('min'),'1');await page.locator('#pdfPage').fill('7');await page.locator('#pdfPage').dispatchEvent('change');assert.equal(await page.locator('#pdfPage').inputValue(),'7');
  await page.locator('#pdfScope').click();await page.waitForFunction(()=>/in this reading/.test(document.getElementById('pdfScopeCount').textContent));
  // Watching from Practice keeps the current question.
- await page.locator('[data-step="practice"]').click();await page.locator('#exerciseWork').fill('Draft');await page.locator('[data-rewatch]').first().click();await page.locator('#sectionVideo').waitFor();assert.equal(await page.locator('#exerciseWork').inputValue(),'Draft');
+ await page.locator('[data-step="practice"]').click();await page.locator('#exerciseWork').fill('Draft');if(!await page.locator('#lessonList').evaluate(x=>x.open))await page.locator('#lessonList>summary').click();await page.locator('[data-rewatch]').first().click();await page.locator('#sectionVideo').waitFor();assert.equal(await page.locator('#exerciseWork').inputValue(),'Draft');
  for(const width of [1920,1366,768,390,320]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'overflow '+width)}
  await page.screenshot({path:out+'/lesson-phone.png',fullPage:true});
  assert.deepEqual(errors,[]);console.log('PASS: readings stay in their lesson, rewatching keeps notes and page, reading is bounded, finished sections stay listed as read.');

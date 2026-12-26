@@ -1,6 +1,6 @@
 /* Dark station look: each day is a train line and each task is a stop. */
 .app{max-width:1048px;padding:0 24px}
-.app:has(#view-math.active,#view-workbench.active,#view-flashcards.active,#view-schedule.active,#view-bank.active,#view-resources.active,#lessonRoot .lesson-work){max-width:1480px}
+.app:has(#view-math.active,#view-workbench.active,#view-schedule.active,#view-bank.active,#view-resources.active,#lessonRoot .lesson-work){max-width:1480px}
 .site-header{border:0;min-height:72px;padding:12px 0;flex-wrap:nowrap}.site-brand{font-size:18px}
 .workspace{padding-top:8px}h1{font-size:36px;line-height:1.2;margin:0 0 12px}h2{font-size:22px;line-height:1.35;margin:0}h1:focus{outline:0}
 a{color:var(--ink)}:focus-visible{outline-color:#e5482d;outline-offset:3px}
@@ -58,13 +58,34 @@ input.answer-box:focus{outline:3px solid var(--ink);outline-offset:2px}
 .lesson-ask .lesson-code{white-space:pre-wrap;overflow-wrap:anywhere}
 .sql-table{overflow-x:auto;margin:14px 0}.sql-table table{border-collapse:collapse;font-size:15px}.sql-table caption{text-align:left;font-weight:700;padding-bottom:4px}.sql-table th,.sql-table td{text-align:left;padding:5px 16px 5px 0;border-bottom:1px solid #45474b;font-weight:400}.sql-table th{color:var(--muted,#a9abae)}.test-result dd{white-space:pre-wrap}
 .web-list input[type=checkbox]{flex:none}
-/* A work screen: two halves of the same height that fill the window. Only the text inside a panel scrolls. */
-.app:has(#view-mock.active .desk){max-width:1480px}
-.desk-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}.desk-top h1{font-size:28px;margin:0}.desk-clock{margin-left:auto;font:700 26px Consolas,Menlo,monospace}.desk-clock.over{color:var(--red)}
-.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;height:calc(100vh - 230px);min-height:600px}
-.desk-side{display:grid;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);gap:16px;min-height:0}
-.desk-panel{background:var(--card);border-radius:8px;padding:20px 24px;overflow:auto;min-height:0}.desk-panel.lesson-ask code{background:var(--bg)}
-.desk-code{display:flex;flex-direction:column;gap:12px}.desk-code .code-editor{flex:1;min-height:120px;resize:none}.desk-code #mockNotes{flex:1;min-height:80px;resize:none}
+/* A work screen: the question across the top, code and result side by side below. It fills the window, and only the text inside a panel scrolls. */
+.app:has(.view.active .desk){max-width:1680px}.app:has(.view.active .desk) .site-footer{display:none}
+.desk-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;min-height:52px;margin-bottom:8px}.desk-top h1{font-size:28px;margin:0}.desk-clock{margin-left:auto;font:700 26px Consolas,Menlo,monospace}.desk-clock.over{color:var(--red)}
+.desk-tabs{margin:0 0 0 auto;border:0;gap:0 22px}.desk-tabs button[aria-pressed=true],.desk-head .tabs [aria-pressed=true]{border-bottom-color:#3a9d70}
+.desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:fit-content(42%) minmax(0,1fr);gap:16px;flex:1;min-height:0}
+:is(#workspaceRoot,#lessonRoot,#mockRoot):has(.desk){display:flex;flex-direction:column;height:calc(100vh - 100px);min-height:700px}:is(#workspaceRoot,#lessonRoot,#mockRoot):has(.desk)>:not(.desk){flex:none}
+.desk-panel{background:var(--card);border-radius:8px;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.desk-ask{grid-column:1/-1;display:block;overflow:auto;padding:18px 24px}.desk-ask.lesson-ask code{background:var(--bg)}.desk-ask h2{font-size:18px;margin:16px 0 6px}.desk-columns>div>:first-child{margin-top:0}.desk-ask li{margin-bottom:6px}.desk-ask .lesson-code{margin:6px 0 10px}
+.desk-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px 36px}.desk-columns>div{min-width:0}
+.desk-head,.desk-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;flex:none;padding:6px 20px;min-height:50px}.desk-head{border-bottom:1px solid var(--line)}.desk-foot{border-top:1px solid var(--line);padding:10px 20px}.desk-foot .button{min-height:46px;font-size:17px;padding:6px 20px;width:auto}.desk-head .muted{margin-left:auto}.desk-head .tabs{margin:0;border:0;gap:0 22px}
+.desk-scroll{flex:1;min-height:0;overflow:auto;padding:16px 20px;position:relative}.desk-scroll>:first-child{margin-top:0}
+.numbered{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);background:#17181a}.numbered pre{margin:0;padding:16px 0 16px 16px;overflow:hidden;text-align:right;color:#8b9097;font:16px/1.7 Consolas,Menlo,'BIZ UDGothic',monospace;user-select:none;min-height:0}
+.numbered .code-editor{border:0;border-radius:0;resize:none;min-height:0;height:100%;padding:16px 18px;line-height:1.7}.numbered .code-editor:focus-visible{outline-offset:-3px}
+.desk-explain{margin:0 0 20px}.desk-explain h2{font-size:19px;margin:6px 0}.desk-explain textarea{min-height:90px;margin:8px 0 12px}
+.desk-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:16px 28px}.desk-notes textarea{min-height:110px;width:100%;margin-top:6px}
 .mock-check{flex-wrap:nowrap;align-items:flex-start;min-height:44px;cursor:pointer}.mock-check input{flex:none;width:22px;height:22px;margin:3px 0 0}
-@media(max-width:900px){.desk{grid-template-columns:minmax(0,1fr);height:auto}.desk-side{grid-template-rows:auto}.desk-panel{overflow:visible}.desk-code .code-editor{min-height:300px}}
+.desk-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;height:calc(100vh - 300px);min-height:460px;margin-top:8px}.desk-pair .desk-scroll{padding:24px 28px}.desk-pair .lesson-say{margin-top:0}.desk-pair h2{margin:0 0 14px}.desk-because{margin:20px 0}
+.app:has(#lessonRoot .desk-pair){max-width:1280px}.say-notes{min-height:150px;margin-top:8px}.say-answer{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.lesson-parts{margin:0;display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.lesson-parts button{border:0;background:none;color:var(--muted);padding:4px 14px;font-size:16px}.lesson-parts button+button{border-left:1px solid var(--line)}.lesson-parts .active{background:var(--ink);color:var(--bg)}.lesson-parts button:focus-visible{outline-offset:-3px}
+.lesson-leave{margin:8px 0 0}.desk-words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:4px 36px;margin:0}
+.desk-scroll #lessonPage iframe{height:calc(100% - 8px);min-height:300px}.desk-scroll #lessonPage:not(.small-page){height:100%}.desk-scroll .test-result p{margin-top:8px}.desk-scroll .test-result{padding:4px 12px}.desk-ask .text-link{text-align:left}#mockNotes{min-height:90px;margin:6px 0 14px}
+@media(max-width:900px){.desk-pair{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.lesson-parts{width:100%}.lesson-parts button{flex:1;padding:4px 6px}.desk{grid-template-columns:minmax(0,1fr);grid-template-rows:none}:is(#workspaceRoot,#lessonRoot,#mockRoot):has(.desk){height:auto;min-height:0}.desk-panel{overflow:visible}.numbered{min-height:300px;border-radius:0}.desk-scroll{overflow:visible}.desk-tabs{margin-left:0}.desk-keys{display:none}}
 .help-links li{margin-bottom:8px}
+/* Cards: only the card. Adding one is behind a link. */
+.card-more{margin-left:auto}#reveal:has(+.answer:not([hidden])){display:none}.desk-ask>div>.lesson-say{margin-bottom:10px}.deck{grid-template-columns:minmax(0,1fr)}.deck:has(.tools:not([hidden])){grid-template-columns:minmax(0,1fr) 320px}.review{display:flex;flex-direction:column;min-height:max(460px,calc(100vh - 230px));padding:28px}.question-area{width:min(760px,100%);margin:auto;padding:0}.question{font-size:30px;line-height:1.35}
+.rating.visible{width:min(760px,100%);margin:24px auto 0;border-top:1px solid var(--line);padding-top:20px}.answer{border-top:1px solid var(--line);padding-top:20px}.answer-block.direct p{font-size:20px}.deck-options{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.deck-options select{width:100%;margin:6px 0 12px}
+@media(max-width:1100px){.deck:has(.tools:not([hidden])){grid-template-columns:minmax(0,1fr)}}@media(max-width:700px){.review{min-height:420px;padding:20px}.question{font-size:24px}}
+/* Math: working and material at the same height. */
+#mathRoot .page-head{margin-bottom:10px;align-items:center}#mathRoot .page-head h1{font-size:28px;margin:0 0 2px}#mathRoot .lesson-toolbar{margin-bottom:12px}#mathRoot .study-steps{margin-bottom:14px}#mathRoot .study-steps>*{padding:8px 12px}#mathStage .lesson-links{margin-top:18px}#mathStage .lesson-links summary{font-weight:700}
+@media(min-width:1101px){#mathStage .reading-grid,#mathStage .reading-grid.material-left{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;height:calc(100vh - 340px);min-height:560px;align-items:stretch}#mathStage .reading-grid>*{position:static;height:100%;min-height:0;overflow:auto;margin:0}
+#mathStage .textbook-pane{display:flex;flex-direction:column}#mathStage .textbook-pane>*{flex:none}#mathStage .textbook-pane .pdf-scroll{flex:1 0 220px;max-height:none}#mathRoot .study-bottom{margin:14px 0 0}.app:has(#view-math.active .reading-grid) .site-footer{display:none}}

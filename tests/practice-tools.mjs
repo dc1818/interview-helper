@@ -10,16 +10,18 @@ const [only]=(process.env.TEST_PART||'').split('/').map(Number),part=n=>!only||o
 const ready=()=>page.waitForFunction(()=>window.Home&&document.querySelector('.line')),get=k=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),k),put=o=>page.evaluate(o=>{for(const [k,v] of Object.entries(o))localStorage.setItem(k,JSON.stringify(v))},o);
 const at=async day=>{await page.clock.setFixedTime(new Date(day+'T15:00:00Z'));await page.reload();await ready()},stop=async id=>{await page.click(`[data-stop=${id}]`)},ids=()=>page.locator('[data-stop]').evaluateAll(x=>x.map(b=>b.dataset.stop));
 const sizes=async name=>{for(const width of [1920,1120,768,390,320]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,name+' overflows at '+width);if(width===1120||width===390)await page.screenshot({path:`${out}/${name}-${width}.png`,fullPage:true})}await page.setViewportSize({width:1120,height:900})};
-const links=async()=>{await page.locator('.view.active .help-links summary').click();const list=page.locator('.view.active .help-links a');assert.ok(await list.count()>=2);assert.equal(await list.first().getAttribute('target'),'_blank');return list.allInnerTexts()};
+const balanced=async name=>{for(const [width,height] of [[1920,1080],[1366,768],[1120,900]]){await page.setViewportSize({width,height});const [ask,code,result,room]=await page.evaluate(()=>[...['.desk-ask','.desk-code','.desk-result'].map(q=>{const r=[...document.querySelectorAll(q)].find(x=>x.offsetParent).getBoundingClientRect();return{w:r.width,h:r.height,y:r.y,end:r.bottom}}),Math.max(innerHeight,810)]);
+  assert.ok(Math.abs(code.w-result.w)<2&&Math.abs(code.h-result.h)<2&&Math.abs(code.y-result.y)<2,name+' halves');assert.ok(code.h>=ask.h*.95&&code.h>280,name+' room for code at '+width+': '+code.h);assert.ok(code.end<=room,name+' fits the window at '+width)}await page.setViewportSize({width:1120,height:900})};
+const links=async()=>{await page.click('.view.active [data-desk=help]');const list=page.locator('.view.active .help-links a');assert.ok(await list.count()>=2);assert.equal(await list.first().getAttribute('target'),'_blank');return list.allInnerTexts()};
 try{
   await page.clock.setFixedTime(new Date('2026-10-23T15:00:00Z'));await page.goto(base);await ready();
   if(part(1)){
   // Help links in each kind of exercise.
-  await page.evaluate(()=>Study.algorithms('sql'));await page.locator('[data-problem]').first().click();assert.match((await links()).join(),/WHERE \(SQLBolt\)/);await sizes('help-sql');
-  await page.evaluate(()=>Study.algorithms());await page.locator('[data-problem]').first().click();assert.match((await links()).join(),/Python tutorial/);
-  await page.evaluate(()=>go('today'));for(const id of ['python','rust']){await stop(id);await page.click('#homeStart');await links();await page.evaluate(()=>go('today'))}
+  await page.evaluate(()=>Study.algorithms('sql'));await page.locator('[data-problem]').first().click();assert.match((await links()).join(),/WHERE \(SQLBolt\)/);await sizes('help-sql');await balanced('SQL');
+  await page.evaluate(()=>Study.algorithms());await page.locator('[data-problem]').first().click();assert.match((await links()).join(),/Python tutorial/);await balanced('LeetCode');
+  await page.evaluate(()=>go('today'));for(const id of ['python','rust']){await stop(id);await page.click('#homeStart');await links();await balanced(id);await page.evaluate(()=>go('today'))}
   const js=webLessons.find(l=>l.title==='Async and Await');
-  await page.evaluate(t=>WebLessons.openLesson(t,()=>go('today')),js.title);await page.locator('[data-part]').nth(1).click();assert.match((await links()).join(),/The Odin Project lesson/);
+  await page.evaluate(t=>WebLessons.openLesson(t,()=>go('today')),js.title);await page.locator('[data-part]').nth(1).click();assert.match((await links()).join(),/The Odin Project lesson/);await balanced('lesson');
   // Finish it, and it comes back with an empty editor. The first solution stays.
   const solve=async()=>{for(const [name,code] of Object.entries(solutionFiles(js))){if(code===js.task.files[name])continue;const tab=page.locator(`[data-file="${name}"]`);if(await tab.count())await tab.click();await page.fill('#lessonCode',code)}await page.click('#lessonRun');await page.locator('#lessonNext').waitFor();await page.click('#lessonNext');await page.click('#lessonShow');await page.click('#lessonShow')};
   await solve();await page.locator('.line').waitFor();assert.equal((await get('interview-helper-lesson-reviews-v1'))[js.title].due,'2026-12-07','no mistakes: after 45 days');
@@ -37,7 +39,7 @@ try{
   await stop('mock');await sizes('mock-home');await page.click('#homeStart');await sizes('mock-start');await page.click('#mockStart');assert.equal(await page.locator('#mockClock').innerText(),'2:00');await page.click('#mockNext');
   const title=(await get('interview-helper-mock-v1')).now.title,p=problems.find(x=>x.title===title);assert.ok(!four.includes(p));assert.equal(await page.locator('#mockRoot .help-links').count(),0);assert.ok(!(await page.locator('#mockRoot').innerText()).includes(p.hint));
   await page.fill('#mockCode',p.answer);await page.fill('#mockNotes','two loops first');await page.clock.setFixedTime(new Date('2026-10-24T15:21:00Z'));await page.waitForFunction(()=>/Five minutes left/.test(document.querySelector('#mockTime').textContent));assert.equal(await page.locator('#mockClock').innerText(),'4:00');
-  const half=await page.evaluate(()=>{const [a,b]=[document.querySelector('.desk>.desk-panel'),document.querySelector('.desk-side')].map(x=>x.getBoundingClientRect());return[Math.abs(a.width-b.width),Math.abs(a.height-b.height)]});assert.ok(half.every(x=>x<2),'two equal halves');
+  await balanced('mock interview');
   await page.reload();await ready();await stop('mock');await page.click('#homeStart');assert.equal(await page.inputValue('#mockCode'),p.answer);assert.equal(await page.inputValue('#mockNotes'),'two loops first');
   await page.click('#mockRun');await page.locator('#mockResult .test-result.passed').waitFor();await sizes('mock-code');
   await page.clock.setFixedTime(new Date('2026-10-24T15:26:00Z'));await page.waitForFunction(()=>/Time is up/.test(document.querySelector('#mockTime').textContent));await page.click('#mockNext');

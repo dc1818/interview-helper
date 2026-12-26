@@ -14,7 +14,7 @@ async function lesson(page,i){
   const type=async files=>{for(const [name,text] of Object.entries(files)){if(Object.keys(files).length>1)await page.click(`[data-file="${name}"]`);if(l.task.fixed?.includes(name)){assert.equal(await page.locator('#lessonCode').evaluate(x=>x.readOnly),true);continue}await page.fill('#lessonCode',text)}};
   assert.equal(await page.locator('#lessonRoot h1').innerText(),l.title);
   for(const [j,s] of l.steps.entries()){
-    await page.click(`[data-answer="${j%2?s.answer:(s.answer+1)%3}"]`);assert.match(await page.locator('#lessonRoot .soft b').innerText(),j%2?/Yes/:/Not quite/);
+    await page.click(`[data-answer="${j%2?s.answer:(s.answer+1)%3}"]`);assert.match(await page.locator('#lessonRoot .desk-because b').innerText(),j%2?/Yes/:/Not quite/);
     if(s.react){const handle=await page.locator('#lessonPage iframe').elementHandle(),frame=await handle.contentFrame();await frame.waitForFunction(()=>document.querySelector('#root')?.childElementCount);const shown=await frame.evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));${s.after}document.querySelectorAll('.why').forEach(x=>x.remove());return document.querySelector('#root').innerText})()`);assert.equal(flat(shown),flat(s.options[s.answer]),l.title+' step '+(j+1))}
     if(shots&&j===0)await sizes(page,'learn-'+i);await page.click('#lessonNext');
   }

@@ -8,7 +8,8 @@ import {techniqueLessons} from './technique-lessons-data.js';
 import {topicLessons,topicPlan} from './topic-lessons-data.js';
 import {otherRows,sqlJob,sqlTip,tablesHtml} from './sql-tasks.js';
 import {python,pythonTip} from './algorithm-problems.js';
-import {lessonHelp,helpHtml} from './help-links.js';
+import {lessonHelp} from './help-links.js';
+import {desk,deskTop,columns,wireDesk,editor,keys} from './desk.js';
 import * as returning from './lesson-reviews.js';
 import {program,serverProgram,readPage,needsSql,sqlFile,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
@@ -44,7 +45,13 @@ export const finishedLessons=()=>Object.keys(saved).filter(t=>saved[t].finished)
 export const inline=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 const steps=list=>list.map(x=>Array.isArray(x)?`<li>${inline(x[0])}<ul>${x[1].map(y=>`<li>${inline(y)}</li>`).join('')}</ul></li>`:`<li>${inline(x)}</li>`).join('');
 /** What to do, in order, and what it looks like when it works. */
-const instructions=t=>`<p class="lesson-say">${inline(t.goal)}</p>${tablesHtml(t.tables)}<h2>What to do</h2><ol>${steps(t.todo)}</ol>${t.note?`<p class="mute">${inline(t.note)}</p>`:''}${t.example?`<h2>When it works</h2><pre class="lesson-code">${esc(t.example).replace(/(\/\/|#) .*$/gm,'<span class="gives">$&</span>')}</pre>`:''}${t.look?`<h2>${esc(t.lookTitle||'When it works')}</h2>${t.lookCode?`<pre class="lesson-code">${esc(t.look[0])}</pre>`:`<ul>${steps(t.look)}</ul>`}`:''}`;
+const instructions=t=>`<p class="lesson-say">${inline(t.goal)}</p>`+columns(tablesHtml(t.tables),`<h2>What to do</h2><ol>${steps(t.todo)}</ol>${t.note?`<p class="mute">${inline(t.note)}</p>`:''}`,`${t.example?`<h2>When it works</h2><pre class="lesson-code">${esc(t.example).replace(/(\/\/|#) .*$/gm,'<span class="gives">$&</span>')}</pre>`:''}${t.look?`<h2>${esc(t.lookTitle||'When it works')}</h2>${t.lookCode?`<pre class="lesson-code">${esc(t.look[0])}</pre>`:`<ul>${steps(t.look)}</ul>`}`:''}`);
+const wordList=l=>`<dl class="desk-words">${l.words.map(([a,b])=>`<dt>${inline(a)}</dt><dd>${inline(b)}</dd>`).join('')}</dl>`;
+/** The tabs above an exercise: [tabs, panes]. */
+function taskPanes(l,answer,hidden){
+  return[[['question','What to do'],...l.words?[['words','Words <span lang="ja">用語</span>']]:[],['help','Help links'],['hint','Hint'],['answer',l.task.story?'Example':'One answer',hidden]],{question:instructions(l.task),...l.words?{words:wordList(l)}:{},
+    help:`<p>${l.task.story?'Not sure what to write?':'Stuck on the syntax?'} These lessons open in a new tab. What you wrote stays here.</p><ul class="help-links">${lessonHelp(l).map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('')}</ul>`,hint:`<p>${inline(l.task.hint)}</p>`,answer:`<div id="lessonSolution">${answer}</div>`}];
+}
 /** Say an error in plain words, and keep the original for looking up. */
 function explain(error,code){
   let m;if(m=error.match(/^ReferenceError: (\S+) is not defined/))return`There is nothing called ${m[1]}. Is it written yet, and spelled the same way?`;
@@ -71,24 +78,28 @@ export function openLesson(title,done,skip){
   leave();go('lesson');const lesson=find(title);now={lesson,done,skip};if(!lesson)return notWritten(title,done);
   const r=record();if(r.finished){r.part=0;r.finished=false}draw();
 }
-function shell(body){
-  const l=now.lesson,n=l.steps.length,part=Math.min(record().part,n+1),stage=part<n?0:part-n+(0);
-  const names=[['Learn','学ぶ'],['Write it','書く'],['Say it','話す']];
-  root.innerHTML=`<h1>${esc(l.title)}</h1><p class="mute">${now.again?'You wrote this before. Try it again from memory.':esc(l.why)}</p><div class="study-steps lesson-parts">${names.map(([a,b],i)=>`<button class="${(part<n?0:stage+1)===i?'active':''}" data-part="${i?n+i-1:0}">${a} <span lang="ja">${b}</span></button>`).join('')}</div>${body}${l.words?`<details class="study-hint lesson-words" ${now.words?'open':''}><summary>Words to know <span lang="ja">用語</span></summary><dl>${l.words.map(([a,b])=>`<dt>${inline(a)}</dt><dd>${inline(b)}</dd>`).join('')}</dl></details>`:''}${now.skip?`<p style="margin-top:28px"><button class="text-link" id="lessonLeave">${esc(now.skip[0])}</button></p>`:''}`;
+const partNames=[['Learn','学ぶ'],['Write it','書く'],['Say it','話す']];
+/** The title, the three parts, and for an exercise its tabs. The explanation of why it matters stands above the first part only. */
+function shell(body,tabs=[],framed=false){
+  const l=now.lesson,n=l.steps.length,part=Math.min(record().part,n+1),stage=part<n?0:part-n+1;
+  const parts=`<div class="lesson-parts" role="group" aria-label="Parts of this lesson">${partNames.map(([a,b],i)=>`<button class="${stage===i?'active':''}" ${stage===i?'aria-current="step"':''} data-part="${i?n+i-1:0}">${a} <span lang="ja">${b}</span></button>`).join('')}</div>`;
+  root.innerHTML=`${deskTop(l.title,'',tabs,parts)}${now.again?'<p class="mute">You wrote this before. Try it again from memory.</p>':stage?'':`<p class="mute">${esc(l.why)}</p>`}${body}${l.words&&!framed?`<details class="study-hint lesson-words" ${now.words?'open':''}><summary>Words to know <span lang="ja">用語</span></summary>${wordList(l)}</details>`:''}${now.skip?`<p class="lesson-leave"><button class="text-link" id="lessonLeave">${esc(now.skip[0])}</button></p>`:''}`;
   root.querySelector('.lesson-words')?.addEventListener('toggle',e=>{if(now)now.words=e.target.open});
   if(now.skip)$('lessonLeave').onclick=()=>{const f=now.skip[1];stopRunning?.();f()};
   root.querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>jump(Number(b.dataset.part)));
 }
+/** Two panels of the same height, for reading on the left and answering on the right. */
+const pair=(left,right,foot)=>`<div class="desk-pair"><section class="desk-panel"><div class="desk-scroll">${left}</div></section><section class="desk-panel"><div class="desk-scroll">${right}</div>${foot?`<div class="desk-foot">${foot}</div>`:''}</section></div>`;
 function jump(part){stopRunning?.();const r=record();r.part=part;if(now.again&&part<now.lesson.steps.length&&!r.passed)r.helped=true;save();draw();focusTop()}
 function draw(){const l=now.lesson,part=record().part;if(part<l.steps.length)step(l.steps[part],part);else if(part===l.steps.length)task();else say()}
 
 function step(s,i){
   const n=now.lesson.steps.length;let chosen=null;
   const show=()=>{
-    shell(`<div class="narrow"><p class="mute">${i+1} of ${n}</p><p class="lesson-say">${inline(s.say)}</p>${tablesHtml(s.tables)}${s.code?`<pre class="lesson-code">${esc(s.code)}</pre>`:''}
-    <h2 style="margin:24px 0 14px">${esc(s.ask||(s.sql?'What does the last query return?':'What does this print?'))}</h2><div class="stack" role="group" aria-label="Answers">${s.options.map((o,j)=>`<button class="button secondary choice ${chosen===null?'':j===s.answer?'right':j===chosen?'wrong':''}" data-answer="${j}" ${chosen===null?'':'disabled'}>${esc(o)}</button>`).join('')}</div>
-    <div role="status">${chosen===null?'':`<p class="soft" style="margin:20px 0"><b>${chosen===s.answer?'Yes.':'Not quite.'}</b> ${inline(s.because)}</p>`}</div>${s.react&&chosen!==null?'<p class="mute" style="margin:0">Try it yourself:</p><div id="lessonPage" class="small-page"></div>':''}
-    <div class="row" style="margin-top:20px">${chosen!==null?`<button class="button go" id="lessonNext">${i+1<n?'Next':'Now write it'}</button>`:''}${i?'<button class="button secondary" id="lessonBack">Back</button>':''}${chosen===null?'<button class="text-link" id="lessonSkip">I know this. Go to the exercise</button>':''}</div></div>`);
+    shell(pair(`<p class="mute">${i+1} of ${n}</p><p class="lesson-say">${inline(s.say)}</p>${tablesHtml(s.tables)}${s.code?`<pre class="lesson-code">${esc(s.code)}</pre>`:''}`,
+    `<h2>${inline(s.ask||(s.sql?'What does the last query return?':'What does this print?'))}</h2><div class="stack" role="group" aria-label="Answers">${s.options.map((o,j)=>`<button class="button secondary choice ${chosen===null?'':j===s.answer?'right':j===chosen?'wrong':''}" data-answer="${j}" ${chosen===null?'':'disabled'}>${esc(o)}</button>`).join('')}</div>
+    <div role="status">${chosen===null?'':`<p class="desk-because"><b>${chosen===s.answer?'Yes.':'Not quite.'}</b> ${inline(s.because)}</p>`}</div>${s.react&&chosen!==null?'<p class="mute" style="margin:0">Try it yourself:</p><div id="lessonPage" class="small-page"></div>':''}`,
+    `${chosen!==null?`<button class="button" id="lessonNext">${i+1<n?'Next':'Now write it'}</button>`:''}${i?'<button class="button secondary" id="lessonBack">Back</button>':''}${chosen===null?'<button class="text-link" id="lessonSkip">I know this. Go to the exercise</button>':''}`));
     root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.answer);show();$('lessonNext').focus();if(s.react)runPage({react:true,checks:[]},{'App.jsx':s.code}).then(x=>{if(x.error&&$('lessonPage'))$('lessonPage').textContent=x.error})});
     if($('lessonNext'))$('lessonNext').onclick=()=>jump(i+1);if($('lessonBack'))$('lessonBack').onclick=()=>jump(i-1);if($('lessonSkip'))$('lessonSkip').onclick=()=>jump(n);
   };show();
@@ -97,10 +108,9 @@ function step(s,i){
 /** The learner writes about themselves. Only simple things are checked, and the page says so. */
 function storyTask(){
   const l=now.lesson,t=l.task,r=record(),values=()=>Object.fromEntries(t.story.map(([k])=>[k,r.files[k]||'']));
-  shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}<details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details>${helpHtml(lessonHelp(l)).replace('Stuck on the syntax?','Not sure what to write?')}
-  <details class="study-hint" id="lessonSolution"><summary>See an example</summary><p class="mute">This person is made up. Use your own story.</p>${t.story.map(([k,label])=>`<p><b>${esc(label)}:</b> ${esc(t.solution[k])}</p>`).join('')}</details></div>
-  <div>${t.story.map(([k,label,ask])=>`<label for="story-${k}"><b>${esc(label)}</b><br><span class="mute">${esc(ask)}</span></label><textarea id="story-${k}" data-story="${k}" class="story-part">${esc(r.files[k]||'')}</textarea>`).join('')}
-  <div class="row" style="margin-top:14px"><button class="button go" id="lessonRun">Check it</button><button class="button go" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button></div><div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or change it.':'We count words and look for a few simple things.'}</p></div></div></div>`);
+  const [tabs,panes]=taskPanes(l,`<p class="mute">This person is made up. Use your own story.</p>${t.story.map(([k,label])=>`<p><b>${esc(label)}:</b> ${esc(t.solution[k])}</p>`).join('')}`,false);
+  shell(desk(panes,{head:'<b>Your text</b>',body:`<div class="desk-scroll">${t.story.map(([k,label,ask])=>`<label for="story-${k}"><b>${esc(label)}</b><br><span class="mute">${esc(ask)}</span></label><textarea id="story-${k}" data-story="${k}" class="story-part">${esc(r.files[k]||'')}</textarea>`).join('')}</div>`,foot:`<button class="button" id="lessonRun">Check it</button><button class="button" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button>`},
+  {head:'<b>Result</b>',body:`<div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or change it.':'We count words and look for a few simple things.'}</p></div>`}),tabs,true);wireDesk(root);
   root.querySelectorAll('[data-story]').forEach(x=>x.oninput=()=>{r.files[x.dataset.story]=x.value;if(r.passed){r.passed=false;$('lessonNext').hidden=true}save()});
   $('lessonNext').onclick=()=>jump(l.steps.length+1);
   $('lessonRun').onclick=()=>{
@@ -113,29 +123,31 @@ function task(){
   if(now.lesson.task.story)return storyTask();
   const l=now.lesson,t=l.task,r=record(),names=Object.keys(t.files),answer=solutionFiles(l);let tab=names.find(n=>answer[n]!==t.files[n])||names[0]; // open the file that has to change
   const files=()=>({...t.files,...r.files}),page=t.page,call=t.sql?'sql':t.python&&t.starter.match(/def (\w+)/)[1];
-  shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}
-  <details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details>${helpHtml(lessonHelp(l))}<details class="study-hint" id="lessonSolution" ${r.tries<2&&!r.passed?'hidden':''}><summary>Show one answer</summary>${Object.entries(solutionFiles(l)).filter(([n,c])=>c!==t.files[n]).map(([n,c])=>`<p class="mute">${n}</p><pre class="lesson-code">${esc(c)}</pre>`).join('')}</details></div><div>${names.length>1?`<div class="tabs" role="group" aria-label="Files">${names.map(n=>`<button data-file="${n}" aria-pressed="${n===tab}">${n}</button>`).join('')}</div>`:`<p class="mute" style="margin-bottom:8px">${names[0]}</p>`}
-  <textarea id="lessonCode" class="code-editor" aria-label="Code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-  <div class="row" style="margin-top:14px"><button class="button go" id="lessonRun">Check it</button><button class="button secondary" id="lessonReset">Start over</button><button class="button go" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button></div>
-  <div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or try it again.':'Press Check it whenever you like. You’ll see what we tried, what it should give, and what your code gave.'}</p></div><div id="lessonPrinted" hidden><p class="mute">What your code printed with ${t.python?'print':'console.log'} during the checks</p><pre id="lessonOutput" class="lesson-code"></pre></div><div id="lessonPage"></div></div></div>`);
-  $('lessonSolution').ontoggle=()=>{if(now?.again&&!r.passed&&$('lessonSolution').open){r.helped=true;save()}};
-  const box=$('lessonCode');const showFile=()=>{box.value=files()[tab];box.readOnly=!!t.fixed?.includes(tab)};showFile();
+  const [tabs,panes]=taskPanes(l,Object.entries(answer).filter(([n,c])=>c!==t.files[n]).map(([n,c])=>`<p class="mute">${n}</p><pre class="lesson-code">${esc(c)}</pre>`).join(''),r.tries<2&&!r.passed),shows=page||t.server;
+  const file=(attribute,list,on)=>`<div class="tabs" role="group" aria-label="${attribute==='file'?'Files':'Result'}">${list.map(([id,name])=>`<button data-${attribute}="${id}" aria-pressed="${id===on}">${name}</button>`).join('')}</div>`;
+  shell(desk(panes,{head:names.length>1?file('file',names.map(n=>[n,n]),tab):`<b>${names[0]}</b>`,body:'<textarea id="lessonCode" class="code-editor" aria-label="Code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>',
+    foot:`<button class="button" id="lessonRun">Check it</button><button class="button secondary" id="lessonReset">Start over</button><button class="button" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button>${keys}`},
+  {head:shows?file('show',[['checks','<span id="lessonCount">Result</span>'],['page',t.server?'What your server sends':'Your page']],'checks'):'<b>Result</b>',
+    body:`<div id="lessonChecks"><div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or try it again.':'Press Check it whenever you like. You’ll see what we tried, what it should give, and what your code gave.'}</p></div><div id="lessonPrinted" hidden><p class="mute">What your code printed with ${t.python?'print':'console.log'} during the checks</p><pre id="lessonOutput" class="lesson-code"></pre></div></div><div id="lessonPage" ${shows?'hidden':''}><p class="mute">Press Check it to see it here.</p></div>`}),tabs,true);
+  wireDesk(root,id=>{if(id==='answer'&&now.again&&!r.passed){r.helped=true;save()}});
+  // The page is only laid out while it is visible, so it is shown while the checks use it.
+  const show=id=>{if(!shows)return;$('lessonChecks').hidden=id!=='checks';$('lessonPage').hidden=id!=='page';root.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.show===id))};
+  root.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>show(b.dataset.show));
+  const box=$('lessonCode'),number=editor(box,{indent:t.python?'    ':'  ',run:()=>{if(!$('lessonRun').disabled)$('lessonRun').click()}}),showFile=()=>{box.value=files()[tab];box.readOnly=!!t.fixed?.includes(tab);number()};showFile();
   box.oninput=()=>{r.files[tab]=box.value;if(r.passed){r.passed=false;$('lessonNext').hidden=true}save()};
-  // Tab indents; Escape then Tab leaves the editor.
-  let escape=false;box.onkeydown=e=>{if(e.key==='Escape'){escape=true;return}if(e.key==='Tab'&&!e.shiftKey&&!escape){e.preventDefault();if(box.readOnly)return;box.setRangeText(t.python?'    ':'  ',box.selectionStart,box.selectionEnd,'end');box.oninput()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('lessonRun').click()}if(e.key!=='Tab')escape=false};
   root.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{tab=b.dataset.file;showFile();root.querySelectorAll('[data-file]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   $('lessonReset').onclick=()=>{if(!confirm('Replace your code with the starting code?'))return;r.files={};r.passed=false;save();task()};
   $('lessonNext').onclick=()=>jump(l.steps.length+1);
   $('lessonRun').onclick=async()=>{
-    const button=$('lessonRun'),used=JSON.stringify(files());button.disabled=true;$('lessonResults').innerHTML=t.python||t.sql?`<p>Checking… ${t.sql?'The database':'Python'} takes a few seconds to start.</p>`:t.types?'<p>Checking… TypeScript takes a few seconds to start.</p>':'<p>Checking…</p>';$('lessonPrinted').hidden=true;
+    const button=$('lessonRun'),used=JSON.stringify(files());button.disabled=true;$('lessonResults').innerHTML=t.python||t.sql?`<p>Checking… ${t.sql?'The database':'Python'} takes a few seconds to start.</p>`:t.types?'<p>Checking… TypeScript takes a few seconds to start.</p>':'<p>Checking…</p>';$('lessonPrinted').hidden=true;if(page)show('page');
     const result=await (t.sql?runPython(sqlJob(t,files()[names[0]])):t.python?runPython(t,files()['solution.py'],call):t.server?runServer(t,files()):page?runPage(t,files()):t.types?runTypes(t,names[0],files()[names[0]]):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
     const list=result.results||[],good=list.length===t.checks.length&&list.every(x=>x.ok)&&used===JSON.stringify(files());
     const passed=list.filter(x=>x.ok).length,first=list.findIndex(x=>!x.ok);
     $('lessonResults').innerHTML=`${result.error?`<div class="problem">${list.length?'':'<b>Nothing was checked, because the code couldn’t run.</b>\n'}${esc(result.error)}</div>`:''}${list.length?`<p class="check-count"><b>${good?`All ${passed} checks passed.`:`${passed} of ${t.checks.length} checks passed.`}</b>${first<0?'':' Start with the open one. Click any other to see it.'}</p>`:''}${list.map((x,i)=>checkRow(t.checks[i],x,i===first,call,t.tables)).join('')}`;
-    if(!good)$('lessonResults').scrollIntoView({block:'nearest'});
+    if($('lessonCount'))$('lessonCount').textContent=list.length?`Result: ${passed} of ${t.checks.length}`:'Result';show(good&&(page||result.page)?'page':'checks');root.querySelector('.desk-result .desk-scroll').scrollTop=0;if(!good)$('lessonResults').scrollIntoView({block:'nearest'});
     if(result.output?.trim()){$('lessonPrinted').hidden=false;$('lessonOutput').textContent=result.output}
     if(t.server)showAnswer(t,result.page);
-    r.passed=good;if(!good)r.tries++;save();$('lessonNext').hidden=!good;if(r.tries>=2||good)$('lessonSolution').hidden=false;if(good)$('lessonNext').focus({preventScroll:true});
+    r.passed=good;if(!good)r.tries++;save();$('lessonNext').hidden=!good;if(r.tries>=2||good)root.querySelector('[data-desk=answer]').hidden=false;if(good)$('lessonNext').focus({preventScroll:true});
   };
 }
 function runCode(code,limit=8){return new Promise(resolve=>{
@@ -154,7 +166,7 @@ async function runServer(t,files){
 /** The page that the learner's server sent. It can't run scripts or send anything. */
 function showAnswer(t,html){
   const place=$('lessonPage');place.replaceChildren();if(!html)return;
-  const p=document.createElement('p'),f=document.createElement('iframe');p.className='mute';p.textContent='What your server sends for GET '+t.preview;
+  const p=document.createElement('p'),f=document.createElement('iframe');p.className='mute';p.textContent='For GET '+t.preview;
   f.title='Your page';f.sandbox='';f.srcdoc='<!doctype html><style>:root{color-scheme:dark}body{background:#17191c;color:#eee;font-family:sans-serif;padding:16px}a{color:#8ec5ff}</style>'+html;place.append(p,f);
 }
 export function runPython(t,code,call){return new Promise(resolve=>{
@@ -200,13 +212,12 @@ function framePage(document_,t){return new Promise(resolve=>{
 
 function say(){
   const l=now.lesson,r=record();let open=false;
-  shell(`<div class="narrow"><p class="mute">Answer out loud first, as if someone asked you in an interview.</p><h2 style="margin:12px 0 16px;font-size:26px">${esc(l.question)}</h2>
-  <label for="lessonReason" class="mute">Notes, if they help</label><textarea id="lessonReason" style="margin-top:8px">${esc(r.reason)}</textarea><div id="lessonAnswer"></div>
-  <div class="row" style="margin-top:20px"><button class="button go" id="lessonShow">Compare your answer</button></div>
-  ${l.task.home?`<details class="study-hint" id="lessonHome"><summary>Build it on your computer, when you have time</summary><ol>${steps(l.task.home)}</ol></details>`:''}<p class="small-text" style="margin-top:32px">Want to read more? ${(l.links||[['The Odin Project lesson',l.url],['the reference',l.more]]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' and ')}. You don’t need them to finish.</p></div>`);
+  shell(pair(`<p class="mute">Answer out loud first, as if someone asked you in an interview.</p><h2 style="margin:12px 0 16px;font-size:26px">${esc(l.question)}</h2>
+  ${l.task.home?`<details class="study-hint" id="lessonHome"><summary>Build it on your computer, when you have time</summary><ol>${steps(l.task.home)}</ol></details>`:''}<p class="small-text" style="margin-top:32px">Want to read more? ${(l.links||[['The Odin Project lesson',l.url],['the reference',l.more]]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' and ')}. You don’t need them to finish.</p>`,
+  `<label for="lessonReason" class="mute">Notes, if they help</label><textarea id="lessonReason" class="say-notes">${esc(r.reason)}</textarea><div id="lessonAnswer"></div>`,`<button class="button" id="lessonShow">Compare your answer</button>`));
   $('lessonReason').oninput=()=>{r.reason=$('lessonReason').value;save()};
   $('lessonShow').onclick=()=>{
-    if(!open){open=true;$('lessonAnswer').innerHTML=`<div class="soft" style="margin-top:20px"><p class="mute" style="margin:0 0 6px">${l.task.story?'How to use your text':'One good answer'}</p><p style="margin:0">${inline(l.answer)}</p>${l.task.story?l.task.story.map(([k,label])=>`<p style="margin:14px 0 0"><b>${esc(label)}:</b> ${esc(r.files[k]||'')}</p>`).join(''):''}</div>${r.card||now.again?'':'<label class="row" style="margin-top:16px"><input type="checkbox" id="lessonCard" checked> Ask me this again in my cards</label>'}`;$('lessonShow').textContent=r.passed?now.again?'Finish':'Finish lesson':'Go to the exercise';return}
+    if(!open){open=true;$('lessonAnswer').innerHTML=`<div class="say-answer"><p class="mute" style="margin:0 0 6px">${l.task.story?'How to use your text':'One good answer'}</p><p style="margin:0">${inline(l.answer)}</p>${l.task.story?l.task.story.map(([k,label])=>`<p style="margin:14px 0 0"><b>${esc(label)}:</b> ${esc(r.files[k]||'')}</p>`).join(''):''}</div>${r.card||now.again?'':'<label class="row" style="margin-top:16px"><input type="checkbox" id="lessonCard" checked> Ask me this again in my cards</label>'}`;$('lessonAnswer').scrollIntoView({block:'nearest'});$('lessonShow').textContent=r.passed?now.again?'Finish':'Finish lesson':'Go to the exercise';return}
     if(!r.passed)return jump(l.steps.length);
     if($('lessonCard')?.checked&&!r.card)r.card=Study.addCard(l.question,l.task.story?l.task.story.map(([k,label])=>label+': '+r.files[k]).join('\n\n'):l.answer,l.category||(l.task.python?'Algorithms':'Software'));
     if(!now.again){r.finished=r.known=true;keepReturns(returning.finished(returns,l.title,localDate(),!r.tries))}save();now.done();

@@ -2,6 +2,7 @@
 import {read,write,esc,$} from './study-store.js';
 import {finishedLessons,runPython,checkRow,inline} from './web-lessons.js';
 import {python} from './algorithm-problems.js';
+import {desk,columns,editor,keys} from './desk.js';
 import * as plan from './mock-plan.js';
 const key='interview-helper-mock-v1',load=()=>({now:null,past:[],...read(key,{})});
 const section=document.createElement('section');section.className='view';section.id='view-mock';section.innerHTML='<div id="mockRoot"></div>';$('mainContent').append(section);
@@ -41,11 +42,11 @@ function introduce(){
 const call=args=>'solve('+args.map(python).join(', ')+')';
 function code(){
   const n=state.now,p=problem(),first=p.tests[0];
-  frame(`<div class="desk"><section class="desk-panel lesson-ask" aria-label="The task" tabindex="0"><p class="lesson-say">${inline(p.goal)}</p><h2>What you get</h2><ul>${p.gives.map(([a,b])=>`<li>${inline('`'+a+'`: '+b)}</li>`).join('')}</ul><h2>What to return</h2><p>${inline(p.returns)}</p><h2>Rules</h2><ul>${p.rules.map(x=>`<li>${inline(x)}</li>`).join('')}</ul><h2>Example</h2><pre class="lesson-code">${esc(call(first.args))}\n<span class="gives"># ${esc(python(first.expected))}</span></pre></section>
-  <div class="desk-side"><section class="desk-panel desk-code"><textarea id="mockCode" class="code-editor" aria-label="Your Python code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="row"><button class="button secondary" id="mockRun">Run the example</button><button class="button go" id="mockNext">I’m finished</button></div></section>
-  <section class="desk-panel desk-code"><div id="mockResult" role="status"><p class="mute">All checks run when you say you are finished. Until then, test it yourself.</p></div><label for="mockNotes">Notes: your questions, simple solution, special cases</label><textarea id="mockNotes"></textarea></section></div></div>`);
+  frame(desk({question:columns(`<p class="lesson-say">${inline(p.goal)}</p><h2>What to return</h2><p>${inline(p.returns)}</p>`,`<h2>What you get</h2><ul>${p.gives.map(([a,b])=>`<li>${inline('`'+a+'`: '+b)}</li>`).join('')}</ul><h2>Rules</h2><ul>${p.rules.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`,`<h2>Example</h2><pre class="lesson-code">${esc(call(first.args))}\n<span class="gives"># ${esc(python(first.expected))}</span></pre>`)},
+  {head:'<b>Your Python</b>',body:'<textarea id="mockCode" class="code-editor" aria-label="Your Python code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>',foot:`<button class="button secondary" id="mockRun">Run the example</button><button class="button" id="mockNext">I’m finished</button>${keys}`},
+  {head:'<b>Notes and result</b>',body:`<label for="mockNotes" class="mute">Your questions, a simple solution, special cases</label><textarea id="mockNotes"></textarea><div id="mockResult" role="status"><p class="mute">All checks run when you say you are finished. Until then, test it yourself.</p></div>`}));
   const box=$('mockCode');box.value=n.code;box.oninput=()=>{n.code=box.value;save()};$('mockNotes').value=n.notes;$('mockNotes').oninput=()=>{n.notes=$('mockNotes').value;save()};
-  let escape=false;box.onkeydown=e=>{if(e.key==='Escape'){escape=true;return}if(e.key==='Tab'&&!e.shiftKey&&!escape){e.preventDefault();box.setRangeText('    ',box.selectionStart,box.selectionEnd,'end');box.oninput()}if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();$('mockRun').click()}if(e.key!=='Tab')escape=false};
+  editor(box,{indent:'    ',run:()=>{if(!$('mockRun').disabled)$('mockRun').click()}});
   const run=async(checks,done)=>{for(const id of ['mockRun','mockNext'])$(id).disabled=true;$('mockResult').innerHTML='<p>Running… Python takes a few seconds to start.</p>';const r=await runPython({checks},n.code,'solve');if(!box.isConnected||state.now!==n)return;for(const id of ['mockRun','mockNext'])$(id).disabled=false;done(r)};
   $('mockRun').onclick=()=>run([first],r=>{$('mockResult').innerHTML=(r.error?`<div class="problem">${esc(r.error)}</div>`:'')+(r.results||[]).map(x=>checkRow({...first,name:'The example'},x,!x.ok,'solve')).join('')+(r.output?.trim()?`<p class="mute">Printed</p><pre class="lesson-code">${esc(r.output)}</pre>`:'')});
   $('mockNext').onclick=()=>run(p.tests,r=>{
