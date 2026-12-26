@@ -1,4 +1,5 @@
 // Turns a lesson's files and checks into code that runs in the sandbox. Pure, so tests can run it in Node too.
+import {serverKit} from './server-kit.js';
 export const marker='\u0001checks:';
 const js=JSON.stringify;
 
@@ -12,6 +13,7 @@ export function moduleSource(text){
     if(main)parts.push(`default:${main}`);if(named)pairs(named[1]).forEach(([a,b])=>parts.push(b?`${a}:${b}`:a));
     return`const {${parts.join(',')}}=need(await load(${js(from)}),${js(parts.map(p=>p.split(':')[0]))},${js(from)});`;
   });
+  out=out.replace(/^[ \t]*import\s+(['"][^'"]+['"]);?/gm,'await load($1);').replace(/\bimport\.meta\b/g,'__meta').replace(/(^|[^.\w])import\(/gm,'$1load(');
   out=out.replace(/^([ \t]*)export\s+default\s+(async\s+function\*?|function\*?|class)\s+(\w+)/gm,(m,s,kind,name)=>{names.push(['default',name]);return`${s}${kind} ${name}`})
     .replace(/^([ \t]*)export\s+default\s+/gm,(m,s)=>{names.push(['default','__default']);return`${s}const __default=`})
     .replace(/^([ \t]*)export\s+(const|let|var|async\s+function\*?|function\*?|class)\s+(\w+)/gm,(m,s,kind,name)=>{names.push([name,name]);return`${s}${kind} ${name}`})
@@ -60,6 +62,26 @@ export function program(task,files){
   const sources=Object.fromEntries(names.filter(n=>n.endsWith('.js')&&task.modules).map(n=>[n,moduleSource(files[n])]));
   return`${setup}\n${task.tests?testTools:''}\nconst files=${js(files)},sources=${js(sources)};\n${moduleTools}\n${runner(task.checks)}\nconsole.log(${js(marker)}+JSON.stringify(__results));`;
 }
+const pageMarker='\u0001page:';
+/** Code for the sandbox: the learner's back end on the practice server. "changes" are copies with one mistake, for lessons about testing. */
+export function serverProgram(task,files,sqlText=''){
+  const compile=list=>Object.fromEntries(Object.entries(list).filter(([n])=>n.endsWith('.js')).map(([n,c])=>[n,moduleSource(c)])),all={...task.hidden,...files};
+  const changes=Object.fromEntries(Object.entries(task.changes||{}).map(([k,[file,from,to]])=>{if(!all[file].includes(from))throw new Error('Nothing to change for '+k);return[k,{[file]:moduleSource(all[file].replace(from,()=>to))}]}));
+  return`const SQL=${sqlText?`await (function(module,exports,define){${sqlText}\n;return initSqlJs})(undefined,undefined,undefined)()`:'null'};
+const serverKit=${serverKit};
+const files=${js(all)},sources=${js(compile(all))},changes=${js(changes)},printed=new Set;
+const begin=(o={})=>serverKit({sources:{...sources,...(o.change?changes[o.change]:{})},files:{...files,...o.files},env:o.env||${js(task.env||{})},db:o.db??${js(task.dbFile?all[task.dbFile]:task.db||'')},entry:${js(task.entry||'')},SQL,printed});
+const start=o=>begin(o).start(),wait=ms=>new Promise(r=>setTimeout(r,ms));
+${task.setup||''}
+${runner(task.checks)}
+${task.preview?`try{const s=await start(),r=await s.get(${js(task.preview)});let page=r.text;for(const m of page.matchAll(/<link[^>]*href="([^"]+\.css)"[^>]*>/g)){const c=await s.get(m[1]);if(c.status===200)page=page.replace(m[0],()=>'<style>'+c.text+'</style>')}if(r.type==='text/html')console.log(${js(pageMarker)}+JSON.stringify(page))}catch{}`:''}
+console.log(${js(marker)}+JSON.stringify(__results));`;
+}
+/** Takes the page to show out of what was printed. */
+export function readPage(output){const m=String(output||'').match(new RegExp(pageMarker+'(.*)\n'));return m?{page:JSON.parse(m[1]),output:output.replace(m[0],'')}:{output}}
+/** The database engine, only downloaded by lessons that use it. */
+export const sqlFile=['https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-asm.js','sha384-04xICOv9QH4nIHeW9MhVi+rzSYpaWEc5wgg8nNu0tjhZAnVs2EtQj0JgwqQRDW+x'];
+export const needsSql=(task,files)=>!!task.db||!!task.dbFile||Object.values({...task.hidden,...files}).some(c=>/from\s+['"]pg['"]/.test(c));
 /** A whole page for the preview, which also checks itself. */
 export function pageDocument(task,files){
   const safe=s=>s.replace(/<\/script/gi,'<\\/script');

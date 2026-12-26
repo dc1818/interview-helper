@@ -44,6 +44,6 @@ try{
   // When one side runs out the other fills in, and lessons not written yet say so.
   const stop=async date=>{await setDate(page,date);await page.reload();await ready(page);await page.click('[data-stop=odin]');return page.locator('.work h2').innerText()};
   await page.evaluate(()=>{odinLessons.forEach((l,i)=>{if(i>=53&&l.stage!==1)odinState.done[i]=true});persistOdin()});assert.match(await stop('2026-10-27T15:00:00Z'),/^Databases\./);assert.match(await stop('2026-10-26T15:00:00Z'),/Passing Data/);
-  await page.evaluate(()=>{odinLessons.forEach((l,i)=>{if(l.stage===1)odinState.done[i]=true});persistOdin()});assert.match(await stop('2026-10-28T15:00:00Z'),/^Databases\./);await page.click('#homeStart');await page.locator('text=isn’t on the site yet').waitFor();await sizes(page,'not-written');
+  await page.evaluate(()=>{odinLessons.forEach((l,i)=>{if(l.stage===1)odinState.done[i]=true});persistOdin()});assert.match(await stop('2026-10-28T15:00:00Z'),/^Databases\./);await page.evaluate(()=>{for(let i=22;i<41;i++)odinState.done[i]=true;persistOdin()});assert.match(await stop('2026-10-28T15:00:00Z'),/^Authentication Basics\./);await page.click('#homeStart');await page.locator('text=isn’t on the site yet').waitFor();await sizes(page,'not-written');
   assert.deepEqual(errors,[]);console.log('PASS: all '+webLessons.length+' web development lessons, every React example, mistakes, endless loop, page previews, cards, saved progress, day mix and narrow screens.');
 }catch(e){console.error(errors);throw e}finally{await browser.close()}

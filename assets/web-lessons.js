@@ -2,16 +2,17 @@
 import {read,write,esc,$} from './study-store.js';
 import {webLessons,solutionFiles} from './web-lessons-data.js';
 import {gapLessons} from './web-gaps-data.js';
+import {serverLessons} from './server-lessons-data.js';
 import {checkTypes,compilerFile,libraryFiles} from './type-check.js';
 import {techniqueLessons} from './technique-lessons-data.js';
 import {topicLessons,topicPlan} from './topic-lessons-data.js';
 import {otherRows,sqlJob,sqlTip,tablesHtml} from './sql-tasks.js';
 import {python,pythonTip} from './algorithm-problems.js';
-import {program,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
+import {program,serverProgram,readPage,needsSql,sqlFile,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
 const section=document.createElement('section');section.className='view';section.id='view-lesson';section.innerHTML='<div id="lessonRoot"></div>';$('mainContent').append(section);
 const root=$('lessonRoot'),save=()=>write(key,saved);
-const find=title=>[...webLessons,...gapLessons,...techniqueLessons,...topicLessons].find(l=>l.title===title);
+const find=title=>[...webLessons,...serverLessons,...gapLessons,...techniqueLessons,...topicLessons].find(l=>l.title===title);
 export const hasLesson=title=>!!find(title);
 /** True once a lesson has been finished, even if it is open again. */
 export const known=title=>!!(saved[title]?.known||saved[title]?.finished);
@@ -104,22 +105,35 @@ function task(){
   $('lessonNext').onclick=()=>jump(l.steps.length+1);
   $('lessonRun').onclick=async()=>{
     const button=$('lessonRun'),used=JSON.stringify(files());button.disabled=true;$('lessonResults').innerHTML=t.python||t.sql?`<p>Checking… ${t.sql?'The database':'Python'} takes a few seconds to start.</p>`:t.types?'<p>Checking… TypeScript takes a few seconds to start.</p>':'<p>Checking…</p>';$('lessonPrinted').hidden=true;
-    const result=await (t.sql?runPython(sqlJob(t,files()[names[0]])):t.python?runPython(t,files()['solution.py'],call):page?runPage(t,files()):t.types?runTypes(t,names[0],files()[names[0]]):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
+    const result=await (t.sql?runPython(sqlJob(t,files()[names[0]])):t.python?runPython(t,files()['solution.py'],call):t.server?runServer(t,files()):page?runPage(t,files()):t.types?runTypes(t,names[0],files()[names[0]]):runCode(program(t,files())));if(!button.isConnected)return;button.disabled=false;
     const list=result.results||[],good=list.length===t.checks.length&&list.every(x=>x.ok)&&used===JSON.stringify(files());
     const passed=list.filter(x=>x.ok).length,first=list.findIndex(x=>!x.ok);
     $('lessonResults').innerHTML=`${result.error?`<div class="problem">${list.length?'':'<b>Nothing was checked, because the code couldn’t run.</b>\n'}${esc(result.error)}</div>`:''}${list.length?`<p class="check-count"><b>${good?`All ${passed} checks passed.`:`${passed} of ${t.checks.length} checks passed.`}</b>${first<0?'':' Start with the open one. Click any other to see it.'}</p>`:''}${list.map((x,i)=>checkRow(t.checks[i],x,i===first,call,t.tables)).join('')}`;
     if(!good)$('lessonResults').scrollIntoView({block:'nearest'});
     if(result.output?.trim()){$('lessonPrinted').hidden=false;$('lessonOutput').textContent=result.output}
+    if(t.server)showAnswer(t,result.page);
     r.passed=good;if(!good)r.tries++;save();$('lessonNext').hidden=!good;if(r.tries>=2||good)$('lessonSolution').hidden=false;if(good)$('lessonNext').focus({preventScroll:true});
   };
 }
-function runCode(code){return new Promise(resolve=>{
+function runCode(code,limit=8){return new Promise(resolve=>{
   const frame=document.createElement('iframe');frame.hidden=true;frame.sandbox='allow-scripts';frame.src='assets/js-runner-frame.html';
   const end=r=>{clearTimeout(timer);removeEventListener('message',hear);frame.remove();stopRunning=null;resolve(r)};
   const hear=e=>{if(e.source!==frame.contentWindow)return;if(e.data.type==='frame-ready')frame.contentWindow.postMessage({type:'run',code},'*');if(e.data.type==='result')end({error:e.data.error,...readResults(e.data.output)})};
-  const timer=setTimeout(()=>end({error:'Stopped after 8 seconds. Look for a loop that never ends, or a promise that never finishes.'}),8000);
+  const timer=setTimeout(()=>end({error:'Stopped after '+limit+' seconds. Look for a loop that never ends, or a promise that never finishes.'}),limit*1000);
   stopRunning=()=>end({});addEventListener('message',hear);document.body.append(frame);
 })}
+let engine;
+/** The database engine for the practice server, loaded once. */
+const loadEngine=()=>engine??=fetch(sqlFile[0],{integrity:sqlFile[1],signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw Error();return r.text()}).catch(()=>{engine=null;throw Error('The practice database could not be loaded. Check your internet connection and try again.')});
+async function runServer(t,files){
+  try{const result=await runCode(serverProgram(t,files,needsSql(t,files)?await loadEngine():''),20),{page,output}=readPage(result.output);return{...result,page,output}}catch(e){return{error:e.message}}
+}
+/** The page that the learner's server sent. It can't run scripts or send anything. */
+function showAnswer(t,html){
+  const place=$('lessonPage');place.replaceChildren();if(!html)return;
+  const p=document.createElement('p'),f=document.createElement('iframe');p.className='mute';p.textContent='What your server sends for GET '+t.preview;
+  f.title='Your page';f.sandbox='';f.srcdoc='<!doctype html><style>:root{color-scheme:dark}body{background:#17191c;color:#eee;font-family:sans-serif;padding:16px}a{color:#8ec5ff}</style>'+html;place.append(p,f);
+}
 function runPython(t,code,call){return new Promise(resolve=>{
   const frame=document.createElement('iframe');frame.hidden=true;frame.sandbox='allow-scripts';frame.src='assets/runner-frame.html';let timer;
   const end=r=>{clearTimeout(timer);removeEventListener('message',hear);frame.remove();stopRunning=null;resolve(r)},limit=(ms,error)=>{clearTimeout(timer);timer=setTimeout(()=>end({error}),ms)};
@@ -166,7 +180,7 @@ function say(){
   shell(`<div class="narrow"><p class="mute">Answer out loud first, as if someone asked you in an interview.</p><h2 style="margin:12px 0 16px;font-size:26px">${esc(l.question)}</h2>
   <label for="lessonReason" class="mute">Notes, if they help</label><textarea id="lessonReason" style="margin-top:8px">${esc(r.reason)}</textarea><div id="lessonAnswer"></div>
   <div class="row" style="margin-top:20px"><button class="button go" id="lessonShow">Compare your answer</button></div>
-  <p class="small-text" style="margin-top:32px">Want to read more? ${(l.links||[['The Odin Project lesson',l.url],['the reference',l.more]]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' and ')}. You don’t need them to finish.</p></div>`);
+  ${l.task.home?`<details class="study-hint" id="lessonHome"><summary>Build it on your computer, when you have time</summary><ol>${steps(l.task.home)}</ol></details>`:''}<p class="small-text" style="margin-top:32px">Want to read more? ${(l.links||[['The Odin Project lesson',l.url],['the reference',l.more]]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' and ')}. You don’t need them to finish.</p></div>`);
   $('lessonReason').oninput=()=>{r.reason=$('lessonReason').value;save()};
   $('lessonShow').onclick=()=>{
     if(!open){open=true;$('lessonAnswer').innerHTML=`<div class="soft" style="margin-top:20px"><p class="mute" style="margin:0 0 6px">${l.task.story?'How to use your text':'One good answer'}</p><p style="margin:0">${inline(l.answer)}</p>${l.task.story?l.task.story.map(([k,label])=>`<p style="margin:14px 0 0"><b>${esc(label)}:</b> ${esc(r.files[k]||'')}</p>`).join(''):''}</div>${r.card?'':'<label class="row" style="margin-top:16px"><input type="checkbox" id="lessonCard" checked> Ask me this again in my cards</label>'}`;$('lessonShow').textContent=r.passed?'Finish lesson':'Go to the exercise';return}
