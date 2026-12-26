@@ -3,7 +3,7 @@
 <script id="worker-source" type="text/plain">
 onmessage=async({data})=>{
  let output='';
- console.log=(...args)=>{if(output.length<40000)output+=args.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n'};
+ console.log=(...args)=>{if(output.length<40000)output+=args.map(x=>typeof x==='string'?x:x instanceof Error?String(x):JSON.stringify(x)??String(x)).join(' ')+'\n'};
  console.error=console.warn=console.log;
  try{const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;await new AsyncFunction(data.code)();await new Promise(resolve=>setTimeout(resolve,0));postMessage({type:'result',output})}
  catch(e){postMessage({type:'result',output,error:String(e)})}

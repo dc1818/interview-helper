@@ -6,6 +6,7 @@ A self-contained interview preparation dashboard for junior software engineering
 
 - A home page that shows today as a train line: one stop at a time, with how long it takes
 - WaniKani lessons and reviews from your own account (unofficial), sent back as you finish them
+- Web development lessons that teach, check and quiz each topic on the site (the first section, 11 lessons, so far)
 - A Japanese watching guide with a library of shows, videos, podcasts and books
 - Sequential Odin, CS50P, JavaScript and algorithm study tracks
 - A sourced interview-question bank covering software, web, algorithms, SQL, data engineering, testing, system design, and behavioral interviews
@@ -35,7 +36,7 @@ A WaniKani token, if you add one, stays in this browser and is only sent to Wani
 
 ## Tests
 
-`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, and `npm run test:browser` checks the coding, math and card tools.
+`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, `npm run test:web-lessons` checks every web development lesson, and `npm run test:browser` checks the coding, math and card tools.
 
 ## Hosting
 

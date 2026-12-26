@@ -4,7 +4,7 @@ The owner chose this look: a day is a train line, and each task is a stop on it.
 
 - Home: a platform sign (name, Japanese name, coloured band, next stop), then what to do, a time breakdown only where the lesson really has one, Start and Not today, then the line of stops. There is no menu of extras; a stop may carry one link to its own settings or library. A review backlog is capped by a daily amount. No sidebar, no counters, no streaks.
 - Colours: background #1d1e20, raised areas #292b2e, text #e4e4e0, quiet text #b0b3b7, lines #484b50. Algorithms, Python and web #3a9d70, math #f0b400, cards #4a90c2, Japanese #e5482d, WaniKani #d81b84. Main buttons are light with dark text.
-- BIZ UDPGothic, 18px body, 36px page titles, BIZ UDGothic for code. Nothing below 15px. 8px corners, no shadows, gradients or glow.
+- BIZ UDPGothic, 18px body, 36px page titles, Consolas or Menlo for code, because the Japanese font draws straight quotes as curly ones. Nothing below 15px. 8px corners, no shadows, gradients or glow.
 - Stops, titles and minutes come from the existing schedule and saved progress. Never insert mock curriculum or invented numbers. WaniKani times are estimates until 50 answers have been timed.
 - Preserve existing localStorage keys and curriculum order. Completion survives reload. Sunday is a rest day: no lessons, and WaniKani, cards and watching are there only if wanted.
 - On phones the line runs down the page and columns stack. Maintain keyboard focus, labels, 44px controls and reduced motion support.
@@ -25,6 +25,10 @@ The learner's own account, through the public API. assets/wanikani-core.js has t
 ## Japanese watching
 
 Time splits follow Refold's published advice in our own words, with a link. Migaku only runs in Chrome, so the site gives a link to copy and a short guide; the learner watches there and logs how it went. Podcasts stream from their own feed and are never copied.
+
+## Lessons
+
+Every lesson must match its own topic. Never fall back to a generic editor or a stock question; if a lesson isn't written, say so. A lesson has three parts, each with a Japanese label: Learn (short steps, each ending in a question), Write it (one exercise with checks, a hint, and an answer after two tries), and Say it (one interview question with a sample answer that can become a card). Outside pages are optional reading. Write everything in our own words. Tests run every example and exercise.
 
 ## Integrated learning workspaces
 
