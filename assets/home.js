@@ -4,6 +4,8 @@ import * as wanikani from './wanikani.js';
 import * as japanese from './japanese.js';
 import * as web from './web-lessons.js';
 const key='interview-helper-home-v1',green='#3a9d70';
+// Also on the cards stop, because the Algorithms stop is only there three days a week.
+const allProblems=['See all LeetCode problems',()=>window.Study.algorithms()];
 const names={code:['Algorithms','アルゴリズム','AL',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
 const order=['code','math','python','odin','rust'];
 let at=null,shown='';
@@ -15,13 +17,13 @@ function lessonStop(t){
   const a=t.assignment,[name,ja,code,color]=names[a.kind]||['Practice','練習','PR',green],timed=/^Timed practice: /.test(a.title);
   const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |Timed practice: )/,'');
   const parts=a.kind!=='code'?[]:timed?[['Solve it with a timer','25 min'],['Write down how it went','5 min']]:[['Try it on your own','30 min'],['Test it and explain it','15 min']];
-  return{id:a.kind,name,ja,code,color,time:t.minutes+' min',what:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:a.kind==='code'?['See all LeetCode problems',()=>window.Study.algorithms()]:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
+  return{id:a.kind,name,ja,code,color,time:t.minutes+' min',what:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:a.kind==='code'?allProblems:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
 }
 function cardStop(){
   const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,fresh=ready.length-due,s=day();
   const task=dailyPlan().find(t=>weekdays[t.d].tasks[t.i][3]==='srs'),done=!ready.length||s.cards||!!(task&&completed[task.id]);
   if(!ready.length&&!s.cards)change(x=>{x.cards=true});
-  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:(task?.minutes||15)+' min',what:done?'Nothing left for now.':[due&&due+(due===1?' review':' reviews'),fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:[],action:'Start',done,start:()=>{$('deckFilter').value='due';go('flashcards')}};
+  return{id:'cards',name:'Code and math cards',ja:'復習',code:'CM',color:'#4a90c2',time:(task?.minutes||15)+' min',what:done?'Nothing left for now.':[due&&due+(due===1?' review':' reviews'),fresh&&fresh+(fresh===1?' new idea':' new ideas')].filter(Boolean).join(', then ')+'.',parts:[],action:'Start',done,link:allProblems,start:()=>{$('deckFilter').value='due';go('flashcards')}};
 }
 export function stops(){
   const lessons=dashboardLessons().map(lessonStop).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));

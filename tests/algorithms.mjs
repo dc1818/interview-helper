@@ -7,7 +7,7 @@ const sizes=async(page,name)=>{for(const width of [1920,1120,768,390,320]){await
 const run=async(page,code)=>{if(code)await page.fill('#studyCode',code);await page.click('#studyRun');await page.waitForFunction(()=>!document.querySelector('#studyRun').disabled)};
 try{
   await Promise.all([(async()=>{
-    const page=await open();await page.click('[data-stop=code]');await page.getByText('See all LeetCode problems').click();assert.equal(await page.locator('[data-problem]').count(),27);await sizes(page,'list');
+    const page=await open();assert.equal(await page.locator('[data-stop=code]').count(),1);await page.click('[data-stop=cards]');assert.equal(await page.getByText('See all LeetCode problems').count(),1);await page.click('[data-stop=code]');await page.getByText('See all LeetCode problems').click();assert.equal(await page.locator('[data-problem]').count(),27);await sizes(page,'list');
     await page.click('[data-problem="0"]');assert.equal(await page.locator('.lesson-ask a').getAttribute('href'),'https://leetcode.com/problems/two-sum/');await sizes(page,'problem');
     await run(page);assert.match(await page.locator('#runStatus').innerText(),/^0 of 5 tests passed/);assert.equal(await page.locator('.test-result[open]').count(),1);assert.match(await page.locator('.test-result[open]').innerText(),/solve\(\[4, 7, 2, 9\], 11\)[\s\S]+\[0, 1\][\s\S]+None[\s\S]+return missing/);assert.equal(await page.locator('#problemAnswer').isVisible(),false);await sizes(page,'failed');
     await run(page,'def solve(values, target):\n    return valeus');assert.match(await page.locator('.test-result[open]').innerText(),/NameError[\s\S]+line 2[\s\S]+nothing called valeus/);assert.equal(await page.locator('#problemAnswer').isVisible(),true);
