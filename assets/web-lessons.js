@@ -2,12 +2,13 @@
 import {read,write,esc,$} from './study-store.js';
 import {webLessons,solutionFiles} from './web-lessons-data.js';
 import {techniqueLessons} from './technique-lessons-data.js';
+import {topicLessons,topicPlan} from './topic-lessons-data.js';
 import {python,pythonTip} from './algorithm-problems.js';
 import {program,pageDocument,readResults,reactDocument,compileReact,babelFile,librariesFor,showValue} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
 const section=document.createElement('section');section.className='view';section.id='view-lesson';section.innerHTML='<div id="lessonRoot"></div>';$('mainContent').append(section);
 const root=$('lessonRoot'),save=()=>write(key,saved);
-const find=title=>[...webLessons,...techniqueLessons].find(l=>l.title===title);
+const find=title=>[...webLessons,...techniqueLessons,...topicLessons].find(l=>l.title===title);
 export const hasLesson=title=>!!find(title);
 /** True once a lesson has been finished, even if it is open again. */
 export const known=title=>!!(saved[title]?.known||saved[title]?.finished);
@@ -27,9 +28,9 @@ function explain(error,code){
   return'';
 }
 /** One check: what was run or done, what it should give, what the code gave, and advice. */
-export const resultRow=({name,ok,code,did,want,got,tip},open)=>`<details class="test-result ${ok?'passed':'failed'}" ${open?'open':''}><summary><strong>${ok?'✓':'×'} ${esc(name)}</strong></summary>
+export const resultRow=({name,ok,code,did,want,got,tip,mine='Your code gave'},open)=>`<details class="test-result ${ok?'passed':'failed'}" ${open?'open':''}><summary><strong>${ok?'✓':'×'} ${esc(name)}</strong></summary>
     ${code?`<p class="mute">We ran</p><pre class="lesson-code">${esc(code)}</pre>`:`<p class="mute">What we did</p><p>${esc(did)}</p>`}
-    <dl><dt>It should give</dt><dd>${esc(want)}</dd><dt>Your code gave</dt><dd class="${ok?'':'off'}">${esc(got)}</dd></dl>${tip?`<p class="tip">${esc(tip)}</p>`:''}</details>`;
+    <dl><dt>It should give</dt><dd>${esc(want)}</dd><dt>${mine}</dt><dd class="${ok?'':'off'}">${esc(got)}</dd></dl>${tip?`<p class="tip">${esc(tip)}</p>`:''}</details>`;
 function checkRow(c,r,open,call){
   if(call)return resultRow({name:c.name,ok:r.ok,code:call+'('+c.args.map(python).join(', ')+')',want:python(c.expected),got:r.error?r.error+(r.line?' (line '+r.line+')':''):r.got,tip:r.ok?'':pythonTip({error:r.error,actual:r.got,expected:python(c.expected)},call)},open);
   const code=!c.did,want=c.ok||(c.did&&typeof c.want==='string')?c.want:showValue(c.want);
@@ -66,7 +67,23 @@ function step(s,i){
   };show();
 }
 
+/** The learner writes about themselves. Only simple things are checked, and the page says so. */
+function storyTask(){
+  const l=now.lesson,t=l.task,r=record(),values=()=>Object.fromEntries(t.story.map(([k])=>[k,r.files[k]||'']));
+  shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}<details class="study-hint"><summary>Show a hint</summary><p>${inline(t.hint)}</p></details>
+  <details class="study-hint" id="lessonSolution"><summary>See an example</summary><p class="mute">This person is made up. Use your own story.</p>${t.story.map(([k,label])=>`<p><b>${esc(label)}:</b> ${esc(t.solution[k])}</p>`).join('')}</details></div>
+  <div>${t.story.map(([k,label,ask])=>`<label for="story-${k}"><b>${esc(label)}</b><br><span class="mute">${esc(ask)}</span></label><textarea id="story-${k}" data-story="${k}" class="story-part">${esc(r.files[k]||'')}</textarea>`).join('')}
+  <div class="row" style="margin-top:14px"><button class="button go" id="lessonRun">Check it</button><button class="button go" id="lessonNext" ${r.passed?'':'hidden'}>Now say it</button></div><div id="lessonResults" role="status"><p class="mute">${r.passed?'You passed this before. You can go on, or change it.':'We count words and look for a few simple things.'}</p></div></div></div>`);
+  root.querySelectorAll('[data-story]').forEach(x=>x.oninput=()=>{r.files[x.dataset.story]=x.value;if(r.passed){r.passed=false;$('lessonNext').hidden=true}save()});
+  $('lessonNext').onclick=()=>jump(l.steps.length+1);
+  $('lessonRun').onclick=()=>{
+    const list=t.checks.map(c=>{const got=c.got(values());return{name:c.name,did:c.did,want:c.want,got,ok:got===c.want,tip:got===c.want?'':c.tip}}),passed=list.filter(x=>x.ok).length,first=list.findIndex(x=>!x.ok),good=first<0;
+    $('lessonResults').innerHTML=`<p class="check-count"><b>${good?`All ${passed} checks passed.`:`${passed} of ${list.length} checks passed.`}</b>${good?'':' Start with the open one. Click any other to see it.'}</p>${list.map((x,i)=>resultRow({...x,mine:'Yours'},i===first)).join('')}`;
+    r.passed=good;if(!good)r.tries++;save();$('lessonNext').hidden=!good;if(good)$('lessonNext').focus({preventScroll:true});else $('lessonResults').scrollIntoView({block:'nearest'});
+  };
+}
 function task(){
+  if(now.lesson.task.story)return storyTask();
   const l=now.lesson,t=l.task,r=record(),names=Object.keys(t.files);let tab=names[0];
   const files=()=>({...t.files,...r.files}),page=t.page,call=t.python&&t.starter.match(/def (\w+)/)[1];
   shell(`<div class="lesson-work"><div class="lesson-ask">${instructions(t)}
@@ -139,9 +156,9 @@ function say(){
   <p class="small-text" style="margin-top:32px">Want to read more? ${(l.links||[['The Odin Project lesson',l.url],['the reference',l.more]]).map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' and ')}. You don’t need them to finish.</p></div>`);
   $('lessonReason').oninput=()=>{r.reason=$('lessonReason').value;save()};
   $('lessonShow').onclick=()=>{
-    if(!open){open=true;$('lessonAnswer').innerHTML=`<div class="soft" style="margin-top:20px"><p class="mute" style="margin:0 0 6px">One good answer</p><p style="margin:0">${inline(l.answer)}</p></div>${r.card?'':'<label class="row" style="margin-top:16px"><input type="checkbox" id="lessonCard" checked> Ask me this again in my cards</label>'}`;$('lessonShow').textContent=r.passed?'Finish lesson':'Go to the exercise';return}
+    if(!open){open=true;$('lessonAnswer').innerHTML=`<div class="soft" style="margin-top:20px"><p class="mute" style="margin:0 0 6px">${l.task.story?'How to use your text':'One good answer'}</p><p style="margin:0">${inline(l.answer)}</p>${l.task.story?l.task.story.map(([k,label])=>`<p style="margin:14px 0 0"><b>${esc(label)}:</b> ${esc(r.files[k]||'')}</p>`).join(''):''}</div>${r.card?'':'<label class="row" style="margin-top:16px"><input type="checkbox" id="lessonCard" checked> Ask me this again in my cards</label>'}`;$('lessonShow').textContent=r.passed?'Finish lesson':'Go to the exercise';return}
     if(!r.passed)return jump(l.steps.length);
-    if($('lessonCard')?.checked&&!r.card)r.card=Study.addCard(l.question,l.answer,l.task.python?'Algorithms':'Software');
+    if($('lessonCard')?.checked&&!r.card)r.card=Study.addCard(l.question,l.task.story?l.task.story.map(([k,label])=>label+': '+r.files[k]).join('\n\n'):l.answer,l.category||(l.task.python?'Algorithms':'Software'));
     r.finished=r.known=true;save();now.done();
   };
 }
@@ -157,6 +174,13 @@ export function openList(){
   root.innerHTML=`<h1>Web development</h1><p>Tick anything you already know. Each day opens the first lesson without a tick: React on Monday, Wednesday and Friday, and the others on Tuesday, Thursday and Saturday.</p>${odinStages.map((s,i)=>`<h2 style="margin:28px 0 6px">${esc(s[0])}</h2><div class="list web-list">${odinLessons.map((l,j)=>l.stage!==i?'':`<div><label class="row"><input type="checkbox" data-know="${j}" ${odinState.done[j]?'checked':''}> <span>${esc(l.title)}</span></label>${hasLesson(l.title)?`<button class="button secondary small" data-open="${j}">Open</button>`:'<span class="mute small-text">Not written yet</span>'}</div>`).join('')}</div>`).join('')}`;
   root.querySelectorAll('[data-know]').forEach(b=>b.onchange=()=>{odinState.done[b.dataset.know]=b.checked;persistOdin()});
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(odinLessons[b.dataset.open].title,()=>{odinState.done[b.dataset.open]=true;persistOdin();toast('Lesson finished.');openList()}));
+  window.scrollTo({top:0});
+}
+/** Every interview topic, also those still to come. */
+export function openTopics(){
+  leave();go('lesson');now=null;const titles=topicPlan.flatMap(p=>p[1]);
+  root.innerHTML=`<h1>Interview topics</h1><p>${titles.filter(t=>topicState.done[t]).length} of ${titles.length} done. A new one comes on Tuesday, Thursday and Saturday.</p>${topicPlan.map(([group,list])=>`<h2 style="margin:28px 0 6px">${esc(group)}</h2><div class="list web-list">${list.map(t=>`<div><span>${topicState.done[t]?'<b class="gives">✓</b> ':''}${esc(t)}</span>${hasLesson(t)?`<button class="button secondary small" data-topic="${esc(t)}" aria-label="Open ${esc(t)}">Open</button>`:'<span class="mute small-text">Not written yet</span>'}</div>`).join('')}</div>`).join('')}`;
+  root.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>openLesson(b.dataset.topic,()=>{finishTopic(b.dataset.topic);toast('Lesson finished.');openTopics()}));
   window.scrollTo({top:0});
 }
 export function leave(){stopRunning?.();now=null}

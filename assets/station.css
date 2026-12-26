@@ -54,3 +54,5 @@ input.answer-box:focus{outline:3px solid var(--ink);outline-offset:2px}
 .lesson-words{margin-top:28px}.lesson-words dl{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:10px 20px;margin:14px 0 0}.lesson-words dt{font-weight:700}.lesson-words dd{margin:0}@media(max-width:600px){.lesson-words dl{grid-template-columns:1fr;gap:2px}.lesson-words dd{margin-bottom:12px}}
 .line b,.line small{overflow-wrap:normal}.line button{padding:0 2px}@media(min-width:761px) and (max-width:1300px){.line button{font-size:15px}}
 .lesson-work .code-tabs button.active,.lesson-work .code-tabs [aria-pressed=true]{border-color:var(--ink)}
+.story-part{min-height:110px;margin:8px 0 22px;width:100%}
+.lesson-ask .lesson-code{white-space:pre-wrap;overflow-wrap:anywhere}

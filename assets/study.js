@@ -27,6 +27,7 @@ function openAssignmentHere(w,d,i){const a=assignment(w,d,i);if(a.kind==='srs'||
  if(d!==position().day||date!==localDate()){toast('This is a schedule preview. Complete the block on its scheduled day.');return}
  if(completed[id]){toast('This block is already complete.');return}
  if(a.kind==='odin'){odinState.done[lessonIndex]=true;persistOdin()}
+ if(a.kind==='topic')finishTopic(a.title.replace('Interview topic: ',''));
  if(a.kind==='python'){cs50State.index=Math.min(pythonLessons.length,cs50State.index+1);saveCS50()}
  if(a.kind==='code')localStorage.setItem('interview-helper-code-next-v1',String(Number(localStorage.getItem('interview-helper-code-next-v1')||0)+1));
  markExtra(a.kind,a.title,date);renderScheduleTasks();go('today');
@@ -37,6 +38,7 @@ function openAssignmentHere(w,d,i){const a=assignment(w,d,i);if(a.kind==='srs'||
   const title=a.title.replace('CS50P: ','');const p=Object.entries(pythonPractice).find(([prefix])=>title.startsWith(prefix))?.[1];
   openSession({id:'python-'+cs50State.index,kind:'python',title,subtitle:'Python · Guided practice',language:'python',starter:p?.starter||'# Try the current lesson here.\nprint("Ready to practice")',goal:p?.goal||'Work through the current CS50P assignment. Use this scratchpad to try small examples; official check50 checks remain in CS50.',learn:p?.learn||'Predict the result before running a small example. Change one thing at a time, inspect the result, and explain why it changed.',tests:p?.tests||[],url:a.url,sourceLinks:[['CS50 coding environment','https://cs50.dev/']],steps:a.steps,question:'Explain the behavior you tested and one failure case.',complete:done});return
  }
+ if(a.kind==='topic'){openLesson(a.title.replace('Interview topic: ',''),done);return}
  if(a.kind==='odin'){openLesson(a.title.replace('Odin: ',''),done);return}
 }
 /** The lesson first, unless it is finished. Someone who knows the technique can skip it. */

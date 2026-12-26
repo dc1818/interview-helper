@@ -8,6 +8,7 @@
     "test:station": "node tests/station.mjs",
     "test:web-lessons": "node tests/web-lessons.mjs",
     "test:algorithms": "node tests/algorithms.mjs",
+    "test:topics": "node tests/topics.mjs",
     "test:textbook": "node tests/textbook.mjs",
     "test:exercises": "node tests/exercises.mjs",
     "test:math-lessons": "node tests/math-lessons.mjs",

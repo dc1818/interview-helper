@@ -7,8 +7,8 @@ import {problems} from './algorithm-problems.js';
 const key='interview-helper-home-v1',green='#3a9d70';
 // Also on the cards stop, because the Algorithms stop is only there three days a week.
 const allProblems=['See all LeetCode problems',()=>window.Study.algorithms()];
-const names={code:['Algorithms','アルゴリズム','AL',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
-const order=['code','math','python','odin','rust'];
+const names={code:['Algorithms','アルゴリズム','AL',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],topic:['Interview topics','面接準備','IT','#b48ad6'],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
+const order=['code','math','python','topic','odin','rust'];
 let at=null,shown='';
 const day=()=>{const s=read(key,null);return s?.date===localDate()?s:{date:localDate(),skipped:[],cards:false}};
 const change=f=>{const s=day();f(s);write(key,s)};
@@ -16,10 +16,10 @@ const resting=()=>new Date().getDay()===0;
 
 function lessonStop(t){
   const a=t.assignment,[name,ja,code,color]=names[a.kind]||['Practice','練習','PR',green],timed=/^Timed practice: /.test(a.title);
-  const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |Timed practice: )/,'');
+  const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |Interview topic: |Timed practice: )/,'');
   const parts=a.kind!=='code'?[]:timed?[['Solve it with a timer','25 min'],['Write down how it went','5 min']]:[['Try it on your own','30 min'],['Test it and explain it','15 min']];
   const group=a.kind==='code'&&!t.complete&&problems.find(p=>p.title===title)?.group,learn=group&&!web.known(group);if(learn)parts.unshift(['Learn the technique','15 min']);
-  return{id:a.kind,name,ja,code,color,time:t.minutes+(learn?15:0)+' min',what:learn?`${group}: a short lesson, then ${title}.`:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:a.kind==='code'?allProblems:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
+  return{id:a.kind,name,ja,code,color,time:t.minutes+(learn?15:0)+' min',what:learn?`${group}: a short lesson, then ${title}.`:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:a.kind==='topic'?['See all interview topics',web.openTopics]:a.kind==='code'?allProblems:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
 }
 function cardStop(){
   const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,fresh=ready.length-due,s=day();

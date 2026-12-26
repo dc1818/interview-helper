@@ -7,6 +7,7 @@ A self-contained interview preparation dashboard for junior software engineering
 - A home page that shows today as a train line: one stop at a time, with how long it takes
 - WaniKani lessons and reviews from your own account (unofficial), sent back as you finish them
 - Web development lessons that teach, check and quiz each topic on the site, with step-by-step exercises and checks that show what was tried, what it should give and what your code gave (22 of 53 so far: JavaScript and all of React, including testing, routing and fetching). React on Monday, Wednesday and Friday, the rest on the other study days
+- Interview topics on Tuesday, Thursday and Saturday (6 of 36 so far): how the internet works, and your own introduction and STAR story
 - Nine short Python lessons, one for each algorithm technique, that open before the first problem that needs them
 - Solved problems come back after 3, 7, 21 and 60 days, to solve again from memory
 - 27 LeetCode-style Python problems in those techniques, with clear inputs, results and rules, named tests, a hint, an answer after two tries, and a link to each one on LeetCode
@@ -39,7 +40,7 @@ A WaniKani token, if you add one, stays in this browser and is only sent to Wani
 
 ## Tests
 
-`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, `npm run test:web-lessons` checks every web development lesson, `npm run test:algorithms` checks the LeetCode-style problems, and `npm run test:browser` checks the coding, math and card tools.
+`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, `npm run test:web-lessons` checks every web development lesson, `npm run test:topics` checks the interview topics, `npm run test:algorithms` checks the LeetCode-style problems, and `npm run test:browser` checks the coding, math and card tools.
 
 ## Hosting
 
