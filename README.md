@@ -4,7 +4,9 @@ A self-contained interview preparation dashboard for junior software engineering
 
 ## Features
 
-- Daily dashboard showing scheduled lessons, actual time blocks and ready reviews
+- A home page that shows today as a train line: one stop at a time, with how long it takes
+- WaniKani lessons and reviews from your own account (unofficial), sent back as you finish them
+- A Japanese watching guide with a library of shows, videos, podcasts and books
 - Sequential Odin, CS50P, JavaScript and algorithm study tracks
 - A sourced interview-question bank covering software, web, algorithms, SQL, data engineering, testing, system design, and behavioral interviews
 - Concise and expanded answers with examples, common traps, question-bank attribution, and technical-reference links
@@ -12,7 +14,7 @@ A self-contained interview preparation dashboard for junior software engineering
 - Custom flashcard creation
 - Error log that turns mistakes into future review cards
 - Progress stored locally in the browser
-- Vivid green/purple wireframe dashboard with secondary study tools in one collapsed section
+- Dark station look, with everything else behind one link
 - Responsive single-page design with no build step; integrated study tools load their documented runtimes on demand
 
 ## Run locally
@@ -28,6 +30,12 @@ Then visit `http://localhost:8000`.
 ## Data storage
 
 Schedule progress, flashcard review history, custom cards, and error-log entries are stored in browser `localStorage`. The textbook, notes and progress stay in this browser. Rust code runs through Rust Playground; video embeds and runtime downloads contact their respective services.
+
+A WaniKani token, if you add one, stays in this browser and is only sent to WaniKani. Lessons, notes and WaniKani text come from your account and are cached in this browser until you remove the token. This site is not made by WaniKani, Refold or Migaku.
+
+## Tests
+
+`npm test` runs the unit tests. With the site served on port 8000, `npm run test:station` checks the home page, WaniKani (with a made-up account) and Japanese screens, and `npm run test:browser` checks the coding, math and card tools.
 
 ## Hosting
 

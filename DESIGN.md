@@ -1,20 +1,34 @@
-# Vivid wireframe
+# Dark station look
 
-Implement the user-approved second mockup: a straightforward daily learning dashboard with WaniKani-inspired lesson/review hierarchy and a dark Matrix-inspired console aesthetic.
+The owner chose this look: a day is a train line, and each task is a stop on it. The home page shows one stop at a time, how long it takes, and what comes next. White pages were rejected as too bright, and the older green console look as looking machine-made.
 
-- One dashboard; no sidebar or persistent menu grid. Secondary views live in the collapsed “Study tools & progress” disclosure.
-- Green Today's lessons and purple Reviews panels precede the daily assignment list. Lesson and review buttons open existing working flows.
-- Charcoal forest background #101714, text #f2f5f3, muted text #b7c2bd, vivid green #55e8a0. Green panel #075b38–#06422d; purple panel #592466–#43264e. Crisp one-pixel borders, 3px corners, no glow or decorative shadows.
-- IBM Plex Mono with system monospace fallback. Local Lucide SVG sprite, with its license in assets.
-- All counts, lesson titles and minutes derive from the existing schedule and saved progress. Reviews explicitly distinguish due from new cards. Never insert mock curriculum or invented metrics.
-- Preserve existing localStorage keys and curriculum order. Completion survives reload. Sunday and completed tracks have explicit empty/completed states.
-- At narrow widths, stack action panels and put lesson actions below the text. Maintain keyboard focus, native dialog Escape behavior, labels, 44px controls and reduced motion support.
+- Home: a platform sign (name, Japanese name, coloured band, next stop), then what to do, a time breakdown only where the lesson really has one, Start and Not today, then the line of stops. Everything else sits behind one "Everything else" link. No sidebar, no counters, no streaks.
+- Colours: background #1d1e20, raised areas #292b2e, text #e4e4e0, quiet text #b0b3b7, lines #484b50. Algorithms, Python and web #3a9d70, math #f0b400, cards #4a90c2, Japanese #e5482d, WaniKani #d81b84. Main buttons are light with dark text.
+- BIZ UDPGothic, 18px body, 36px page titles, BIZ UDGothic for code. Nothing below 15px. 8px corners, no shadows, gradients or glow.
+- Stops, titles and minutes come from the existing schedule and saved progress. Never insert mock curriculum or invented numbers. WaniKani times are estimates until 50 answers have been timed.
+- Preserve existing localStorage keys and curriculum order. Completion survives reload. Sunday is a rest day: no lessons, and WaniKani, cards and watching are there only if wanted.
+- On phones the line runs down the page and columns stack. Maintain keyboard focus, labels, 44px controls and reduced motion support.
 
-Implementation: index.html owns data and behavior; assets/vivid.css owns presentation. Serve over HTTP so the external SVG sprite loads. Check desktop, tablet and 320–390px phone widths, lesson completion/reload, review rating, saved data, empty states and all secondary views before shipping.
+Implementation: index.html owns the curriculum and older screens; assets/home.js draws the home page; assets/site.css holds shared styles, assets/study.css the lesson workspaces and assets/station.css the station look. Check desktop, tablet and 320 to 390px phone widths, lesson completion/reload, review rating, saved data, empty states and all secondary views before shipping.
+
+## WaniKani
+
+The learner's own account, through the public API. assets/wanikani-core.js has the answer rules, assets/wanikani-api.js the connection, assets/wanikani.js the screens, and assets/wanikani-sample.js a made-up account for trying the screens and for tests.
+
+- The token has its own localStorage key, is only sent to api.wanikani.com, is left out of every download, and can be removed. WaniKani content is kept in this browser's IndexedDB only and is deleted with the token.
+- Reviews come in sets of ten. An item is sent once every part is right. Lessons start on the account after their quiz and are never sent as reviews.
+- A review can't be taken back. Answers are saved before sending; after an unclear failure, the account is checked before anything is sent again.
+- The wrong kind of answer (meaning for reading, or another real reading) warns without counting as a mistake.
+- Mnemonics are split into text and highlights, never inserted as HTML. Show everything the API gives: explanations, hints, readings, sentences, audio, parts, related items, synonyms and notes.
+- Unofficial: our own layout and code, no WaniKani logo, characters, pictures or copied text in this repository.
+
+## Japanese watching
+
+Time splits follow Refold's published advice in our own words, with a link. Migaku only runs in Chrome, so the site gives a link to copy and a short guide; the learner watches there and logs how it went. Podcasts stream from their own feed and are never copied.
 
 ## Integrated learning workspaces
 
-The approved lesson mockups extend the same shell. The dashboard remains the single entry point, with Learning tracks & textbook below its daily list. Math is added to study days after PDF import; Rust foundations can be toggled for Mon/Wed/Fri. Both add their actual minutes. Sunday stays a rest day.
+The approved lesson mockups extend the same shell. The home page remains the single entry point, with Learning tracks and textbook under Everything else. Math is added to study days after PDF import; Rust foundations can be toggled for Mon/Wed/Fri. Both add their actual minutes. Sunday stays a rest day.
 
 Math uses Watch / Read / Practice / Review, with consecutive playlist groups and shared numbered-section progress. Learners import their own Rosen PDF into IndexedDB; no book is committed or uploaded. Title/author verification precedes editable page-boundary confirmation. Missing exercise/answer pages are explicitly unavailable until linked. No answers are generated. Introduction videos have no textbook work; uncovered sections remain reading-only units. Local videos override YouTube playback and are saved privately.
 

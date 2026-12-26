@@ -4,46 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Interview Helper</title>
-  <meta name="description" content="Your daily computer science study plan: focused lessons, programming practice, and spaced reviews in one clear dashboard.">
-  <meta name="theme-color" content="#101714">
+  <meta name="description" content="Your daily study plan: Japanese, programming, mathematics and reviews, one stop at a time.">
+  <meta name="theme-color" content="#1d1e20">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/vivid.css">
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDGothic&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/study.css">
+  <link rel="stylesheet" href="assets/station.css">
 </head>
 <body>
 <div class="app">
   <a class="skip-link" href="#mainContent">Skip to content</a>
   <header class="site-header">
-    <button class="site-brand" data-go="today" aria-label="Interview Helper dashboard"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>interview_helper</span></button>
-    <time class="site-date" id="todayDate"></time>
+    <button class="site-brand" data-go="today" aria-label="Interview Helper, back to today">Interview Helper</button>
+    <button class="text-link" data-go="more" id="openMore">Everything else</button>
+    <button class="text-link" data-go="today" id="backDashboard" hidden>Back to today</button>
   </header>
   <main class="workspace" id="mainContent">
-    <button class="button secondary back-home" data-go="today" id="backDashboard" hidden>← Back to today</button>
-    <section class="view active" id="view-today" aria-labelledby="dashboardTitle">
-      <div class="page-head"><div><h1 class="home-title" id="dashboardTitle">Today’s learning</h1><p class="dashboard-subtitle" id="dashboardSubtitle"></p></div></div>
-      <div class="dashboard-actions">
-        <section class="action-panel lessons-panel" aria-labelledby="lessonsHeading">
-          <svg class="icon action-icon" aria-hidden="true"><use href="assets/icons.svg#book-open-check"></use></svg>
-          <div><h2 id="lessonsHeading">Today’s lessons <span class="action-count" id="todayLessonCount">0</span></h2><p id="lessonPanelText">Learn a concept, then put it into practice.</p><button class="hero-button" id="startLessons">Start lessons <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></button></div>
-        </section>
-        <section class="action-panel reviews-panel" aria-labelledby="reviewsHeading">
-          <svg class="icon action-icon" aria-hidden="true"><use href="assets/icons.svg#repeat-2"></use></svg>
-          <div><h2 id="reviewsHeading">Reviews <span class="action-count" id="todayDue">0</span></h2><p id="reviewPanelText">Refresh concepts you have already learned.</p><button class="hero-button" id="startReviews">Start reviews <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></button><p class="panel-note" id="reviewReadySummary"></p></div>
-        </section>
-      </div>
-      <section class="daily-lessons" aria-labelledby="dailyLessonsHeading">
-        <div class="daily-list-head"><h2 id="dailyLessonsHeading">Your lessons today</h2><span id="todayTaskCount" aria-live="polite"></span></div>
-        <div id="todayTasks"></div>
-        <div class="daily-summary"><span id="dailyTimeSummary"></span><span>Unfinished lessons wait for your next study day.</span></div>
-      </section>
-      <p class="rest-note" id="dailyPlanNote"></p>
-    </section>
+    <section class="view active" id="view-today"><div id="homeRoot"><p role="status">Getting your day ready. If this stays here, reload the page.</p></div></section>
+
+    <section class="view" id="view-more"><h1>Everything else</h1><div class="list" id="moreList">
+      <button data-go="schedule"><b>Schedule and courses</b><span>Your week, and where you are in each course</span></button>
+      <button data-go="flashcards"><b>Code cards and mistakes</b><span>Review, add a card, or note something you got wrong</span></button>
+      <button data-go="bank"><b>Question bank</b><span>Interview questions with answers</span></button>
+      <button data-go="resources"><b>Resources</b><span>Links to the courses and references used here</span></button>
+      <button data-go="progress"><b>Progress</b><span>What you have finished so far</span></button>
+    </div></section>
 
     <section class="view" id="view-schedule">
-      <div class="page-head"><div><span class="kicker">Weekly routine + learning tracks</span><h1>Schedule</h1><p>Odin: Tuesday, Thursday and Saturday. Monday, Wednesday and Friday: LeetCode, JS Den and CS50P Python. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
+      <div class="page-head"><div><h1>Schedule</h1><p>Odin: Tuesday, Thursday and Saturday. Monday, Wednesday and Friday: LeetCode, JS Den and CS50P Python. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
       <div class="planner">
         <aside class="card week-panel"><strong>Learning tracks</strong><div class="week-grid" id="weekGrid"></div><p style="margin:9px 0 0;color:var(--muted);font-size:.74rem">Completion is stored on this device.</p></aside>
         <article class="card planner-main"><div class="week-title"><div><span class="badge" id="weekTag"></span><h2 id="weekTitle"></h2><p id="weekOutcome"></p></div><span class="time-label">13 hr total</span></div><div class="day-tabs" id="dayTabs"></div><div class="day-summary"><div><h3 id="dayTitle"></h3><p id="dayFocus"></p></div><span class="time-label" id="dayTime"></span></div><div class="task-list" id="taskList"></div></article>
@@ -51,7 +42,7 @@
     </section>
 
     <section class="view" id="view-flashcards">
-      <div class="page-head"><div><span class="kicker">Spaced repetition</span><h1>Review deck</h1><p>Answer aloud before revealing: definition, mechanism, example. Due reviews come first, then up to five new cards per day from your current or completed Odin topics. Stop at the time budget.</p></div><button class="button secondary" data-go="bank">Browse question bank</button></div>
+      <div class="page-head"><div><h1>Review deck</h1><p>Answer aloud before revealing: definition, mechanism, example. Due reviews come first, then up to five new cards per day from your current or completed Odin topics. Stop at the time budget.</p></div><button class="button secondary" data-go="bank">Browse question bank</button></div>
       <div class="deck">
         <article class="card review">
           <div class="review-top"><div class="stats"><span class="stat"><strong id="dueCount">0</strong> due</span><span class="stat"><strong id="reviewedCount">0</strong> reviewed</span><span class="stat"><strong id="totalCards">0</strong> cards</span></div><select id="deckFilter" aria-label="Deck filter"><option value="due">All cards due</option><option value="week">Current Odin topics</option><option value="all">All cards</option><option>Software</option><option>Algorithms</option><option>Data</option><option>QA</option><option>System</option><option>Behavioral</option></select></div>
@@ -67,29 +58,18 @@
     </section>
 
     <section class="view" id="view-bank">
-      <div class="page-head"><div><span class="kicker">Public interview sources</span><h1>Question bank</h1><p>Questions are adapted from the linked public banks; answers are independently written and checked against technical documentation.</p></div><span class="date-chip"><strong id="bankCount">0</strong> questions</span></div>
+      <div class="page-head"><div><h1>Question bank</h1><p>Questions are adapted from the linked public banks; answers are independently written and checked against technical documentation.</p></div><span class="date-chip"><strong id="bankCount">0</strong> questions</span></div>
       <div class="bank-toolbar"><input id="bankSearch" aria-label="Search questions" type="search" placeholder="Search questions, topics or sources"><select id="bankCategory" aria-label="Question category"><option value="All">All categories</option><option>Software</option><option>Algorithms</option><option>Data</option><option>QA</option><option>System</option><option>Behavioral</option></select><select id="bankLevel" aria-label="Question level"><option value="All">All levels</option><option>Junior</option><option>Junior–Mid</option></select></div><div class="bank-grid" id="bankGrid"></div>
     </section>
 
 
 
-    <section class="view" id="view-resources"><div class="page-head"><div><span class="kicker">Direct links</span><h1>Resources</h1><p>Use these for active practice and answer verification, not as another curriculum.</p></div></div><div class="filters" id="resourceFilters"></div><div class="resources" id="resourceGrid"></div></section>
+    <section class="view" id="view-resources"><div class="page-head"><div><h1>Resources</h1><p>Use these for active practice and answer verification, not as another curriculum.</p></div></div><div class="filters" id="resourceFilters"></div><div class="resources" id="resourceGrid"></div></section>
 
-    <section class="view" id="view-progress"><div class="page-head"><div><span class="kicker">Review and adjust</span><h1>Progress</h1><p>Track completed study blocks, reviews and repeated misses without turning the plan into a streak contest.</p></div></div><div class="progress-grid"><article class="card progress-card"><strong id="progressPct">0%</strong><span id="progressCourseCount">course items completed</span></article><article class="card progress-card"><strong id="progressTasks">0 / 0</strong><span>study blocks finished</span></article><article class="card progress-card"><strong id="progressReviews">0</strong><span>flashcard reviews</span></article></div><div class="today-grid"><article class="card pad"><div class="panel-head"><h2>All learning progress</h2></div><div id="weekProgress"></div></article><article class="card pad"><div class="panel-head"><h2>Recent error log</h2></div><div class="error-list" id="progressErrors"></div></article></div></section>
+    <section class="view" id="view-progress"><div class="page-head"><div><h1>Progress</h1><p>Track completed study blocks, reviews and repeated misses without turning the plan into a streak contest.</p></div></div><div class="progress-grid"><article class="card progress-card"><strong id="progressPct">0%</strong><span id="progressCourseCount">course items completed</span></article><article class="card progress-card"><strong id="progressTasks">0 / 0</strong><span>study blocks finished</span></article><article class="card progress-card"><strong id="progressReviews">0</strong><span>flashcard reviews</span></article></div><div class="today-grid"><article class="card pad"><div class="panel-head"><h2>All learning progress</h2></div><div id="weekProgress"></div></article><article class="card pad"><div class="panel-head"><h2>Recent error log</h2></div><div class="error-list" id="progressErrors"></div></article></div></section>
   </main>
 
-  <details class="study-tools" id="studyTools">
-    <summary>Study tools &amp; progress</summary>
-    <nav class="study-tool-links" aria-label="Study tools">
-      <button class="button secondary small" data-go="schedule">Schedule &amp; courses</button>
-      <button class="button secondary small" data-go="bank">Question bank</button>
-      <button class="button secondary small" data-go="flashcards">Cards &amp; error log</button>
-      <button class="button secondary small" data-go="resources">Resources</button>
-      <button class="button secondary small" data-go="progress">Progress</button>
-    </nav>
-    <p>Your existing learning tracks, custom cards, and notes are available here.</p>
-  </details>
-  <footer class="site-footer">Progress is saved in this browser. No account needed.</footer>
+  <footer class="site-footer">Progress is saved in this browser.</footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -452,8 +432,7 @@ function toast(t){const el=document.getElementById("toast");el.textContent=t;el.
 function go(view){
   const target=document.getElementById("view-"+view);if(!target)return;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v===target));
-  document.getElementById("backDashboard").hidden=view==="today";
-  document.getElementById("studyTools").open=false;
+  document.getElementById("backDashboard").hidden=view==="today";document.getElementById("openMore").hidden=view!=="today";
   if(view==="today")renderToday();if(view==="schedule")renderPlanner();if(view==="flashcards")buildQueue();if(view==="bank")renderBank();if(view==="resources")renderResources("All");if(view==="progress")renderProgress();
   const heading=target.querySelector("h1");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});document.title=(view==="today"?"Today":heading.textContent)+" · Interview Helper";}
   window.scrollTo({top:0,behavior:"auto"});
@@ -492,48 +471,9 @@ function taskList(target,w,d,only=null,append=false,idOverride=null){if(!append)
 function dashboardLessons(now=new Date()){
   return dailyPlan(now).filter(t=>weekdays[t.d].tasks[t.i][3]!=="srs").map(t=>({...t,assignment:assignment(t.w,t.d,t.i),complete:!!completed[t.id]}));
 }
-function dashboardIcon(name,className="icon"){
-  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),use=document.createElementNS(ns,"use");
-  svg.setAttribute("class",className);svg.setAttribute("aria-hidden","true");use.setAttribute("href","assets/icons.svg#"+name);svg.append(use);return svg;
-}
-function renderDashboardReviews(){
-  const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,newCount=ready.length-due;
-  document.getElementById("todayDue").textContent=ready.length;
-  document.getElementById("reviewReadySummary").textContent=ready.length?due+" due"+(newCount?" · "+newCount+" new cards ready":""):"You’re caught up. Return when more cards are due.";
-  document.getElementById("reviewPanelText").textContent=newCount&&!due?"Build your recall with a few new cards.":"Refresh concepts you have already learned.";
-  const button=document.getElementById("startReviews");button.disabled=!ready.length;
-  button.replaceChildren(document.createTextNode(ready.length?"Start reviews ":"All caught up "),dashboardIcon(ready.length?"arrow-right":"check"));
-}
-function renderToday(){
-  const now=new Date(),p=position(now),plan=dailyPlan(now),lessons=dashboardLessons(now),target=document.getElementById("todayTasks");
-  const available=lessons.filter(t=>!t.complete&&!t.assignment.finished),done=lessons.filter(t=>t.complete||t.assignment.finished).length;
-  const lessonMinutes=lessons.reduce((n,t)=>n+t.minutes,0),reviewMinutes=plan.filter(t=>weekdays[t.d].tasks[t.i][3]==="srs").reduce((n,t)=>n+t.minutes,0),totalMinutes=lessonMinutes+reviewMinutes;
-  const date=document.getElementById("todayDate");date.textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",month:"short",day:"numeric"}).format(now);date.dateTime=localDate(now);
-  document.getElementById("dashboardSubtitle").textContent=lessons.length?"A little recall. "+lessons.length+" learning block"+(lessons.length===1?"":"s")+". About "+totalMinutes+" minutes.":"A day to rest. Your next lessons will be here when you return.";
-  document.getElementById("todayLessonCount").textContent=available.length;
-  document.getElementById("lessonPanelText").textContent=available.length?"Learn a concept, then put it into practice.":lessons.length?"Today’s lessons are complete. Take a break.":"No new lessons scheduled for today.";
-  const start=document.getElementById("startLessons");start.disabled=!available.length;start.replaceChildren(document.createTextNode(available.length?"Start lessons ":lessons.length?"Lessons complete ":"Rest day "),dashboardIcon(available.length?"arrow-right":"check"));
-  document.getElementById("todayTaskCount").textContent=lessons.length?done+" of "+lessons.length+" lessons complete":"No lessons scheduled";
-  document.getElementById("dailyTimeSummary").textContent=lessons.length?"Reviews: about "+reviewMinutes+" min · Lessons: about "+lessonMinutes+" min":"Reviews are optional on your rest day.";
-  document.getElementById("dailyPlanNote").textContent=lessons.length?"Today follows your existing "+weekdays[p.day].name+" routine. Work at your own pace; a lesson can take more than one session.":"Sunday rest. Missed days do not add extra new lessons.";
-  target.replaceChildren();
-  const subjects={math:["Discrete mathematics","book-open-check","Watch, read and practice your current section."],rust:["Rust","code-xml","Learn the concept, run your code and explain it."],python:["Python","braces","Work through the examples, then test your understanding."],odin:["Full-stack web","panels-top-left","Build the assignment and check how each part works."],code:["Algorithms","code-xml","Solve the problem, test it, and explain the complexity."],jsden:["JavaScript","braces","Explain the ideas aloud, then check your reasoning."],notes:["Study notes","book-open-check","Save the exact point where you want to resume."]};
-  lessons.forEach((t,index)=>{
-    const a=t.assignment,finished=t.complete||a.finished,[subject,icon,note]=subjects[a.kind]||["Practice","code-xml",a.steps[0]];
-    const row=document.createElement("article");row.className="daily-task"+(finished?" complete":"")+(available[0]===t?" next":"");
-    const marker=document.createElement("span");marker.className="task-marker";marker.setAttribute("aria-hidden","true");
-    const number=document.createElement("span");number.className="daily-index";number.textContent=String(index+1).padStart(2,"0");
-    const copy=document.createElement("div"),label=document.createElement("h3"),title=document.createElement("p"),description=document.createElement("p");label.className="daily-subject";label.textContent=subject;
-    title.className="daily-title";title.textContent=(t.complete?(completionTitles[t.id]||subject):a.title).replace(/^(Odin: |CS50P: |LeetCode: |JS Den: )/,"");
-    description.className="daily-note";description.textContent=t.complete?"Completed today. Your next item waits for the next study day.":a.finished?"You’ve completed this selected track.":note;copy.append(label,title,description);
-    const time=document.createElement("span");time.className="daily-time";time.append(dashboardIcon("clock"),document.createTextNode(t.minutes+" min"));
-    const action=document.createElement(finished?"span":"button");action.className=finished?"daily-status":"daily-open";
-    if(finished)action.textContent=t.complete?"✓ Complete":"✓ Track complete";else{action.type="button";action.setAttribute("aria-label","Open "+a.title);action.append(document.createTextNode(available[0]===t?"Start":"Open"),dashboardIcon("arrow-right"));action.onclick=()=>t.open?t.open():openAssignment(t.w,t.d,t.i);}
-    row.append(marker,number,dashboardIcon(icon,"icon daily-icon"),copy,time,action);target.append(row);
-  });
-  if(!lessons.length){const empty=document.createElement("div");empty.className="daily-empty";const title=document.createElement("h3"),text=document.createElement("p");title.textContent="Nothing new to finish today.";text.textContent="Your unfinished lessons stay saved for the next scheduled study day.";empty.append(title,text);target.append(empty);}
-  renderDashboardReviews();
-}
+// assets/home.js draws the home page from this same schedule and saved progress.
+function renderDashboardReviews(){window.Home?.render()}
+function renderToday(){window.Home?.render()}
 let selectedTrack="odin";
 function renderWeeks(){const grid=document.getElementById("weekGrid");grid.style.gridTemplateColumns="1fr";grid.replaceChildren();[["odin","Odin · Full Stack JavaScript"],["python","CS50P Python"],["jsden","JS Den"],["code","LeetCode"],["srs","Flashcards"]].forEach(([id,label])=>{const b=document.createElement("button");b.className="week-btn"+(selectedTrack===id?" active":"");b.textContent=label;b.onclick=()=>{selectedTrack=id;renderPlanner()};grid.append(b)})}
 function renderDays(){const el=document.getElementById("dayTabs");el.replaceChildren();weekdays.forEach((d,i)=>{const b=document.createElement("button");b.className="day-btn"+(selectedDay===i?" active":"");b.textContent=d.name;b.onclick=()=>{selectedDay=i;renderPlanner()};el.append(b)})}
@@ -564,17 +504,14 @@ document.querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(
 document.getElementById("addCard").onclick=function(){const q=document.getElementById("customQuestion").value.trim(),a=document.getElementById("customAnswer").value.trim();if(!q||!a){toast("Add both a question and answer.");return}custom.push({id:"custom-"+Date.now(),week:Number(document.getElementById("customWeek").value),category:document.getElementById("customCategory").value,level:"Personal",q:q,direct:a,deep:"Personal card created from your notes.",example:"Add an example from a project or practice problem.",trap:"Confirm this answer against documentation.",bank:null,ref:null});localStorage.setItem(customKey,JSON.stringify(custom));document.getElementById("customQuestion").value="";document.getElementById("customAnswer").value="";buildQueue();toast("Card added.")}
 document.getElementById("addError").onclick=function(){const q=document.getElementById("errorQuestion").value.trim(),a=document.getElementById("errorLesson").value.trim();if(!q||!a){toast("Add the missed question and correction.");return}errors.push({question:q,lesson:a,created:Date.now()});custom.push({id:"error-"+Date.now(),week:position().week,category:"Personal",level:"Personal",q:q,direct:a,deep:"This card came from your error log.",example:"Recreate the situation that caused the miss.",trap:"Verify the correction against the original problem or documentation.",bank:null,ref:null});localStorage.setItem(errorsKey,JSON.stringify(errors));localStorage.setItem(customKey,JSON.stringify(custom));document.getElementById("errorQuestion").value="";document.getElementById("errorLesson").value="";renderErrors();buildQueue();toast("Error saved and card created.")}
 document.getElementById("bankSearch").oninput=renderBank;document.getElementById("bankCategory").onchange=renderBank;document.getElementById("bankLevel").onchange=renderBank;
-const weekSelect=document.getElementById("customWeek");for(let w=1;w<=12;w++){const o=document.createElement("option");o.value=w;o.textContent="Week "+w;weekSelect.appendChild(o)}const dateText=new Intl.DateTimeFormat(undefined,{weekday:"long",month:"short",day:"numeric"}).format(new Date());document.getElementById("todayDate").textContent=dateText;
+const weekSelect=document.getElementById("customWeek");for(let w=1;w<=12;w++){const o=document.createElement("option");o.value=w;o.textContent="Week "+w;weekSelect.appendChild(o)}
 
 document.getElementById("closeLesson").onclick=()=>document.getElementById("lessonDialog").close();
 let displayedDate=localDate();function refreshDate(){if(localDate()!==displayedDate){displayedDate=localDate();document.getElementById("lessonDialog").close();renderToday();renderAllProgress()}else renderDashboardReviews()}setInterval(refreshDate,30000);window.addEventListener("focus",refreshDate);
 
-document.getElementById("startLessons").onclick=()=>{refreshDate();const next=dashboardLessons().find(t=>!t.complete&&!t.assignment.finished);if(next){if(next.open)next.open();else openAssignment(next.w,next.d,next.i);}else renderToday()};
-document.getElementById("startReviews").onclick=()=>{document.getElementById("deckFilter").value="due";go("flashcards")};
-document.getElementById("lessonDialog").addEventListener("close",()=>{const first=document.querySelector("#view-today.active .daily-open");if(first)first.focus({preventScroll:true})});
-
 renderPlanner();renderToday();renderAllProgress();renderErrors();renderBank();renderResources("All");buildQueue();
 </script>
 <script type="module" src="assets/study.js"></script>
+<script type="module" src="assets/home.js"></script>
 </body>
 </html>
