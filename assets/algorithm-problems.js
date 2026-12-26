@@ -575,6 +575,7 @@ export function python(v){
 export function pythonTip(t,name='solve'){
   const e=t.error||'';let m;if(e===`KeyError: '${name}'`)return`There is no function called ${name}. Keep the line that starts with def ${name}.`;
   if(m=e.match(/^NameError: name '(\w+)' is not defined/))return`There is nothing called ${m[1]}. Is it spelled the same way everywhere, and created before you use it?`;
+  if(m=e.match(/^TypeError: (\w+)\(\) takes no arguments/))return`${m[1]} gets values when it is created, so it needs def __init__(self, …).`;if(m=e.match(/^AttributeError: '(\w+)' object has no attribute '(\w+)'/))return`${m[1]} has no ${m[2]} yet. Is it written, and spelled the same way?`;
   if(/^RuntimeError: Too slow/.test(e))return'It still searches the whole list each time. Which kind of collection can answer “is it in there?” at once?';
   if(/^IndexError/.test(e))return'The code asked for a position that isn’t in the list. Check the first and last step of your loop, and the empty list.';
   if(/^RecursionError/.test(e))return'The function kept calling itself. It needs a case where it stops.';if(/^TypeError.*NoneType/.test(e))return'Something here is None. Check for the empty case first.';
