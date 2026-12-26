@@ -4,46 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Interview Helper</title>
-  <meta name="description" content="Your daily computer science study plan: focused lessons, programming practice, and spaced reviews in one clear dashboard.">
-  <meta name="theme-color" content="#101714">
+  <meta name="description" content="Your daily study plan: Japanese, programming, mathematics and reviews, one stop at a time.">
+  <meta name="theme-color" content="#1d1e20">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/vivid.css">
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=BIZ+UDGothic&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
   <link rel="stylesheet" href="assets/study.css">
+  <link rel="stylesheet" href="assets/station.css">
 </head>
 <body>
 <div class="app">
   <a class="skip-link" href="#mainContent">Skip to content</a>
   <header class="site-header">
-    <button class="site-brand" data-go="today" aria-label="Interview Helper dashboard"><span class="brand-mark" aria-hidden="true">&gt;_</span><span>interview_helper</span></button>
-    <time class="site-date" id="todayDate"></time>
+    <button class="site-brand" data-go="today" aria-label="Interview Helper, back to today">Interview Helper</button>
+    <button class="text-link" data-go="today" id="backDashboard" hidden>Back to today</button>
   </header>
   <main class="workspace" id="mainContent">
-    <button class="button secondary back-home" data-go="today" id="backDashboard" hidden>← Back to today</button>
-    <section class="view active" id="view-today" aria-labelledby="dashboardTitle">
-      <div class="page-head"><div><h1 class="home-title" id="dashboardTitle">Today’s learning</h1><p class="dashboard-subtitle" id="dashboardSubtitle"></p></div></div>
-      <div class="dashboard-actions">
-        <section class="action-panel lessons-panel" aria-labelledby="lessonsHeading">
-          <svg class="icon action-icon" aria-hidden="true"><use href="assets/icons.svg#book-open-check"></use></svg>
-          <div><h2 id="lessonsHeading">Today’s lessons <span class="action-count" id="todayLessonCount">0</span></h2><p id="lessonPanelText">Learn a concept, then put it into practice.</p><button class="hero-button" id="startLessons">Start lessons <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></button></div>
-        </section>
-        <section class="action-panel reviews-panel" aria-labelledby="reviewsHeading">
-          <svg class="icon action-icon" aria-hidden="true"><use href="assets/icons.svg#repeat-2"></use></svg>
-          <div><h2 id="reviewsHeading">Reviews <span class="action-count" id="todayDue">0</span></h2><p id="reviewPanelText">Refresh concepts you have already learned.</p><button class="hero-button" id="startReviews">Start reviews <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"></use></svg></button><p class="panel-note" id="reviewReadySummary"></p></div>
-        </section>
-      </div>
-      <section class="daily-lessons" aria-labelledby="dailyLessonsHeading">
-        <div class="daily-list-head"><h2 id="dailyLessonsHeading">Your lessons today</h2><span id="todayTaskCount" aria-live="polite"></span></div>
-        <div id="todayTasks"></div>
-        <div class="daily-summary"><span id="dailyTimeSummary"></span><span>Unfinished lessons wait for your next study day.</span></div>
-      </section>
-      <p class="rest-note" id="dailyPlanNote"></p>
-    </section>
+    <section class="view active" id="view-today"><div id="homeRoot"><p role="status">Getting your day ready. If this stays here, reload the page.</p></div></section>
 
     <section class="view" id="view-schedule">
-      <div class="page-head"><div><span class="kicker">Weekly routine + learning tracks</span><h1>Schedule</h1><p>Odin: Tuesday, Thursday and Saturday. Monday, Wednesday and Friday: LeetCode, JS Den and CS50P Python. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
+      <div class="page-head"><div><h1>Schedule</h1><p>Web development every study day: React on Monday, Wednesday and Friday, the rest on Tuesday, Thursday and Saturday. LeetCode from Monday to Friday, and SQL on Saturday. CS50P Python on Monday, Wednesday and Friday. Interview topics on Tuesday, Thursday and Saturday. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
       <div class="planner">
         <aside class="card week-panel"><strong>Learning tracks</strong><div class="week-grid" id="weekGrid"></div><p style="margin:9px 0 0;color:var(--muted);font-size:.74rem">Completion is stored on this device.</p></aside>
         <article class="card planner-main"><div class="week-title"><div><span class="badge" id="weekTag"></span><h2 id="weekTitle"></h2><p id="weekOutcome"></p></div><span class="time-label">13 hr total</span></div><div class="day-tabs" id="dayTabs"></div><div class="day-summary"><div><h3 id="dayTitle"></h3><p id="dayFocus"></p></div><span class="time-label" id="dayTime"></span></div><div class="task-list" id="taskList"></div></article>
@@ -51,7 +33,7 @@
     </section>
 
     <section class="view" id="view-flashcards">
-      <div class="page-head"><div><span class="kicker">Spaced repetition</span><h1>Review deck</h1><p>Answer aloud before revealing: definition, mechanism, example. Due reviews come first, then up to five new cards per day from your current or completed Odin topics. Stop at the time budget.</p></div><button class="button secondary" data-go="bank">Browse question bank</button></div>
+      <div class="page-head"><div><h1>Review deck</h1><p>Answer aloud before revealing: definition, mechanism, example. Due reviews come first, then up to five new cards per day from your current or completed Odin topics. Stop at the time budget.</p></div><button class="button secondary" data-go="bank">Browse question bank</button></div>
       <div class="deck">
         <article class="card review">
           <div class="review-top"><div class="stats"><span class="stat"><strong id="dueCount">0</strong> due</span><span class="stat"><strong id="reviewedCount">0</strong> reviewed</span><span class="stat"><strong id="totalCards">0</strong> cards</span></div><select id="deckFilter" aria-label="Deck filter"><option value="due">All cards due</option><option value="week">Current Odin topics</option><option value="all">All cards</option><option>Software</option><option>Algorithms</option><option>Data</option><option>QA</option><option>System</option><option>Behavioral</option></select></div>
@@ -67,29 +49,18 @@
     </section>
 
     <section class="view" id="view-bank">
-      <div class="page-head"><div><span class="kicker">Public interview sources</span><h1>Question bank</h1><p>Questions are adapted from the linked public banks; answers are independently written and checked against technical documentation.</p></div><span class="date-chip"><strong id="bankCount">0</strong> questions</span></div>
+      <div class="page-head"><div><h1>Question bank</h1><p>Questions are adapted from the linked public banks; answers are independently written and checked against technical documentation.</p></div><span class="date-chip"><strong id="bankCount">0</strong> questions</span></div>
       <div class="bank-toolbar"><input id="bankSearch" aria-label="Search questions" type="search" placeholder="Search questions, topics or sources"><select id="bankCategory" aria-label="Question category"><option value="All">All categories</option><option>Software</option><option>Algorithms</option><option>Data</option><option>QA</option><option>System</option><option>Behavioral</option></select><select id="bankLevel" aria-label="Question level"><option value="All">All levels</option><option>Junior</option><option>Junior–Mid</option></select></div><div class="bank-grid" id="bankGrid"></div>
     </section>
 
 
 
-    <section class="view" id="view-resources"><div class="page-head"><div><span class="kicker">Direct links</span><h1>Resources</h1><p>Use these for active practice and answer verification, not as another curriculum.</p></div></div><div class="filters" id="resourceFilters"></div><div class="resources" id="resourceGrid"></div></section>
+    <section class="view" id="view-resources"><div class="page-head"><div><h1>Resources</h1><p>Use these for active practice and answer verification, not as another curriculum.</p></div></div><div class="filters" id="resourceFilters"></div><div class="resources" id="resourceGrid"></div></section>
 
-    <section class="view" id="view-progress"><div class="page-head"><div><span class="kicker">Review and adjust</span><h1>Progress</h1><p>Track completed study blocks, reviews and repeated misses without turning the plan into a streak contest.</p></div></div><div class="progress-grid"><article class="card progress-card"><strong id="progressPct">0%</strong><span id="progressCourseCount">course items completed</span></article><article class="card progress-card"><strong id="progressTasks">0 / 0</strong><span>study blocks finished</span></article><article class="card progress-card"><strong id="progressReviews">0</strong><span>flashcard reviews</span></article></div><div class="today-grid"><article class="card pad"><div class="panel-head"><h2>All learning progress</h2></div><div id="weekProgress"></div></article><article class="card pad"><div class="panel-head"><h2>Recent error log</h2></div><div class="error-list" id="progressErrors"></div></article></div></section>
+    <section class="view" id="view-progress"><div class="page-head"><div><h1>Progress</h1><p>Track completed study blocks, reviews and repeated misses without turning the plan into a streak contest.</p></div></div><div class="progress-grid"><article class="card progress-card"><strong id="progressPct">0%</strong><span id="progressCourseCount">course items completed</span></article><article class="card progress-card"><strong id="progressTasks">0 / 0</strong><span>study blocks finished</span></article><article class="card progress-card"><strong id="progressReviews">0</strong><span>flashcard reviews</span></article></div><div class="today-grid"><article class="card pad"><div class="panel-head"><h2>All learning progress</h2></div><div id="weekProgress"></div></article><article class="card pad"><div class="panel-head"><h2>Recent error log</h2></div><div class="error-list" id="progressErrors"></div></article></div></section>
   </main>
 
-  <details class="study-tools" id="studyTools">
-    <summary>Study tools &amp; progress</summary>
-    <nav class="study-tool-links" aria-label="Study tools">
-      <button class="button secondary small" data-go="schedule">Schedule &amp; courses</button>
-      <button class="button secondary small" data-go="bank">Question bank</button>
-      <button class="button secondary small" data-go="flashcards">Cards &amp; error log</button>
-      <button class="button secondary small" data-go="resources">Resources</button>
-      <button class="button secondary small" data-go="progress">Progress</button>
-    </nav>
-    <p>Your existing learning tracks, custom cards, and notes are available here.</p>
-  </details>
-  <footer class="site-footer">Progress is saved in this browser. No account needed.</footer>
+  <footer class="site-footer">Progress is saved in this browser.</footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -152,8 +123,8 @@ const themes=[
  ["Interview simulations","Combine recall, coding and project stories.","Mixed problems, STAR stories and gap repair"],
  ["Consolidation","Close high-value gaps and reduce load.","Targeted review, one final mock and portfolio polish"]
 ];
-const odinStages=[["JavaScript targeted review","https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript",["Factory Functions and the Module Pattern","Classes","ES6 Modules","npm","JSON","Asynchronous Code","Working with APIs","Async and Await","Project: Weather App","Testing Basics","Project: Testing Practice"],"Try each lesson's knowledge checks first. If familiar, demonstrate the behavior in a small example; otherwise complete the assigned practice. Build the Weather App and testing exercises.","js-scope closure event-loop await test-layers"],["React review and integration","https://www.theodinproject.com/paths/full-stack-javascript/courses/react",["Passing Data Between Components","Keys In React","Introduction To State","More On State","How To Deal With Side Effects","Project: Memory Card","Introduction To React Testing","Mocking Callbacks And Components","React Router","Fetching Data In React","Project: Shopping Cart"],"Review state and effects, then complete the Memory Card and Shopping Cart assignments, including routing, data fetching and testing.","react-render react-key react-effect closure react-effect mocks test-layers selectors"],["SQL foundations","https://www.theodinproject.com/paths/full-stack-javascript/courses/databases",["Databases","Databases and SQL","Project: SQL Zoo"],"Complete the SQL Zoo assignment linked by Odin. Save queries you initially got wrong and explain joins, grouping and NULL.","where-having joins null-sql"],["Node fundamentals","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Introduction to the Back End","Introduction: What is NodeJS?","Getting Started","Debugging Node","Project: Basic Informational Site","Environment Variables"],"Run the informational site locally. Explain how a request reaches your code and how configuration is loaded.","event-loop await http-status"],["Express and request handling","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Introduction to Frameworks","Introduction to Express","Routes","Controllers","Views","Project: Mini Message Board"],"Complete the message-board assignment and trace one request through route, controller and response.","http-status http-idempotent validation"],["PostgreSQL application data","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Forms and Data Handling","Installing PostgreSQL","Using PostgreSQL","Project: Inventory Application"],"Complete inventory CRUD with related tables. Test invalid input, missing records and deletion rules.","joins transaction index validation"],["Authentication","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Authentication Basics","Project: Members Only"],"Complete the authentication project. Test logged-out access and authorization, not only successful login.","http-status validation"],["ORMs and schema changes","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Prisma ORM","Project: File Uploader"],"Complete the ORM exercise/project and explain a relation and schema migration. Use the lesson's local setup where available.","transaction index"],["Backend APIs","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["API Basics","API Security","Project: Blog API"],"Build the Blog API assignment and its separate frontend clients; connect a React UI to the API and PostgreSQL.","http-idempotent validation pagination"],["Backend testing","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Testing Routes and Controllers","Testing Database Operations"],"Follow the testing assignments. Include a success case, invalid input and unauthorized access where applicable.","api-test test-layers mocks flaky"],["Full-stack project","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Project: Messaging App"],"Complete the messaging assignment with React, Express and PostgreSQL. Work in small tested increments.","queue pagination project-story bug-story"],["Deployment and portfolio","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Deployment","Conclusion"],"Apply the deployment lesson to your strongest completed app. Document configuration, tests and setup. Hosting may require a separate account; never commit secrets.","ownership learning failure conflict unknown"]];
-const odinLessons=[{"title":"Factory Functions and the Module Pattern","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Classes","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"ES6 Modules","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"npm","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"JSON","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Asynchronous Code","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Working with APIs","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Async and Await","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Project: Weather App","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Testing Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Project: Testing Practice","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Passing Data Between Components","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Keys In React","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Introduction To State","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"More On State","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"How To Deal With Side Effects","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Project: Memory Card","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Introduction To React Testing","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Mocking Callbacks And Components","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"React Router","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Fetching Data In React","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Project: Shopping Cart","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Databases","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":2},{"title":"Databases and SQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":2},{"title":"Project: SQL Zoo","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":2},{"title":"Introduction to the Back End","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Introduction: What is NodeJS?","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Getting Started","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Debugging Node","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Project: Basic Informational Site","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Environment Variables","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Introduction to Frameworks","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Introduction to Express","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Routes","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Controllers","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Views","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Project: Mini Message Board","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Forms and Data Handling","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Installing PostgreSQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Using PostgreSQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Project: Inventory Application","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Authentication Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":6},{"title":"Project: Members Only","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":6},{"title":"Prisma ORM","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":7},{"title":"Project: File Uploader","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":7},{"title":"API Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"API Security","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"Project: Blog API","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"Testing Routes and Controllers","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":9},{"title":"Testing Database Operations","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":9},{"title":"Project: Messaging App","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":10},{"title":"Deployment","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":11},{"title":"Conclusion","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":11}];
+const odinStages=[["JavaScript targeted review","https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript",["Factory Functions and the Module Pattern","Classes","ES6 Modules","npm","JSON","Asynchronous Code","Working with APIs","Async and Await","Project: Weather App","Testing Basics","Project: Testing Practice"],"Try each lesson's knowledge checks first. If familiar, demonstrate the behavior in a small example; otherwise complete the assigned practice. Build the Weather App and testing exercises.","js-scope closure event-loop await test-layers"],["React review and integration","https://www.theodinproject.com/paths/full-stack-javascript/courses/react",["Passing Data Between Components","Keys In React","Introduction To State","More On State","How To Deal With Side Effects","Project: Memory Card","Introduction To React Testing","Mocking Callbacks And Components","React Router","Fetching Data In React","Project: Shopping Cart"],"Review state and effects, then complete the Memory Card and Shopping Cart assignments, including routing, data fetching and testing.","react-render react-key react-effect closure react-effect mocks test-layers selectors"],["SQL foundations","https://www.theodinproject.com/paths/full-stack-javascript/courses/databases",["Databases","Databases and SQL","Project: SQL Zoo"],"Complete the SQL Zoo assignment linked by Odin. Save queries you initially got wrong and explain joins, grouping and NULL.","where-having joins null-sql"],["Node fundamentals","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Introduction to the Back End","Introduction: What is NodeJS?","Getting Started","Debugging Node","Project: Basic Informational Site","Environment Variables"],"Run the informational site locally. Explain how a request reaches your code and how configuration is loaded.","event-loop await http-status"],["Express and request handling","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Introduction to Frameworks","Introduction to Express","Routes","Controllers","Views","Project: Mini Message Board"],"Complete the message-board assignment and trace one request through route, controller and response.","http-status http-idempotent validation"],["PostgreSQL application data","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Forms and Data Handling","Installing PostgreSQL","Using PostgreSQL","Project: Inventory Application"],"Complete inventory CRUD with related tables. Test invalid input, missing records and deletion rules.","joins transaction index validation"],["Authentication","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Authentication Basics","Project: Members Only"],"Complete the authentication project. Test logged-out access and authorization, not only successful login.","http-status validation"],["ORMs and schema changes","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Prisma ORM","Project: File Uploader"],"Complete the ORM exercise/project and explain a relation and schema migration. Use the lesson's local setup where available.","transaction index"],["Backend APIs","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["API Basics","API Security","Project: Blog API"],"Build the Blog API assignment and its separate frontend clients; connect a React UI to the API and PostgreSQL.","http-idempotent validation pagination"],["Backend testing","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Testing Routes and Controllers","Testing Database Operations"],"Follow the testing assignments. Include a success case, invalid input and unauthorized access where applicable.","api-test test-layers mocks flaky"],["Full-stack project","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Project: Messaging App"],"Complete the messaging assignment with React, Express and PostgreSQL. Work in small tested increments.","queue pagination project-story bug-story"],["Deployment and portfolio","https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs",["Deployment","Conclusion"],"Apply the deployment lesson to your strongest completed app. Document configuration, tests and setup. Hosting may require a separate account; never commit secrets.","ownership learning failure conflict unknown"],["HTML and CSS","https://developer.mozilla.org/en-US/docs/Learn_web_development",["Semantic HTML And Accessibility","The Box Model And Specificity","Flexbox And Grid","Responsive Pages","Fast Pages"],"Learn the elements, layouts and speed questions that web interviews ask about.",""],["TypeScript","https://www.typescriptlang.org/docs/handbook/intro.html",["Types And Inference","Unions And Narrowing","Generics","Checking Data From Outside"],"Write types that the real TypeScript compiler checks.",""],["Python for interviews","https://docs.python.org/3/tutorial/",["Lists, Dictionaries And Comprehensions","Python Traps","Generators And Decorators","Classes And Type Hints In Python"],"Know the tools and the traps of the language you use for LeetCode.",""]];
+const odinLessons=[{"title":"Factory Functions and the Module Pattern","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Classes","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"ES6 Modules","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"npm","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"JSON","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Asynchronous Code","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Working with APIs","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Async and Await","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Project: Weather App","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Testing Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Project: Testing Practice","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/javascript","stage":0},{"title":"Passing Data Between Components","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Keys In React","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Introduction To State","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"More On State","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"How To Deal With Side Effects","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Project: Memory Card","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Introduction To React Testing","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Mocking Callbacks And Components","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"React Router","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Fetching Data In React","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Project: Shopping Cart","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":1},{"title":"Databases","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":2},{"title":"Databases and SQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":2},{"title":"Project: SQL Zoo","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":2},{"title":"Introduction to the Back End","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Introduction: What is NodeJS?","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Getting Started","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Debugging Node","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Project: Basic Informational Site","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Environment Variables","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Introduction to Frameworks","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Introduction to Express","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Routes","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Controllers","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Views","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Project: Mini Message Board","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Forms and Data Handling","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Installing PostgreSQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Using PostgreSQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Project: Inventory Application","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Authentication Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":6},{"title":"Project: Members Only","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":6},{"title":"Prisma ORM","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":7},{"title":"Project: File Uploader","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":7},{"title":"API Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"API Security","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"Project: Blog API","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"Testing Routes and Controllers","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":9},{"title":"Testing Database Operations","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":9},{"title":"Project: Messaging App","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":10},{"title":"Deployment","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":11},{"title":"Conclusion","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":11},{"title":"Scope And Hoisting","url":"https://developer.mozilla.org/en-US/docs/Glossary/Hoisting","stage":0},{"title":"Types, Equality And Coercion","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness","stage":0},{"title":"What this Means","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this","stage":0},{"title":"Prototypes","url":"https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain","stage":0},{"title":"Debounce And Throttle","url":"https://developer.mozilla.org/en-US/docs/Glossary/Debounce","stage":0},{"title":"The Event Loop","url":"https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide","stage":0},{"title":"Events And Delegation","url":"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling","stage":0},{"title":"Copies, Maps And Sets","url":"https://developer.mozilla.org/en-US/docs/Glossary/Deep_copy","stage":0},{"title":"How React Updates The Page","url":"https://react.dev/learn/render-and-commit","stage":1},{"title":"Forms In React","url":"https://react.dev/reference/react-dom/components/input","stage":1},{"title":"Sharing Data With Context","url":"https://react.dev/learn/passing-data-deeply-with-context","stage":1},{"title":"State With useReducer","url":"https://react.dev/learn/extracting-state-logic-into-a-reducer","stage":1},{"title":"Refs And The Real Page","url":"https://react.dev/learn/manipulating-the-dom-with-refs","stage":1},{"title":"Avoiding Needless Work","url":"https://react.dev/reference/react/memo","stage":1},{"title":"Writing Your Own Hooks","url":"https://react.dev/learn/reusing-logic-with-custom-hooks","stage":1},{"title":"Class Components And Error Boundaries","url":"https://react.dev/reference/react/Component","stage":1},{"title":"Suspense And Server Rendering","url":"https://react.dev/reference/react/Suspense","stage":1},{"title":"React With TypeScript","url":"https://react.dev/learn/typescript","stage":1},{"title":"Semantic HTML And Accessibility","url":"https://developer.mozilla.org/en-US/docs/Glossary/Semantics","stage":12},{"title":"The Box Model And Specificity","url":"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics/Box_model","stage":12},{"title":"Flexbox And Grid","url":"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox","stage":12},{"title":"Responsive Pages","url":"https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design","stage":12},{"title":"Fast Pages","url":"https://web.dev/articles/vitals","stage":12},{"title":"Types And Inference","url":"https://www.typescriptlang.org/docs/handbook/2/everyday-types.html","stage":13},{"title":"Unions And Narrowing","url":"https://www.typescriptlang.org/docs/handbook/2/narrowing.html","stage":13},{"title":"Generics","url":"https://www.typescriptlang.org/docs/handbook/2/generics.html","stage":13},{"title":"Checking Data From Outside","url":"https://www.typescriptlang.org/docs/handbook/2/narrowing.html#using-type-predicates","stage":13},{"title":"Lists, Dictionaries And Comprehensions","url":"https://docs.python.org/3/tutorial/datastructures.html","stage":14},{"title":"Python Traps","url":"https://docs.python.org/3/faq/programming.html","stage":14},{"title":"Generators And Decorators","url":"https://docs.python.org/3/howto/functional.html#generators","stage":14},{"title":"Classes And Type Hints In Python","url":"https://docs.python.org/3/library/dataclasses.html","stage":14}];
 const odinKey="interview-helper-odin-v2";
 let odinState=JSON.parse(localStorage.getItem(odinKey)||'{"done":{},"notes":{}}');
 if(!localStorage.getItem(odinKey)){const previous=JSON.parse(localStorage.getItem("interview-helper-odin-v1")||'{"done":{},"notes":{}}'),previousLessons=[{"title":"Databases","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":0},{"title":"Databases and SQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":0},{"title":"Project: SQL Zoo","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/databases","stage":0},{"title":"Introduction to the Back End","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":1},{"title":"Introduction: What is NodeJS?","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":1},{"title":"Getting Started","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":1},{"title":"Debugging Node","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":1},{"title":"Project: Basic Informational Site","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":1},{"title":"Environment Variables","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":1},{"title":"Introduction to Frameworks","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":2},{"title":"Introduction to Express","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":2},{"title":"Routes","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":2},{"title":"Controllers","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":2},{"title":"Views","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":2},{"title":"Project: Mini Message Board","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":2},{"title":"Forms and Data Handling","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Installing PostgreSQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Using PostgreSQL","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Project: Inventory Application","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":3},{"title":"Authentication Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Project: Members Only","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":4},{"title":"Prisma ORM","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Project: File Uploader","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":5},{"title":"Passing Data Between Components","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":6},{"title":"Keys In React","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":6},{"title":"Introduction To State","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":6},{"title":"More On State","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":6},{"title":"How To Deal With Side Effects","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":6},{"title":"Project: Memory Card","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":6},{"title":"Introduction To React Testing","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":7},{"title":"Mocking Callbacks And Components","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":7},{"title":"React Router","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":7},{"title":"Fetching Data In React","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":7},{"title":"Project: Shopping Cart","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/react","stage":7},{"title":"API Basics","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"API Security","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"Project: Blog API","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":8},{"title":"Testing Routes and Controllers","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":9},{"title":"Testing Database Operations","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":9},{"title":"Project: Messaging App","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":10},{"title":"Deployment","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":11},{"title":"Conclusion","url":"https://www.theodinproject.com/paths/full-stack-javascript/courses/nodejs","stage":11}];
@@ -171,7 +142,7 @@ function extraAssignment(kind){if(kind==="python"){const l=pythonLessons[cs50Sta
 const weekdays=[
   {
     "name": "Monday",
-    "focus": "Algorithms, JS Den and Python",
+    "focus": "Algorithms, React and Python",
     "minutes": 120,
     "tasks": [
       [
@@ -188,9 +159,9 @@ const weekdays=[
       ],
       [
         30,
-        "JS Den",
-        "Review the next question batch.",
-        "jsden"
+        "Web development",
+        "Next React lesson.",
+        "odin"
       ],
       [
         30,
@@ -212,16 +183,28 @@ const weekdays=[
         "srs"
       ],
       [
-        105,
+        30,
         "Odin lesson / project",
         "Next unfinished course assignment.",
         "odin"
+      ],
+      [
+        30,
+        "Interview topics",
+        "Next unfinished topic.",
+        "topic"
+      ],
+      [
+        45,
+        "LeetCode in Python",
+        "Next unfinished coding problem.",
+        "code"
       ]
     ]
   },
   {
     "name": "Wednesday",
-    "focus": "Algorithms, JS Den and Python",
+    "focus": "Algorithms, React and Python",
     "minutes": 120,
     "tasks": [
       [
@@ -238,9 +221,9 @@ const weekdays=[
       ],
       [
         30,
-        "JS Den",
-        "Review the next question batch.",
-        "jsden"
+        "Web development",
+        "Next React lesson.",
+        "odin"
       ],
       [
         30,
@@ -262,16 +245,28 @@ const weekdays=[
         "srs"
       ],
       [
-        105,
+        30,
         "Odin lesson / project",
         "Next unfinished course assignment.",
         "odin"
+      ],
+      [
+        30,
+        "Interview topics",
+        "Next unfinished topic.",
+        "topic"
+      ],
+      [
+        45,
+        "LeetCode in Python",
+        "Next unfinished coding problem.",
+        "code"
       ]
     ]
   },
   {
     "name": "Friday",
-    "focus": "Algorithms, JS Den and Python",
+    "focus": "Algorithms, React and Python",
     "minutes": 120,
     "tasks": [
       [
@@ -288,9 +283,9 @@ const weekdays=[
       ],
       [
         30,
-        "JS Den",
-        "Review the next question batch.",
-        "jsden"
+        "Web development",
+        "Next React lesson.",
+        "odin"
       ],
       [
         30,
@@ -302,8 +297,8 @@ const weekdays=[
   },
   {
     "name": "Saturday",
-    "focus": "Odin full-stack development",
-    "minutes": 180,
+    "focus": "SQL, web development and interview topics",
+    "minutes": 150,
     "tasks": [
       [
         30,
@@ -312,10 +307,22 @@ const weekdays=[
         "srs"
       ],
       [
-        150,
-        "Odin project work",
-        "Continue the same unfinished project; take breaks within this time.",
+        45,
+        "SQL practice",
+        "Old problems that are due, then new ones.",
+        "sql"
+      ],
+      [
+        45,
+        "Web development",
+        "Next lesson, or the same unfinished project.",
         "odin"
+      ],
+      [
+        30,
+        "Interview topics",
+        "Next unfinished topic.",
+        "topic"
       ]
     ]
   },
@@ -402,7 +409,7 @@ const cards=[
  card("null-sql",12,"Data","Junior","datalemur","postgres","How does SQL NULL affect comparisons?","NULL represents unknown or missing, so ordinary comparisons produce unknown rather than true.","Use IS NULL or IS NOT NULL. Three-valued logic affects WHERE, joins and NOT IN behavior.","WHERE deleted_at=NULL matches nothing; use IS NULL.","NOT IN can surprise when its subquery contains NULL; NOT EXISTS is often safer.")
 ];
 const resources=[
-["JS Den Interview Prep","Question bank","Software","Scheduled Monday, Wednesday and Friday: verified question links and personal review notes.","jsden"],
+["JS Den Interview Prep","Question bank","Software","Optional: question links for extra interview practice.","jsden"],
 ["CS50P Python","Course","Software","Lessons and checked programming problems in CS50’s coding environment.","pythonFiles"],
 ["CS50P File I/O","Course","Data","File and CSV lessons with programming problem sets.","pythonData"],
 ["CS50 coding environment","Technical reference","Software","Preconfigured browser workspace for CS50P and check50.","pythonVenv"],
@@ -443,7 +450,15 @@ function allCards(){return cards.concat(custom)}function stateFor(c){return srs[
 function localDate(now=new Date()){return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-")}
 function studyTasks(){const out=[];for(let w=1;w<=12;w++)for(let d=0;d<6;d++)weekdays[d].tasks.forEach((t,i)=>out.push({w,d,i,id:key(w,d,i),minutes:t[0]}));return out}
 function currentLesson(){return odinLessons.findIndex((l,i)=>!odinState.done[i])}
-function position(now=new Date()){const idx=currentLesson();return{week:idx<0?12:odinLessons[idx].stage+1,day:(now.getDay()+6)%7,started:true}}
+// React (stage 1) on Monday, Wednesday and Friday, everything else on the other days. When one runs out, the other fills in.
+// The order on the page and from day to day. Lessons added later stand at the end of odinLessons, because progress is saved by position.
+const stageOrder=[0,14,1,12,13,2,3,4,5,6,7,8,9,10,11],webOrder=odinLessons.map((l,i)=>i).sort((a,b)=>stageOrder.indexOf(odinLessons[a].stage)-stageOrder.indexOf(odinLessons[b].stage)||a-b);
+function webLesson(d){const react=[0,2,4].includes(d),open=webOrder.filter(i=>!odinState.done[i]);return open.find(i=>(odinLessons[i].stage===1)===react)??open[0]??-1}
+function position(now=new Date()){const idx=currentLesson();return{week:idx<0?12:Math.min(12,odinLessons[idx].stage+1),day:(now.getDay()+6)%7,started:true}}
+const topicKey="interview-helper-topics-v1",topicState=JSON.parse(localStorage.getItem(topicKey)||'{"done":{}}');
+// Interview topics that have a lesson, in order. The same titles are in topic-lessons-data.js, and a test compares them.
+const topicTitles=["Opening A Web Page", "DNS, TCP And UDP", "HTTP And HTTPS", "Cookies, Sessions, Tokens And CORS", "Your Introduction", "Your First STAR Story", "Explaining Your Project", "Conflict, Failure And Your Own Questions", "The Steps Of An Interview", "Solving A Problem Aloud", "Coding With AI In An Interview", "Joins And Grouping In Practice", "Indexes And Query Plans", "Normalization", "Transactions, And SQL Or NoSQL", "Processes And Threads", "Race Conditions And Locks", "Deadlock", "Designing A REST API", "Live Updates", "Classes And Interfaces", "Composition Or Inheritance", "The SOLID Principles", "Designing A Parking Lot", "Git In A Team", "Testing Your Code", "Finding A Bug", "Linux And The Command Line", "Injection, XSS And CSRF", "Passwords, Hashing And Encryption", "How To Run The Conversation", "Rough Numbers", "Scaling And Load Balancers", "Caching", "Designing A URL Shortener", "How The CPU Is Shared", "Stack, Heap And Garbage", "Virtual Memory", "Concurrency In Python And JavaScript", "Files And Safe Writing", "Patterns For Creating And Wrapping", "Patterns For Changing Behavior", "Designing A Vending Machine", "Who May Do What", "Secrets, Updates And Safe Defaults", "Code Review", "How Software Teams Work", "Docker", "CI, CD And The Cloud", "The Offer And Your Salary", "Queues And Background Work", "Copies, Shards And Consistency", "When Things Fail", "One Program Or Many Services", "Designing A News Feed", "Designing A Chat App", "How Numbers And Text Are Stored", "Inside Arrays And Hash Tables", "Comparing Sorts", "Trees That Stay Fast", "Problems Without A Fast Solution", "How Models Learn", "Language Models In Your Programs"];
+function finishTopic(title){topicState.done[title]=true;localStorage.setItem(topicKey,JSON.stringify(topicState));renderPlanner();renderToday();renderAllProgress()}
 function persistOdin(){localStorage.setItem(odinKey,JSON.stringify(odinState));renderPlanner();renderToday();renderAllProgress()}
 function reviewPool(){const stage=position().week-1,ids=odinStages.slice(0,stage+1).flatMap(x=>x[4].split(" "));return allCards().filter(c=>ids.includes(c.id)||c.category==="Algorithms"||c.category==="Personal"||c.level==="Personal")}
 function scheduledCards(){const all=allCards(),due=all.filter(c=>stateFor(c).reviews>0&&isDue(c)).sort((a,b)=>stateFor(a).due-stateFor(b).due),date=localDate();let ledger=JSON.parse(localStorage.getItem("interview-helper-new-cards-v1")||"null");if(!ledger||ledger.date!==date){ledger={date,ids:reviewPool().filter(c=>!stateFor(c).reviews).slice(0,5).map(c=>c.id)};localStorage.setItem("interview-helper-new-cards-v1",JSON.stringify(ledger))}return due.concat(all.filter(c=>ledger.ids.includes(c.id)&&!stateFor(c).reviews))}
@@ -453,7 +468,6 @@ function go(view){
   const target=document.getElementById("view-"+view);if(!target)return;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v===target));
   document.getElementById("backDashboard").hidden=view==="today";
-  document.getElementById("studyTools").open=false;
   if(view==="today")renderToday();if(view==="schedule")renderPlanner();if(view==="flashcards")buildQueue();if(view==="bank")renderBank();if(view==="resources")renderResources("All");if(view==="progress")renderProgress();
   const heading=target.querySelector("h1");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});document.title=(view==="today"?"Today":heading.textContent)+" · Interview Helper";}
   window.scrollTo({top:0,behavior:"auto"});
@@ -463,86 +477,63 @@ function adjustment(w,d){const a=adjustments[w]||[];return d===0?a[0]||"":d===2?
 
 const codingSets=[
 ["Two Sum","Contains Duplicate","Valid Anagram"],
+["Best Time to Buy and Sell Stock","Maximum Subarray","Product of Array Except Self"],
 ["Valid Palindrome","Two Sum II - Input Array Is Sorted","Move Zeroes"],
+["Maximum Average Subarray I","Longest Substring Without Repeating Characters","Longest Repeating Character Replacement"],
 ["Binary Search","Search Insert Position","Search in Rotated Sorted Array"],
-["Maximum Depth of Binary Tree","Invert Binary Tree","Same Tree"],
-["Kth Largest Element in an Array","Last Stone Weight","Top K Frequent Elements"],
-["Number of Islands","Flood Fill","Clone Graph"],
-["Merge Intervals","Insert Interval","Non-overlapping Intervals"],
+["Sort Colors","Group Anagrams","3Sum"],
+["Reverse Linked List","Merge Two Sorted Lists","Remove Nth Node From End of List"],
 ["Valid Parentheses","Min Stack","Daily Temperatures"],
+["Fibonacci Number","Symmetric Tree","Decode String"],
+["Maximum Depth of Binary Tree","Invert Binary Tree","Same Tree"],
+["Number of Islands","Flood Fill","Clone Graph"],
+["Kth Largest Element in an Array","Last Stone Weight","Top K Frequent Elements"],
+["Merge Intervals","Insert Interval","Non-overlapping Intervals"],
+["Find Pivot Index","Jump Game","Subarray Sum Equals K"],
+["Subsets","Permutations","Combination Sum"],
 ["Climbing Stairs","House Robber","Coin Change"],
-["Two Sum","Number of Islands","Merge Intervals"],
-["Valid Anagram","Search in Rotated Sorted Array","Top K Frequent Elements"],
-["Valid Palindrome","Maximum Depth of Binary Tree","House Robber"]
+["Rotting Oranges","Course Schedule","Network Delay Time"],
+["Longest Common Prefix","Implement Trie (Prefix Tree)","Replace Words"]
 ];
+// Finished daily problems, by title, so the order above can change without losing anyone's place.
+// Before this list existed, only a count was saved. It counted through these titles.
+const codeCountKey="interview-helper-code-next-v1",codeDoneKey="interview-helper-code-done-v1",firstCodeOrder=["Two Sum","Contains Duplicate","Valid Anagram","Valid Palindrome","Two Sum II - Input Array Is Sorted","Move Zeroes","Binary Search","Search Insert Position","Search in Rotated Sorted Array","Maximum Depth of Binary Tree","Invert Binary Tree","Same Tree","Kth Largest Element in an Array","Last Stone Weight","Top K Frequent Elements","Number of Islands","Flood Fill","Clone Graph","Merge Intervals","Insert Interval","Non-overlapping Intervals","Valid Parentheses","Min Stack","Daily Temperatures","Climbing Stairs","House Robber","Coin Change"];
+const codeCount=()=>Number(localStorage.getItem(codeCountKey)||0),codeDone=()=>JSON.parse(localStorage.getItem(codeDoneKey)||"null")||firstCodeOrder.slice(0,codeCount());
+function finishCode(title){const done=codeDone();if(!done.includes(title))done.push(title);localStorage.setItem(codeDoneKey,JSON.stringify(done));localStorage.setItem(codeCountKey,String(codeCount()+1))}
+// The study tools choose by progress (practice-path.js). This list is only for the moment before they have loaded.
+function nextCode(){if(window.Study?.nextProblem)return Study.nextProblem();const all=codingSets.flat(),done=codeDone();return all.find(t=>!done.includes(t))||all[codeCount()%all.length]}
 
-function assignment(w,d,i){const t=weekdays[d].tasks[i],kind=t[3],idx=currentLesson(),l=idx<0?null:odinLessons[idx];if(kind==="python"||kind==="jsden")return extraAssignment(kind);if(kind==="odin")return{title:l?"Odin: "+l.title:"Odin track complete",steps:l?["Open the "+["Databases","NodeJS","React","JavaScript"].find(n=>l.url.includes(n.toLowerCase()))+" course link and select the exact lesson “"+l.title+"”.","Complete its Assignment and Knowledge Check. For projects, work on the next unfinished requirement." ]:["Polish your strongest project or revisit a weak topic."],done:"Complete the lesson assignment and knowledge checks before marking it complete.",url:l?l.url:null,kind,finished:!l};
+function assignment(w,d,i){const t=weekdays[d].tasks[i],kind=t[3],idx=webLesson(d),l=idx<0?null:odinLessons[idx];if(kind==="python"||kind==="jsden")return extraAssignment(kind);if(kind==="odin")return{title:l?"Odin: "+l.title:"Odin track complete",steps:l?["Open the "+["Databases","NodeJS","React","JavaScript"].find(n=>l.url.includes(n.toLowerCase()))+" course link and select the exact lesson “"+l.title+"”.","Complete its Assignment and Knowledge Check. For projects, work on the next unfinished requirement." ]:["Polish your strongest project or revisit a weak topic."],done:"Complete the lesson assignment and knowledge checks before marking it complete.",url:l?l.url:null,kind,finished:!l};
+if(kind==="topic"){const next=topicTitles.find(x=>!topicState.done[x]);return{title:next?"Interview topic: "+next:"Every topic so far is done",steps:["Learn it, write it, and say it aloud on this site."],done:"Finish the lesson.",kind,finished:!next}}
 if(kind==="srs")return{title:"Flashcards: answer aloud",steps:["Answer due cards aloud, then reveal and rate your recall.","Review up to five new cards. Stop when the allotted time is up."],done:"Finish the queue or use the allotted time.",kind};
 if(kind==="notes")return{title:"Save your stopping point + one useful card",steps:["Write the exact Odin section, exercise or bug to resume.","If you learned a concept you could not explain, add one short question and a verified answer to Flashcards. Include its lesson URL in your answer.","If nothing new needs a card, test an edge case and record the result."],done:"Save a resume note and, when useful, one personal flashcard.",kind};
-const n=Number(localStorage.getItem("interview-helper-code-next-v1")||0),flat=codingSets.flat(),name=flat[n%flat.length];return{title:(d===5?"Timed practice: ":"LeetCode: ")+name,steps:["Open the search result with the exact title “"+name+"”. Use Python. Solve locally if you prefer not to sign in.",d===5?"Set a 25-minute timer, then spend five minutes recording the result.":"Spend 30 minutes attempting the problem without solutions, then 15 minutes testing and explaining complexity.","If you are stuck, record a useful hint and resume this same problem next time. Advance only when you have reviewed the attempt and understand the approach."],done:"Save code, test cases, complexity and one recognition cue.",url:"https://leetcode.com/problemset/?search="+encodeURIComponent(name),kind:"code"};
+if(kind==="sql"){const n=window.Study?.sqlStep?.();return{title:"SQL practice",steps:[n?"Next: "+n.p.title+".":"Nothing is due today."],done:"Solve the problems that fit into the time.",kind,finished:!n}}
+const name=nextCode();if(!name)return{title:"Every problem is solved",steps:["Nothing is due today."],done:"Nothing to do.",kind:"code",finished:true};return{title:(d===5?"Timed practice: ":"LeetCode: ")+name,steps:["Solve it here in Python. The LeetCode link is there if you want to try it on their site too.",d===5?"Set a 25-minute timer, then spend five minutes recording the result.":"Spend 30 minutes attempting the problem without solutions, then 15 minutes testing and explaining complexity.","If you are stuck, record a useful hint and resume this same problem next time. Advance only when you have reviewed the attempt and understand the approach."],done:"Save code, test cases, complexity and one recognition cue.",url:"https://leetcode.com/problems/"+name.toLowerCase().replace(/[()]/g,"").replace(/[^a-z0-9]+/g,"-")+"/",kind:"code"};
 }
 function openAssignment(w,d,i){if(window.Study)return Study.open(w,d,i);return openLegacyAssignment(w,d,i)}
 function openLegacyAssignment(w,d,i){const openedDate=localDate(),a=assignment(w,d,i),blockId=openedDate+"-"+a.kind,isToday=d===position().day,body=document.getElementById("lessonBody"),add=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;body.append(e);return e};document.getElementById("lessonTitle").textContent=a.title;body.replaceChildren();add("p",weekdays[d].tasks[i][0]+" minutes available today. A lesson or problem can take several sessions.");const ol=add("ol","");a.steps.forEach(text=>{const li=document.createElement("li");li.textContent=text;li.style.margin="8px 0";ol.append(li)});add("p","Complete when: "+a.done);const link=(text,url)=>{const el=add("a",text);el.href=url;el.target="_blank";el.rel="noopener";el.style.display="block";el.style.margin="10px 0"};if(a.url)link(a.kind==="python"?(a.problem?"Open CS50P problem":"Open CS50P lesson"):"Open course / problem",a.url);if(a.kind==="python"){link("Open CS50 coding environment","https://cs50.dev/");}
 if(a.questionLinks)a.questionLinks.forEach(q=>link(q.title,q.url));
 const actions=add("div","");actions.className="lesson-actions";
 if(a.kind==="srs"){const b=document.createElement("button");b.textContent="Review aloud";actions.append(b);b.className="button";b.onclick=()=>{document.getElementById("lessonDialog").close();document.getElementById("deckFilter").value="due";go("flashcards")};}
-if(!a.finished&&isToday&&!completed[blockId]){const done=add("button",a.kind==="srs"?"Mark review session complete":a.kind==="code"?"Mark problem complete":a.kind==="jsden"?"Mark question batch complete":"Mark lesson complete");done.className="button";actions.append(done);done.onclick=()=>{if(localDate()!==openedDate||completed[blockId]){document.getElementById("lessonDialog").close();renderToday();return}if(a.kind==="odin"){const idx=currentLesson();if(idx>=0){odinState.done[idx]=true;persistOdin()}}else if(a.kind==="python"){cs50State.index=Math.min(pythonLessons.length,cs50State.index+1);saveCS50()}else if(a.kind==="jsden"){extraState.jsden=Math.min(jsdenQuestions.length,extraState.jsden+3);saveExtra()}else if(a.kind==="code"){localStorage.setItem("interview-helper-code-next-v1",String(Number(localStorage.getItem("interview-helper-code-next-v1")||0)+1))}completed[blockId]=true;completionTitles[blockId]=a.title;localStorage.setItem("interview-helper-completion-titles-v1",JSON.stringify(completionTitles));localStorage.setItem(progressKey,JSON.stringify(completed));document.getElementById("lessonDialog").close();renderToday();renderScheduleTasks();renderAllProgress();toast("Marked complete.")};}if(!isToday)add("p","Schedule preview. This block will appear on Today on its scheduled day.");document.getElementById("lessonDialog").showModal()}
+if(!a.finished&&isToday&&!completed[blockId]){const done=add("button",a.kind==="srs"?"Mark review session complete":a.kind==="code"?"Mark problem complete":a.kind==="jsden"?"Mark question batch complete":"Mark lesson complete");done.className="button";actions.append(done);done.onclick=()=>{if(localDate()!==openedDate||completed[blockId]){document.getElementById("lessonDialog").close();renderToday();return}if(a.kind==="odin"){const idx=webLesson(d);if(idx>=0){odinState.done[idx]=true;persistOdin()}}else if(a.kind==="python"){cs50State.index=Math.min(pythonLessons.length,cs50State.index+1);saveCS50()}else if(a.kind==="jsden"){extraState.jsden=Math.min(jsdenQuestions.length,extraState.jsden+3);saveExtra()}else if(a.kind==="code"){finishCode(a.title.replace(/^(LeetCode: |Timed practice: )/,""))}completed[blockId]=true;completionTitles[blockId]=a.title;localStorage.setItem("interview-helper-completion-titles-v1",JSON.stringify(completionTitles));localStorage.setItem(progressKey,JSON.stringify(completed));document.getElementById("lessonDialog").close();renderToday();renderScheduleTasks();renderAllProgress();toast("Marked complete.")};}if(!isToday)add("p","Schedule preview. This block will appear on Today on its scheduled day.");document.getElementById("lessonDialog").showModal()}
 
-function taskList(target,w,d,only=null,append=false,idOverride=null){if(!append)target.replaceChildren();weekdays[d].tasks.forEach((t,i)=>{if(only!==null&&i!==only)return;const row=document.createElement("div");row.className="task";if(!t[0]){row.textContent="Rest. Unfinished lessons wait.";target.append(row);return}const a=assignment(w,d,i),finishedToday=!!(idOverride&&completed[idOverride]);const time=document.createElement("span");time.className="task-time";time.textContent=t[0]+" min";const copy=document.createElement("div"),title=document.createElement("div"),note=document.createElement("div");title.className="task-name";title.textContent=finishedToday?(completionTitles[idOverride]||({odin:"Odin: Full Stack JavaScript",python:"CS50P",jsden:"JS Den",code:"LeetCode",srs:"Flashcards"}[a.kind])):a.title;note.className="task-note";note.textContent=finishedToday?"Completed today. The next item waits for this track’s next scheduled day.":a.finished?"Selected track complete.":a.steps[0];copy.append(title,note);const b=document.createElement(finishedToday||a.finished?"span":"button");b.className="task-link";b.textContent=finishedToday?"✓ Complete":a.finished?"Track complete":"View assignment";if(!finishedToday&&!a.finished)b.onclick=()=>openAssignment(w,d,i);row.style.gridTemplateColumns="52px minmax(0,1fr) auto";row.append(time,copy,b);target.append(row)})}
+function taskList(target,w,d,only=null,append=false,idOverride=null){if(!append)target.replaceChildren();weekdays[d].tasks.forEach((t,i)=>{if(only!==null&&i!==only)return;const row=document.createElement("div");row.className="task";if(!t[0]){row.textContent="Rest. Unfinished lessons wait.";target.append(row);return}const a=assignment(w,d,i),finishedToday=!!(idOverride&&completed[idOverride]);const time=document.createElement("span");time.className="task-time";time.textContent=t[0]+" min";const copy=document.createElement("div"),title=document.createElement("div"),note=document.createElement("div");title.className="task-name";title.textContent=finishedToday?(completionTitles[idOverride]||({topic:"Interview topic",odin:"Odin: Full Stack JavaScript",python:"CS50P",jsden:"JS Den",code:"LeetCode",sql:"SQL practice",srs:"Flashcards"}[a.kind])):a.title;note.className="task-note";note.textContent=finishedToday?"Completed today. The next item waits for this track’s next scheduled day.":a.finished?"Selected track complete.":a.steps[0];copy.append(title,note);const b=document.createElement(finishedToday||a.finished?"span":"button");b.className="task-link";b.textContent=finishedToday?"✓ Complete":a.finished?"Track complete":"View assignment";if(!finishedToday&&!a.finished)b.onclick=()=>openAssignment(w,d,i);row.style.gridTemplateColumns="52px minmax(0,1fr) auto";row.append(time,copy,b);target.append(row)})}
 function dashboardLessons(now=new Date()){
   return dailyPlan(now).filter(t=>weekdays[t.d].tasks[t.i][3]!=="srs").map(t=>({...t,assignment:assignment(t.w,t.d,t.i),complete:!!completed[t.id]}));
 }
-function dashboardIcon(name,className="icon"){
-  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),use=document.createElementNS(ns,"use");
-  svg.setAttribute("class",className);svg.setAttribute("aria-hidden","true");use.setAttribute("href","assets/icons.svg#"+name);svg.append(use);return svg;
-}
-function renderDashboardReviews(){
-  const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,newCount=ready.length-due;
-  document.getElementById("todayDue").textContent=ready.length;
-  document.getElementById("reviewReadySummary").textContent=ready.length?due+" due"+(newCount?" · "+newCount+" new cards ready":""):"You’re caught up. Return when more cards are due.";
-  document.getElementById("reviewPanelText").textContent=newCount&&!due?"Build your recall with a few new cards.":"Refresh concepts you have already learned.";
-  const button=document.getElementById("startReviews");button.disabled=!ready.length;
-  button.replaceChildren(document.createTextNode(ready.length?"Start reviews ":"All caught up "),dashboardIcon(ready.length?"arrow-right":"check"));
-}
-function renderToday(){
-  const now=new Date(),p=position(now),plan=dailyPlan(now),lessons=dashboardLessons(now),target=document.getElementById("todayTasks");
-  const available=lessons.filter(t=>!t.complete&&!t.assignment.finished),done=lessons.filter(t=>t.complete||t.assignment.finished).length;
-  const lessonMinutes=lessons.reduce((n,t)=>n+t.minutes,0),reviewMinutes=plan.filter(t=>weekdays[t.d].tasks[t.i][3]==="srs").reduce((n,t)=>n+t.minutes,0),totalMinutes=lessonMinutes+reviewMinutes;
-  const date=document.getElementById("todayDate");date.textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",month:"short",day:"numeric"}).format(now);date.dateTime=localDate(now);
-  document.getElementById("dashboardSubtitle").textContent=lessons.length?"A little recall. "+lessons.length+" learning block"+(lessons.length===1?"":"s")+". About "+totalMinutes+" minutes.":"A day to rest. Your next lessons will be here when you return.";
-  document.getElementById("todayLessonCount").textContent=available.length;
-  document.getElementById("lessonPanelText").textContent=available.length?"Learn a concept, then put it into practice.":lessons.length?"Today’s lessons are complete. Take a break.":"No new lessons scheduled for today.";
-  const start=document.getElementById("startLessons");start.disabled=!available.length;start.replaceChildren(document.createTextNode(available.length?"Start lessons ":lessons.length?"Lessons complete ":"Rest day "),dashboardIcon(available.length?"arrow-right":"check"));
-  document.getElementById("todayTaskCount").textContent=lessons.length?done+" of "+lessons.length+" lessons complete":"No lessons scheduled";
-  document.getElementById("dailyTimeSummary").textContent=lessons.length?"Reviews: about "+reviewMinutes+" min · Lessons: about "+lessonMinutes+" min":"Reviews are optional on your rest day.";
-  document.getElementById("dailyPlanNote").textContent=lessons.length?"Today follows your existing "+weekdays[p.day].name+" routine. Work at your own pace; a lesson can take more than one session.":"Sunday rest. Missed days do not add extra new lessons.";
-  target.replaceChildren();
-  const subjects={math:["Discrete mathematics","book-open-check","Watch, read and practice your current section."],rust:["Rust","code-xml","Learn the concept, run your code and explain it."],python:["Python","braces","Work through the examples, then test your understanding."],odin:["Full-stack web","panels-top-left","Build the assignment and check how each part works."],code:["Algorithms","code-xml","Solve the problem, test it, and explain the complexity."],jsden:["JavaScript","braces","Explain the ideas aloud, then check your reasoning."],notes:["Study notes","book-open-check","Save the exact point where you want to resume."]};
-  lessons.forEach((t,index)=>{
-    const a=t.assignment,finished=t.complete||a.finished,[subject,icon,note]=subjects[a.kind]||["Practice","code-xml",a.steps[0]];
-    const row=document.createElement("article");row.className="daily-task"+(finished?" complete":"")+(available[0]===t?" next":"");
-    const marker=document.createElement("span");marker.className="task-marker";marker.setAttribute("aria-hidden","true");
-    const number=document.createElement("span");number.className="daily-index";number.textContent=String(index+1).padStart(2,"0");
-    const copy=document.createElement("div"),label=document.createElement("h3"),title=document.createElement("p"),description=document.createElement("p");label.className="daily-subject";label.textContent=subject;
-    title.className="daily-title";title.textContent=(t.complete?(completionTitles[t.id]||subject):a.title).replace(/^(Odin: |CS50P: |LeetCode: |JS Den: )/,"");
-    description.className="daily-note";description.textContent=t.complete?"Completed today. Your next item waits for the next study day.":a.finished?"You’ve completed this selected track.":note;copy.append(label,title,description);
-    const time=document.createElement("span");time.className="daily-time";time.append(dashboardIcon("clock"),document.createTextNode(t.minutes+" min"));
-    const action=document.createElement(finished?"span":"button");action.className=finished?"daily-status":"daily-open";
-    if(finished)action.textContent=t.complete?"✓ Complete":"✓ Track complete";else{action.type="button";action.setAttribute("aria-label","Open "+a.title);action.append(document.createTextNode(available[0]===t?"Start":"Open"),dashboardIcon("arrow-right"));action.onclick=()=>t.open?t.open():openAssignment(t.w,t.d,t.i);}
-    row.append(marker,number,dashboardIcon(icon,"icon daily-icon"),copy,time,action);target.append(row);
-  });
-  if(!lessons.length){const empty=document.createElement("div");empty.className="daily-empty";const title=document.createElement("h3"),text=document.createElement("p");title.textContent="Nothing new to finish today.";text.textContent="Your unfinished lessons stay saved for the next scheduled study day.";empty.append(title,text);target.append(empty);}
-  renderDashboardReviews();
-}
+// assets/home.js draws the home page from this same schedule and saved progress.
+function renderDashboardReviews(){window.Home?.render()}
+function renderToday(){window.Home?.render()}
 let selectedTrack="odin";
-function renderWeeks(){const grid=document.getElementById("weekGrid");grid.style.gridTemplateColumns="1fr";grid.replaceChildren();[["odin","Odin · Full Stack JavaScript"],["python","CS50P Python"],["jsden","JS Den"],["code","LeetCode"],["srs","Flashcards"]].forEach(([id,label])=>{const b=document.createElement("button");b.className="week-btn"+(selectedTrack===id?" active":"");b.textContent=label;b.onclick=()=>{selectedTrack=id;renderPlanner()};grid.append(b)})}
+function renderWeeks(){const grid=document.getElementById("weekGrid");grid.style.gridTemplateColumns="1fr";grid.replaceChildren();[["odin","Odin · Full Stack JavaScript"],["python","CS50P Python"],["jsden","JS Den"],["code","LeetCode"],["topic","Interview topics"],["srs","Flashcards"]].forEach(([id,label])=>{const b=document.createElement("button");b.className="week-btn"+(selectedTrack===id?" active":"");b.textContent=label;b.onclick=()=>{selectedTrack=id;renderPlanner()};grid.append(b)})}
 function renderDays(){const el=document.getElementById("dayTabs");el.replaceChildren();weekdays.forEach((d,i)=>{const b=document.createElement("button");b.className="day-btn"+(selectedDay===i?" active":"");b.textContent=d.name;b.onclick=()=>{selectedDay=i;renderPlanner()};el.append(b)})}
 function renderScheduleTasks(){document.getElementById("dayTitle").textContent=weekdays[selectedDay].name+" routine";document.getElementById("dayFocus").textContent="Preview your routine. Open an assignment to mark it complete.";document.getElementById("dayTime").textContent=weekdays[selectedDay].minutes+" min";taskList(document.getElementById("taskList"),1,selectedDay)}
-function renderPlanner(){renderWeeks();renderDays();const el=document.getElementById("weekOutcome");el.replaceChildren();const titles={odin:"Odin · Full Stack JavaScript",python:"CS50P Python",jsden:"JS Den",code:"LeetCode",srs:"Flashcards"};document.getElementById("weekTitle").textContent=titles[selectedTrack];document.getElementById("weekTag").textContent="Learning track";const item=(title,url,done)=>{const p=document.createElement("p"),a=document.createElement(url?"a":"span");a.textContent=(done?"✓ ":"")+title;if(url){a.href=url;a.target="_blank";a.rel="noopener"}p.append(a);el.append(p)};
+function renderPlanner(){renderWeeks();renderDays();const el=document.getElementById("weekOutcome");el.replaceChildren();const titles={odin:"Odin · Full Stack JavaScript",python:"CS50P Python",jsden:"JS Den",code:"LeetCode",topic:"Interview topics",srs:"Flashcards"};document.getElementById("weekTitle").textContent=titles[selectedTrack];document.getElementById("weekTag").textContent="Learning track";const item=(title,url,done)=>{const p=document.createElement("p"),a=document.createElement(url?"a":"span");a.textContent=(done?"✓ ":"")+title;if(url){a.href=url;a.target="_blank";a.rel="noopener"}p.append(a);el.append(p)};
 if(selectedTrack==="odin"){odinStages.forEach((st,stage)=>{const details=document.createElement("details"),summary=document.createElement("summary"),lessons=odinLessons.map((l,i)=>({l,i})).filter(x=>x.l.stage===stage);summary.textContent=st[0]+" · "+lessons.filter(x=>odinState.done[x.i]).length+"/"+lessons.length;details.open=stage===position().week-1;details.append(summary);lessons.forEach(({l,i})=>{const row=document.createElement("p"),box=document.createElement("input"),a=document.createElement("a");box.type="checkbox";box.checked=!!odinState.done[i];box.setAttribute("aria-label","Complete "+l.title);box.onchange=()=>{odinState.done[i]=box.checked;persistOdin()};a.href=l.url;a.target="_blank";a.rel="noopener";a.textContent=l.title;row.append(box," ",a);details.append(row)});el.append(details)})}
 if(selectedTrack==="python")pythonLessons.forEach((l,i)=>item(l[0],l[1],i<cs50State.index));
 if(selectedTrack==="jsden")jsdenQuestions.forEach((q,i)=>item(q.title,q.url,i<extraState.jsden));
-if(selectedTrack==="code")codingSets.flat().forEach((name,i)=>item(name,"https://leetcode.com/problemset/?search="+encodeURIComponent(name),i<Number(localStorage.getItem("interview-helper-code-next-v1")||0)));
+if(selectedTrack==="code")(window.Study?.openTitles?.()||codingSets.flat()).forEach(name=>item(name,"https://leetcode.com/problems/"+name.toLowerCase().replace(/[()]/g,"").replace(/[^a-z0-9]+/g,"-")+"/",codeDone().includes(name)));
+if(selectedTrack==="topic")topicTitles.forEach(t=>item(t,null,!!topicState.done[t]));
 if(selectedTrack==="srs")item("Answer due cards aloud, reveal, then rate your recall. Up to five new cards per day.",null,false);
 renderScheduleTasks()}
 function courseProgress(){const odin=odinLessons.filter((l,i)=>odinState.done[i]).length,python=Math.min(pythonLessons.length,Math.max(0,cs50State.index)),jsden=Math.min(jsdenQuestions.length,Math.max(0,extraState.jsden)),total=odinLessons.length+pythonLessons.length+jsdenQuestions.length,n=odin+python+jsden;return{odin,python,jsden,total,n,pct:Math.round(n/total*100)}}
@@ -564,17 +555,14 @@ document.querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(
 document.getElementById("addCard").onclick=function(){const q=document.getElementById("customQuestion").value.trim(),a=document.getElementById("customAnswer").value.trim();if(!q||!a){toast("Add both a question and answer.");return}custom.push({id:"custom-"+Date.now(),week:Number(document.getElementById("customWeek").value),category:document.getElementById("customCategory").value,level:"Personal",q:q,direct:a,deep:"Personal card created from your notes.",example:"Add an example from a project or practice problem.",trap:"Confirm this answer against documentation.",bank:null,ref:null});localStorage.setItem(customKey,JSON.stringify(custom));document.getElementById("customQuestion").value="";document.getElementById("customAnswer").value="";buildQueue();toast("Card added.")}
 document.getElementById("addError").onclick=function(){const q=document.getElementById("errorQuestion").value.trim(),a=document.getElementById("errorLesson").value.trim();if(!q||!a){toast("Add the missed question and correction.");return}errors.push({question:q,lesson:a,created:Date.now()});custom.push({id:"error-"+Date.now(),week:position().week,category:"Personal",level:"Personal",q:q,direct:a,deep:"This card came from your error log.",example:"Recreate the situation that caused the miss.",trap:"Verify the correction against the original problem or documentation.",bank:null,ref:null});localStorage.setItem(errorsKey,JSON.stringify(errors));localStorage.setItem(customKey,JSON.stringify(custom));document.getElementById("errorQuestion").value="";document.getElementById("errorLesson").value="";renderErrors();buildQueue();toast("Error saved and card created.")}
 document.getElementById("bankSearch").oninput=renderBank;document.getElementById("bankCategory").onchange=renderBank;document.getElementById("bankLevel").onchange=renderBank;
-const weekSelect=document.getElementById("customWeek");for(let w=1;w<=12;w++){const o=document.createElement("option");o.value=w;o.textContent="Week "+w;weekSelect.appendChild(o)}const dateText=new Intl.DateTimeFormat(undefined,{weekday:"long",month:"short",day:"numeric"}).format(new Date());document.getElementById("todayDate").textContent=dateText;
+const weekSelect=document.getElementById("customWeek");for(let w=1;w<=12;w++){const o=document.createElement("option");o.value=w;o.textContent="Week "+w;weekSelect.appendChild(o)}
 
 document.getElementById("closeLesson").onclick=()=>document.getElementById("lessonDialog").close();
 let displayedDate=localDate();function refreshDate(){if(localDate()!==displayedDate){displayedDate=localDate();document.getElementById("lessonDialog").close();renderToday();renderAllProgress()}else renderDashboardReviews()}setInterval(refreshDate,30000);window.addEventListener("focus",refreshDate);
 
-document.getElementById("startLessons").onclick=()=>{refreshDate();const next=dashboardLessons().find(t=>!t.complete&&!t.assignment.finished);if(next){if(next.open)next.open();else openAssignment(next.w,next.d,next.i);}else renderToday()};
-document.getElementById("startReviews").onclick=()=>{document.getElementById("deckFilter").value="due";go("flashcards")};
-document.getElementById("lessonDialog").addEventListener("close",()=>{const first=document.querySelector("#view-today.active .daily-open");if(first)first.focus({preventScroll:true})});
-
 renderPlanner();renderToday();renderAllProgress();renderErrors();renderBank();renderResources("All");buildQueue();
 </script>
 <script type="module" src="assets/study.js"></script>
+<script type="module" src="assets/home.js"></script>
 </body>
 </html>

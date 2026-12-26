@@ -5,8 +5,17 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
+    "test:station": "node tests/station.mjs",
+    "test:backlog": "node tests/backlog.mjs",
+    "test:web-lessons": "node tests/web-lessons.mjs",
+    "test:algorithms": "node tests/algorithms.mjs",
+    "test:sql": "node tests/sql.mjs",
+    "test:topics": "node tests/topics.mjs",
+    "test:web-gaps": "node tests/web-gaps.mjs",
+    "test:server-lessons": "node tests/server-lessons.mjs",
     "test:textbook": "node tests/textbook.mjs",
     "test:exercises": "node tests/exercises.mjs",
+    "test:math-lessons": "node tests/math-lessons.mjs",
     "test:math-layout": "node tests/math-layout.mjs",
     "test:solutions": "node tests/solutions.mjs"
   },

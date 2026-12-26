@@ -1,20 +1,40 @@
-# Vivid wireframe
+# Dark station look
 
-Implement the user-approved second mockup: a straightforward daily learning dashboard with WaniKani-inspired lesson/review hierarchy and a dark Matrix-inspired console aesthetic.
+The owner chose this look: a day is a train line, and each task is a stop on it. The home page shows one stop at a time, how long it takes, and what comes next. White pages were rejected as too bright, and the older green console look as looking machine-made.
 
-- One dashboard; no sidebar or persistent menu grid. Secondary views live in the collapsed “Study tools & progress” disclosure.
-- Green Today's lessons and purple Reviews panels precede the daily assignment list. Lesson and review buttons open existing working flows.
-- Charcoal forest background #101714, text #f2f5f3, muted text #b7c2bd, vivid green #55e8a0. Green panel #075b38–#06422d; purple panel #592466–#43264e. Crisp one-pixel borders, 3px corners, no glow or decorative shadows.
-- IBM Plex Mono with system monospace fallback. Local Lucide SVG sprite, with its license in assets.
-- All counts, lesson titles and minutes derive from the existing schedule and saved progress. Reviews explicitly distinguish due from new cards. Never insert mock curriculum or invented metrics.
-- Preserve existing localStorage keys and curriculum order. Completion survives reload. Sunday and completed tracks have explicit empty/completed states.
-- At narrow widths, stack action panels and put lesson actions below the text. Maintain keyboard focus, native dialog Escape behavior, labels, 44px controls and reduced motion support.
+- Home: a platform sign (name, Japanese name, coloured band, next stop), then what to do, a time breakdown only where the lesson really has one, Start and Not today, then the line of stops. There is no menu of extras; a stop may carry one link to its own settings or library. A review backlog is capped by a daily amount. No sidebar, no counters, no streaks.
+- Colours: background #1d1e20, raised areas #292b2e, text #e4e4e0, quiet text #b0b3b7, lines #484b50. Algorithms, Python and web #3a9d70, math #f0b400, cards #4a90c2, Japanese #e5482d, WaniKani #d81b84. Main buttons are light with dark text.
+- BIZ UDPGothic, 18px body, 36px page titles, Consolas or Menlo for code, because the Japanese font draws straight quotes as curly ones. Nothing below 15px. 8px corners, no shadows, gradients or glow.
+- Stops, titles and minutes come from the existing schedule and saved progress. Never insert mock curriculum or invented numbers. WaniKani times are estimates until 50 answers have been timed.
+- Preserve existing localStorage keys and curriculum order. Completion survives reload. Sunday is a rest day: no lessons, and WaniKani, cards and watching are there only if wanted.
+- On phones the line runs down the page and columns stack. Maintain keyboard focus, labels, 44px controls and reduced motion support.
 
-Implementation: index.html owns data and behavior; assets/vivid.css owns presentation. Serve over HTTP so the external SVG sprite loads. Check desktop, tablet and 320–390px phone widths, lesson completion/reload, review rating, saved data, empty states and all secondary views before shipping.
+Implementation: index.html owns the curriculum and older screens; assets/home.js draws the home page; assets/site.css holds shared styles, assets/study.css the lesson workspaces and assets/station.css the station look. Check desktop, tablet and 320 to 390px phone widths, lesson completion/reload, review rating, saved data, empty states and all secondary views before shipping.
+
+## WaniKani
+
+The learner's own account, through the public API. assets/wanikani-core.js has the answer rules, assets/wanikani-api.js the connection, assets/wanikani.js the screens, and assets/wanikani-sample.js a made-up account for trying the screens and for tests.
+
+- The token has its own localStorage key, is only sent to api.wanikani.com, is left out of every download, and can be removed. WaniKani content is kept in this browser's IndexedDB only and is deleted with the token.
+- Today's reviews come in one run, 100 unless the learner changes it, with ten items open at a time. Lessons are ten a day, in the account's own group size. An item is sent once every part is right. Lessons start on the account after their quiz and are never sent as reviews.
+- A review can't be taken back. Answers are saved before sending; after an unclear failure, the account is checked before anything is sent again.
+- The wrong kind of answer (meaning for reading, or another real reading) warns without counting as a mistake.
+- Mnemonics are split into text and highlights, never inserted as HTML. Show everything the API gives: explanations, hints, readings, sentences, audio, parts, related items, synonyms and notes.
+- Unofficial: our own layout and code, no WaniKani logo, characters, pictures or copied text in this repository.
+
+## Japanese watching
+
+Time splits follow Refold's published advice in our own words, with a link. Migaku only runs in Chrome, so the site gives a link to copy and a short guide; the learner watches there and logs how it went. Podcasts stream from their own feed and are never copied.
+
+## Lessons
+
+Every lesson must match its own topic. Never fall back to a generic editor or a stock question; if a lesson isn't written, say so. A lesson has three parts, each with a Japanese label: Learn (short steps, each ending in a question), Write it (one exercise with checks, a hint, and an answer after two tries), and Say it (one interview question with a sample answer that can become a card). Page previews are dark too. An exercise starts with one sentence about the goal, then numbered steps, then an example of it working. Name every function, property and exact text it must have. Each check shows what we ran, what it should give and what the code gave, and the first one that fails opens by itself. Never answer with only "not yet". Outside pages are optional reading. Write everything in our own words. Tests run every example and exercise.
+
+Each algorithm technique has one lesson in the same Learn, Write it, Say it format. It opens before the technique's first problem, and "I know this" skips it for good. Interview topics are their own stop and take their time from web development, so no day gets longer. When someone writes about themselves, check only simple things such as length, and say so. LeetCode problems have a stage: 1 basics, 2 interview level, 3 mixed (never name the technique), 4 hard. practice-path.js opens later stages by what is still remembered, and problem-reviews.js retires a problem after 60 days. To add one, append it to algorithm-problems-more.js with its stage. A solved problem returns for review with an empty editor, one a day at most, on the Code and math cards stop. Lessons assume JavaScript syntax is known: explain terms, reasons and tricky details, and list the terms under "Words to know". In testing lessons, the site breaks the component to see whether the learner's tests notice. LeetCode-style problems follow a fixed order: goal, what you get, what to return, rules, example with the reason. They are a core part of the site. The wording, tests and answers are ours; link to LeetCode, never copy its text.
 
 ## Integrated learning workspaces
 
-The approved lesson mockups extend the same shell. The dashboard remains the single entry point, with Learning tracks & textbook below its daily list. Math is added to study days after PDF import; Rust foundations can be toggled for Mon/Wed/Fri. Both add their actual minutes. Sunday stays a rest day.
+The approved lesson mockups extend the same shell. The home page remains the single entry point, and the math stop opens the textbook importer until one is added. Math is added to study days after PDF import; Rust foundations can be toggled for Mon/Wed/Fri. Both add their actual minutes. Sunday stays a rest day.
 
 Math uses Watch / Read / Practice / Review, with consecutive playlist groups and shared numbered-section progress. Learners import their own Rosen PDF into IndexedDB; no book is committed or uploaded. Title/author verification precedes editable page-boundary confirmation. Missing exercise/answer pages are explicitly unavailable until linked. No answers are generated. Introduction videos have no textbook work; uncovered sections remain reading-only units. Local videos override YouTube playback and are saved privately.
 
@@ -31,5 +51,7 @@ Practice extracts individual native PDF questions on demand, with an actual ques
 All four math stages use the same orientation: Watch has selection/actions on the left and video on the right; Read and Practice have notes/questions/working on the left and textbook on the right; Review has card creation on the left and the unit checklist on the right. Use the same column proportions and left-first mobile/keyboard order throughout.
 
 A shared Swap sides button reverses all four math stages and saves the preference in `interview-helper-math-layout-v1`. Material defaults to the right. Swap the working panel in DOM order without remounting the video or PDF; retain form values, selected question, page and playback. Reverse column proportions with the panels, and preserve the chosen DOM order when stacked on phones.
+
+Playlist order sets lesson order. Selecting a reading never changes the lesson. List every section of a lesson even when it was read earlier, with a read mark. Lectures for a section are one flat list in playlist order; choosing one replaces only the material panel and keeps notes, drafts and page. Read is clipped to the section and stops before its exercises unless the learner browses the whole book.
 
 The optional answer key lives in Textbook & course, as a private ZIP import. Its status reports verified coverage and import failures. In Practice, the existing reveal control distinguishes textbook odd answers from imported even worked solutions. Even solutions render native PDF excerpts with selectable text in a disclosure; no answers appear before reveal, and selecting another question hides them. The imported key is stored separately from textbook/progress and can be removed independently. No copyrighted book or solution text is committed.
