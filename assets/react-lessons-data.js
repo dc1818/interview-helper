@@ -49,8 +49,7 @@ function Parent() {
   }
   return <Child onSave={handleSave} />;
 }`)],
- task:{react:true,page:true,goal:'Write ProductCard, which gets name, price, onSale (false by default) and onBuy. It shows the name in an h2 and the price as "$5". It shows the word "Sale" only when onSale is true. Clicking its button calls onBuy with the name.',
-  files:{'App.jsx':`export function ProductCard() {
+ task:{react:true,page:true,files:{'App.jsx':`export function ProductCard() {
   return (
     <div>
       <button>Buy</button>
@@ -71,7 +70,6 @@ export default function App() {
   );
 }
 `},hint:'Unpack the props: function ProductCard({ name, price, onSale = false, onBuy }). Use {onSale && <p>Sale</p>} to show something only sometimes. For the button: onClick={() => onBuy(name)}.',
-  checks:[['Shows the name in an h2',`const v=await show(h(ProductCard,{name:'Milk',price:3}));return v.el.querySelector('h2')?.textContent==='Milk'`],['Shows the price with a $',`const v=await show(h(ProductCard,{name:'Milk',price:3}));return v.text().includes('$3')||'The card shows: '+v.text()`],['Shows "Sale" only when it is on sale',`const a=await show(h(ProductCard,{name:'Milk',price:3})),b=await show(h(ProductCard,{name:'Milk',price:3,onSale:true}));return b.text().includes('Sale')&&!a.text().includes('Sale')`],['The button calls onBuy with the name',`const got=[];const v=await show(h(ProductCard,{name:'Milk',price:3,onBuy:(...a)=>got.push(a[0])}));if(got.length)return 'onBuy ran before the button was clicked. Wrap it: () => onBuy(name)';await v.click('button');return got.length===1&&got[0]==='Milk'||(got.length?'onBuy got something other than the name.':'onBuy was not called.')`]],
   solution:`export function ProductCard({ name, price, onSale = false, onBuy }) {
   return (
     <div>
@@ -122,8 +120,7 @@ function App() {
 function List({ users }) {
   return <div>{users.map(user => <Row user={user} />)}</div>;
 }`)],
- task:{react:true,page:true,goal:'Write TaskList. It gets tasks, an array of objects with id, title and done. Show each title in its own li with a good key. Add "✓ " in front of finished ones. If the array is empty, show the text "Nothing to do" instead.',
-  files:{'App.jsx':`export function TaskList({ tasks }) {
+ task:{react:true,page:true,files:{'App.jsx':`export function TaskList({ tasks }) {
   return <ul></ul>;
 }
 
@@ -136,7 +133,6 @@ export default function App() {
   return <TaskList tasks={today} />;
 }
 `},hint:'First: if (tasks.length === 0) return <p>Nothing to do</p>; Then map each task to <li key={task.id}>. Two tasks may have the same title, so the title isn’t a safe key.',
-  checks:[['Shows every title in an li',`const v=await show(h(TaskList,{tasks:[{id:1,title:'One',done:false},{id:2,title:'Two',done:false}]}));return [...v.el.querySelectorAll('li')].map(x=>x.textContent.trim()).join()==='One,Two'`],['Marks finished tasks with ✓',`const v=await show(h(TaskList,{tasks:[{id:1,title:'One',done:true},{id:2,title:'Two',done:false}]}));const t=[...v.el.querySelectorAll('li')].map(x=>x.textContent);return t[0]==='✓ One'&&t[1]==='Two'||'The items show: '+t.join(', ')`],['Shows "Nothing to do" for an empty list',`const v=await show(h(TaskList,{tasks:[]}));return v.text().includes('Nothing to do')`],['Every item has its own key',`warnings.length=0;await show(h(TaskList,{tasks:[{id:71,title:'Same',done:false},{id:72,title:'Same',done:false}]}));return !warnings.some(w=>/key/.test(w))||'React warned about missing or repeated keys.'`],['The keys follow the items when they move',`const a={id:81,title:'One',done:false},b={id:82,title:'Two',done:false};const v=await show(h(TaskList,{tasks:[a,b]}));const first=v.el.querySelector('li');if(!first)return false;await v.update(h(TaskList,{tasks:[b,a]}));return v.el.querySelectorAll('li')[1]===first||'After reordering, React lost track. Use the id, not the position.'`]],
   solution:`export function TaskList({ tasks }) {
   if (tasks.length === 0) return <p>Nothing to do</p>;
   return (
@@ -197,8 +193,7 @@ function App() {
   );
 }`,'You click the first button three times. What do the two buttons show?',['3\n3','3\n0','0\n3'],1,'The state belongs to that one Counter on the page. If both should match, the parent keeps the state and passes it down as props.',`for(let i=0;i<3;i++){document.querySelector('button').click();await wait(20)}`),
   q('useState is a hook, a special function that starts with use. React matches hooks by the order they are called, so they must run in the same order every time.','Which is allowed?',['Calling useState inside an if','Calling useState inside a click handler','Calling useState at the top of the component'],2,'At the top it runs on every render, always in the same order. Put the if after your hooks.')],
- task:{react:true,page:true,goal:'Build a lesson counter. Show the number in a <p>, starting at 0. The + button adds one, the − button takes one away but never goes below 0, and Reset goes back to 0. When the number reaches 3, also show "Well done".',
-  files:{'App.jsx':`import { useState } from 'react';
+ task:{react:true,page:true,files:{'App.jsx':`import { useState } from 'react';
 
 export default function App() {
   // Make the state here.
@@ -213,7 +208,6 @@ export default function App() {
   );
 }
 `},hint:'You need one piece of state: const [count, setCount] = useState(0). For −, Math.max(0, count - 1) stops at zero. "Well done" doesn’t need state of its own, because count >= 3 already tells you.',
-  checks:[['Starts at 0',`const v=await show(h(App));return v.el.querySelector('p')?.textContent.trim()==='0'`],['+ adds one each time',`const v=await show(h(App));await v.press('+');await v.press('+');const t=v.el.querySelector('p').textContent.trim();return t==='2'||'After two clicks it shows '+t`],['− takes one away, but stops at 0',`const v=await show(h(App));await v.press('+');await v.press('+');await v.press('−');const one=v.el.querySelector('p').textContent.trim();await v.press('−');await v.press('−');const end=v.el.querySelector('p').textContent.trim();return one==='1'&&end==='0'||'It showed '+one+', then '+end`],['Reset goes back to 0',`const v=await show(h(App));await v.press('+');const up=v.el.querySelector('p').textContent.trim();await v.press('Reset');return up==='1'&&v.el.querySelector('p').textContent.trim()==='0'`],['"Well done" appears at 3 and goes away below it',`const v=await show(h(App));const seen=[];for(const b of ['+','+','+','−']){await v.press(b);seen.push(v.text().includes('Well done'))}return seen.join()==='false,false,true,false'`]],
   solution:`import { useState } from 'react';
 
 export default function App() {
@@ -271,8 +265,7 @@ function App() {
 }`,'You click once. What does the button show?',['tea, rice','tea','rice'],1,'It is still the same array, so React skips the render. Make a new one: setItems([...items, \'rice\']).',`document.querySelector('button').click();await wait(20);`),
   q('To change one thing inside an object, copy the object and replace that part. For an array, use map to change an item, filter to remove one, and spread to add one.','user is { name: \'Aki\', level: 38 }. Which line correctly raises the level?',['user.level = 39; setUser(user);','setUser({ ...user, level: 39 });','setUser({ level: 39 });'],1,'The first edits the old object. The last one loses the name, because setUser replaces the whole value.'),
   q('Keep as little state as you can. If a value can be worked out from what you already have, work it out while rendering.','You have tasks in state. How should you get the number left to do?',['const left = tasks.filter(task => !task.done).length;','A second useState that you update on every change','A global variable'],0,'Two copies of the same fact can disagree. One calculated from the other can’t.')],
- task:{react:true,page:true,goal:'Build a to-do list. Typing in the box and pressing Add puts a new item in the list and empties the box. Blank items are ignored. Clicking an item’s checkbox marks it done or not done. Show how many are left, as "2 left".',
-  files:{'App.jsx':`import { useState } from 'react';
+ task:{react:true,page:true,files:{'App.jsx':`import { useState } from 'react';
 
 let nextId = 1;
 
@@ -302,7 +295,6 @@ export default function App() {
   );
 }
 `},hint:'add: if (!text.trim()) return; then setTasks([...tasks, { id: nextId++, title: text, done: false }]) and setText(\'\'). toggle: setTasks(tasks.map(task => task.id === id ? { ...task, done: !task.done } : task)).',
-  checks:[['Add puts the item in the list',`const v=await show(h(App));await v.type('input','Study');await v.press('Add');await v.type('input','Rest');await v.press('Add');const t=[...v.el.querySelectorAll('li')].map(x=>x.textContent.trim());return t.join()==='Study,Rest'||'The list shows: '+(t.join(', ')||'nothing')`],['The box is empty after adding',`const v=await show(h(App));await v.type('input','Study');await v.press('Add');return v.el.querySelectorAll('li').length===1&&v.el.querySelector('input').value===''`],['Blank items are ignored',`const v=await show(h(App));await v.type('input','   ');await v.press('Add');const none=v.el.querySelectorAll('li').length===0;await v.type('input','A');await v.press('Add');return none&&v.el.querySelectorAll('li').length===1`],['The count follows the checkboxes',`const v=await show(h(App));for(const x of ['A','B']){await v.type('form input',x);await v.press('Add')}const before=v.text().includes('2 left');const box=()=>v.el.querySelector('li input[type=checkbox]');if(!box())return 'There is no checkbox in the list yet.';await v.click('li input[type=checkbox]');const one=v.text().includes('1 left')&&box().checked;await v.click('li input[type=checkbox]');return before&&one&&v.text().includes('2 left')&&!box().checked`],['Every item has its own key',`warnings.length=0;const v=await show(h(App));for(const x of ['Same','Same']){await v.type('form input',x);await v.press('Add')}return v.el.querySelectorAll('li').length===2&&(!warnings.some(w=>/key/.test(w))||'React warned about missing or repeated keys.')`]],
   solution:`import { useState } from 'react';
 
 let nextId = 1;
@@ -369,8 +361,7 @@ function App() {
   return () => clearInterval(timer);
 }, []);`),
   q('Many effects aren’t needed. If you can work something out from props or state, do it while rendering. If it happens because of a click, put it in the click handler.','You have firstName and lastName in state. How do you get the full name?',['An effect that sets a fullName state','A timer that checks for changes','const fullName = firstName + \' \' + lastName;'],2,'An effect would draw the page once with the old name, then again with the new one. Working it out is simpler and always right.')],
- task:{react:true,page:true,goal:'Write Stopwatch, which gets running (true or false) as a prop. Show the number of ticks in a <p>, starting at 0. While running is true, add one every 50 milliseconds. When it becomes false, stop but keep the number. Clean up the timer.',
-  files:{'App.jsx':`import { useState, useEffect } from 'react';
+ task:{react:true,page:true,files:{'App.jsx':`import { useState, useEffect } from 'react';
 
 export function Stopwatch({ running }) {
   const [ticks, setTicks] = useState(0);
@@ -388,7 +379,6 @@ export default function App() {
   );
 }
 `},hint:'Inside useEffect: if (!running) return; then start setInterval(() => setTicks(n => n + 1), 50) and return a function that clears it. The dependency array is [running]. Use n => n + 1, because the effect only sees the ticks from when it started.',
-  checks:[['Starts at 0 and waits',`const v=await show(h(Stopwatch,{running:false}));await wait(130);return v.el.querySelector('p').textContent==='0'`],['Counts up while running',`const v=await show(h(Stopwatch,{running:true}));await wait(330);const n=Number(v.el.querySelector('p').textContent);await v.gone();return n>=3&&n<=8||'After about a third of a second it shows '+n+(n===1?'. Use n => n + 1.':'')`],['Stops, and keeps the number',`const v=await show(h(Stopwatch,{running:true}));await wait(180);await v.update(h(Stopwatch,{running:false}));const n=v.el.querySelector('p').textContent;await wait(150);const after=v.el.querySelector('p').textContent;await v.gone();return n!=='0'&&n===after||'It went from '+n+' to '+after+' after stopping.'`],['Never leaves a timer running',`const before=timers.size,v=await show(h(Stopwatch,{running:true}));await wait(80);const during=timers.size;await v.gone();return during===before+1&&timers.size===before||(during>before?'A timer was still running after the component left the page.':'No timer was started with setInterval.')`]],
   solution:`import { useState, useEffect } from 'react';
 
 export function Stopwatch({ running }) {
@@ -420,8 +410,7 @@ export default function App() {
   q('The rules: click every card once. After each click the cards are shuffled. Click the same card twice and your score goes back to 0, but your best score stays.','Which facts have to be in state?',['Score, best score, clicked cards and whether you lost','Which cards were clicked, the best score and the card order','Only the score'],1,'The score is just how many cards you have clicked, so it can be worked out. Keeping state small leaves fewer things to go wrong.'),
   q('State should live in the closest component above everything that needs it. This is called lifting state up.','The score text and the cards both need to know what was clicked. Where does that state go?',['In each Card','In a file outside React','In App, which passes it down'],2,'App sits above both. Each Card only gets its name and a function to call when clicked.'),
   q('sort and many shuffles change the array they are given. State must not be edited, so shuffle a copy.','Which line is safe?',['setOrder(shuffle([...order]));','shuffle(order); setOrder(order);','order.sort(); setOrder([]);'],0,'[...order] is a new array, so the old state stays untouched and React sees the change.')],
- task:{react:true,page:true,goal:'Finish the game. Show one button for each card. A new card adds one to the score and shuffles the cards. A repeated card sets the score back to 0. Show "Score: 0" and "Best: 0", and keep the best score.',
-  files:{'App.jsx':`import { useState } from 'react';
+ task:{react:true,page:true,files:{'App.jsx':`import { useState } from 'react';
 
 const cards = ['猫', '犬', '鳥', '魚', '馬', '牛'];
 
@@ -452,7 +441,6 @@ export default function App() {
   );
 }
 `},hint:'Add const [clicked, setClicked] = useState([]) and a best score. In pick: if clicked.includes(name), setClicked([]). Otherwise make next = [...clicked, name], save it, and setBest(Math.max(best, next.length)). Shuffle a copy each time. The score is clicked.length.',
-  checks:[['Shows all six cards, and both scores at 0',`const v=await show(h(App));return v.el.querySelectorAll('button').length===6&&/Score: 0/.test(v.text())&&/Best: 0/.test(v.text())||'There are '+v.el.querySelectorAll('button').length+' cards.'`],['New cards add to both scores',`const v=await show(h(App));await v.press('猫');await v.press('犬');return /Score: 2/.test(v.text())&&/Best: 2/.test(v.text())||'It shows: '+v.text().replace(/\\s+/g,' ')`],['A repeated card resets the score but keeps the best',`const v=await show(h(App));for(const c of ['猫','犬','鳥','犬'])await v.press(c);return /Score: 0/.test(v.text())&&/Best: 3/.test(v.text())||'It shows: '+v.text().replace(/\\s+/g,' ')`],['The best score only goes up',`const v=await show(h(App));for(const c of ['猫','犬','犬','猫'])await v.press(c);return /Score: 1/.test(v.text())&&/Best: 2/.test(v.text())`],['The cards move, and none go missing',`const v=await show(h(App));const now=()=>[...v.el.querySelectorAll('button')].map(b=>b.textContent).join('');const seen=new Set([now()]);for(let i=0;i<8;i++){await v.press('猫');seen.add(now());if([...now()].sort().join()!==[...'猫犬鳥魚馬牛'].sort().join())return 'The cards became: '+now()}return seen.size>1||'The order never changed.'`],['Every card has its own key',`warnings.length=0;const v=await show(h(App));await v.press('魚');return v.el.querySelectorAll('button').length===6&&(!warnings.some(w=>/key/.test(w))||'React warned about missing or repeated keys.')`]],
   solution:`import { useState } from 'react';
 
 const cards = ['猫', '犬', '鳥', '魚', '馬', '牛'];

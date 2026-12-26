@@ -6,7 +6,7 @@ A self-contained interview preparation dashboard for junior software engineering
 
 - A home page that shows today as a train line: one stop at a time, with how long it takes
 - WaniKani lessons and reviews from your own account (unofficial), sent back as you finish them
-- Web development lessons that teach, check and quiz each topic on the site (17 of 53 so far: JavaScript, and React up to state and effects). React on Monday, Wednesday and Friday, the rest on the other study days
+- Web development lessons that teach, check and quiz each topic on the site, with step-by-step exercises and checks that show what was tried, what it should give and what your code gave (17 of 53 so far: JavaScript, and React up to state and effects). React on Monday, Wednesday and Friday, the rest on the other study days
 - A Japanese watching guide with a library of shows, videos, podcasts and books
 - Sequential web development, CS50P and algorithm study tracks
 - A sourced interview-question bank covering software, web, algorithms, SQL, data engineering, testing, system design, and behavioral interviews

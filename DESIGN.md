@@ -28,7 +28,7 @@ Time splits follow Refold's published advice in our own words, with a link. Miga
 
 ## Lessons
 
-Every lesson must match its own topic. Never fall back to a generic editor or a stock question; if a lesson isn't written, say so. A lesson has three parts, each with a Japanese label: Learn (short steps, each ending in a question), Write it (one exercise with checks, a hint, and an answer after two tries), and Say it (one interview question with a sample answer that can become a card). Page previews are dark too. Outside pages are optional reading. Write everything in our own words. Tests run every example and exercise.
+Every lesson must match its own topic. Never fall back to a generic editor or a stock question; if a lesson isn't written, say so. A lesson has three parts, each with a Japanese label: Learn (short steps, each ending in a question), Write it (one exercise with checks, a hint, and an answer after two tries), and Say it (one interview question with a sample answer that can become a card). Page previews are dark too. An exercise starts with one sentence about the goal, then numbered steps, then an example of it working. Name every function, property and exact text it must have. Each check shows what we ran, what it should give and what the code gave, and the first one that fails opens by itself. Never answer with only "not yet". Outside pages are optional reading. Write everything in our own words. Tests run every example and exercise.
 
 ## Integrated learning workspaces
 
