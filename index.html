@@ -25,7 +25,7 @@
     <section class="view active" id="view-today"><div id="homeRoot"><p role="status">Getting your day ready. If this stays here, reload the page.</p></div></section>
 
     <section class="view" id="view-schedule">
-      <div class="page-head"><div><h1>Schedule</h1><p>Web development every study day: React on Monday, Wednesday and Friday, the rest on Tuesday, Thursday and Saturday. LeetCode and CS50P Python on Monday, Wednesday and Friday. Interview topics on Tuesday, Thursday and Saturday. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
+      <div class="page-head"><div><h1>Schedule</h1><p>Web development every study day: React on Monday, Wednesday and Friday, the rest on Tuesday, Thursday and Saturday. LeetCode from Monday to Friday. CS50P Python on Monday, Wednesday and Friday. Interview topics on Tuesday, Thursday and Saturday. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
       <div class="planner">
         <aside class="card week-panel"><strong>Learning tracks</strong><div class="week-grid" id="weekGrid"></div><p style="margin:9px 0 0;color:var(--muted);font-size:.74rem">Completion is stored on this device.</p></aside>
         <article class="card planner-main"><div class="week-title"><div><span class="badge" id="weekTag"></span><h2 id="weekTitle"></h2><p id="weekOutcome"></p></div><span class="time-label">13 hr total</span></div><div class="day-tabs" id="dayTabs"></div><div class="day-summary"><div><h3 id="dayTitle"></h3><p id="dayFocus"></p></div><span class="time-label" id="dayTime"></span></div><div class="task-list" id="taskList"></div></article>
@@ -183,7 +183,7 @@ const weekdays=[
         "srs"
       ],
       [
-        75,
+        30,
         "Odin lesson / project",
         "Next unfinished course assignment.",
         "odin"
@@ -193,6 +193,12 @@ const weekdays=[
         "Interview topics",
         "Next unfinished topic.",
         "topic"
+      ],
+      [
+        45,
+        "LeetCode in Python",
+        "Next unfinished coding problem.",
+        "code"
       ]
     ]
   },
@@ -239,7 +245,7 @@ const weekdays=[
         "srs"
       ],
       [
-        75,
+        30,
         "Odin lesson / project",
         "Next unfinished course assignment.",
         "odin"
@@ -249,6 +255,12 @@ const weekdays=[
         "Interview topics",
         "Next unfinished topic.",
         "topic"
+      ],
+      [
+        45,
+        "LeetCode in Python",
+        "Next unfinished coding problem.",
+        "code"
       ]
     ]
   },

@@ -17,7 +17,7 @@ try{
   const page=await (await browser.newContext({viewport:{width:1120,height:900}})).newPage();page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(e.message));
   const day=async date=>{await setDate(page,date);await page.goto(base);await ready(page)},stops=()=>page.locator('[data-stop]').evaluateAll(x=>x.map(b=>b.dataset.stop));
   await day('2026-10-23T15:00:00Z');assert.equal((await stops()).includes('topic'),false,'not on Friday');
-  await day('2026-10-27T15:00:00Z');assert.deepEqual((await stops()).filter(x=>['topic','odin'].includes(x)),['topic','odin']);assert.match(await page.locator('[data-stop=odin]').innerText(),/75 min/);
+  await day('2026-10-27T15:00:00Z');assert.deepEqual((await stops()).filter(x=>['code','topic','odin'].includes(x)),['code','topic','odin']);assert.match(await page.locator('[data-stop=odin]').innerText(),/30 min/);
   await page.click('[data-stop=topic]');assert.equal(await page.locator('.work h2').innerText(),'Opening A Web Page.');assert.match(await page.locator('.work').innerText(),/30 min/);await sizes(page,'stop');
   await page.click('#homeStart');await lesson(page,topicLessons[0],'code');assert.match(await page.locator('[data-stop=topic]').innerText(),/Done/);assert.equal(await page.evaluate(()=>custom.at(-1).category),'System');
   await day('2026-10-24T15:00:00Z');assert.match(await page.locator('[data-stop=odin]').innerText(),/90 min/);await page.click('[data-stop=topic]');assert.equal(await page.locator('.work h2').innerText(),'DNS, TCP And UDP.');
