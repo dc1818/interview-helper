@@ -1,8 +1,7 @@
 // LeetCode-style Python problems, described and tested in our own words. The tests are ours, not LeetCode's hidden ones.
 // gives: what each input is. rules: what to watch for. why: how the first test gets its answer.
 // tests: [name, inputs, expected]. idea, cost and answer appear after two tries. A test runs every answer.
-const tree='A tree is `None` when it is empty. Otherwise it is a list: `[value, left, right]`, where left and right are trees.';
-const node='A linked list is `None` when it is empty. Otherwise it is `[value, next]`, where next is the rest of the list.',listNode='LeetCode uses a ListNode with .val and .next instead of lists.';
+import {moreProblems,tree,node,listNode} from './algorithm-problems-more.js';
 const list=[
 ['Hash maps',[
 {title:'Two Sum',level:'Easy',goal:'Find two numbers in a list that add up to a target.',
@@ -562,9 +561,10 @@ def solve(root):
         return result, i
     return read(0)[0]`}]]];
 // The order they are taught in. The basics that interviews ask about most come first.
-export const techniqueOrder=['Hash maps','Big O','Two pointers','Sliding window','Binary search','Sorting','Linked lists','Stacks','Recursion','Trees','Graphs and grids','Heaps','Intervals','Dynamic programming'];
-list.sort((a,b)=>techniqueOrder.indexOf(a[0])-techniqueOrder.indexOf(b[0]));
-export const problems=list.flatMap(([group,items])=>items.map(p=>({...p,group,url:'https://leetcode.com/problems/'+p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'/',
+export const techniqueOrder=['Hash maps','Big O','Two pointers','Sliding window','Binary search','Sorting','Linked lists','Stacks','Recursion','Trees','Graphs and grids','Heaps','Intervals','Greedy and prefix sums','Backtracking','Dynamic programming','Shortest paths and ordering','Tries'];
+export const slug=title=>title.toLowerCase().replace(/[()]/g,'').replace(/[^a-z0-9]+/g,'-');
+const everything=[...list.flatMap(([group,items])=>items.map(p=>({...p,group,stage:1}))),...moreProblems];
+export const problems=techniqueOrder.flatMap(group=>everything.filter(p=>p.group===group).map(p=>({...p,url:'https://leetcode.com/problems/'+slug(p.title)+'/',
   starter:`def solve(${p.gives.map(g=>g[0]).join(', ')}):\n    # Write your solution here\n    pass\n`,tests:p.tests.map(([name,args,expected])=>({name,args,expected}))})));
 /** A value written the way Python writes it. */
 export function python(v){

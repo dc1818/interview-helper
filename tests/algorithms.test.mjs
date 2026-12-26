@@ -6,8 +6,8 @@ const exe=['python','python3'].find(p=>spawnSync(p,['--version']).status===0);
 function run(jobs){const body=checker.split('\n');body[body.length-1]='print(json.dumps(_result))';
   const code='import json,sys\nsource='+JSON.stringify(body.join('\n'))+'\nfor job in json.load(sys.stdin):\n    exec(source,{"_payload":json.dumps(job)})\n';
   const r=spawnSync(exe,['-X','utf8','-c',code],{input:JSON.stringify(jobs),encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim().split('\n').map(x=>JSON.parse(x))}
-test('42 problems, each fully described and linked',()=>{assert.equal(problems.length,42);assert.equal(new Set(problems.map(p=>p.url)).size,42);
-  const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').replace(/\r/g,''),sets=Function(index.slice(index.indexOf('const codingSets=['),index.indexOf('];',index.indexOf('const codingSets=['))+2)+'return codingSets')();assert.deepEqual([...new Set(sets.flat())],problems.map(p=>p.title));
+test('100 problems, each fully described and linked',()=>{assert.equal(problems.length,100);assert.equal(new Set(problems.map(p=>p.url)).size,100);assert.equal(problems.find(p=>p.title==='Pow(x, n)').url,'https://leetcode.com/problems/powx-n/');
+  const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').replace(/\r/g,''),sets=Function(index.slice(index.indexOf('const codingSets=['),index.indexOf('];',index.indexOf('const codingSets=['))+2)+'return codingSets')();assert.deepEqual(sets.flat(),problems.filter(p=>p.stage===1).map(p=>p.title));
   for(const p of problems){assert.ok(p.goal&&p.returns&&p.rules.length&&p.why&&p.hint&&p.idea&&p.cost,p.title);assert.ok(p.tests.length>=3,p.title);assert.match(p.url,/problems\/[a-z0-9-]+\/$/);for(const t of p.tests)assert.equal(t.args.length,p.gives.length,p.title)}});
 test('every answer passes, every starter fails',{skip:!exe&&'Python is not installed'},()=>{
   run(problems.map(p=>({title:p.title,tests:p.tests,code:p.answer}))).forEach((r,i)=>{assert.equal(r.error,undefined,r.error);assert.deepEqual(r.tests.filter(t=>!t.passed),[],problems[i].title);assert.equal(r.tests.length,problems[i].tests.length)});
@@ -20,10 +20,10 @@ test('mistakes get a line number and plain advice',{skip:!exe&&'Python is not in
   const clone=problems.find(p=>p.title==='Clone Graph');assert.equal(run([{title:clone.title,tests:clone.tests,code:'def solve(graph):\n    return graph.copy()'}])[0].tests[0].passed,false)});
 test('the daily order can change without losing anyone’s place',()=>{
   const index=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').replace(/\r/g,''),code=index.slice(index.indexOf('const codingSets=['),index.indexOf('\nfunction assignment'));
-  const site=saved=>{const m=new Map(Object.entries(saved));return{m,...Function('localStorage',code+';return{nextCode,finishCode,codeDone,first:firstCodeOrder}')({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)})}},count='interview-helper-code-next-v1';
+  const site=saved=>{const m=new Map(Object.entries(saved));return{m,...Function('localStorage','window',code+';return{nextCode,finishCode,codeDone,first:firstCodeOrder}')({getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)},{})}},count='interview-helper-code-next-v1';
   assert.equal(site({}).nextCode(),'Two Sum');const old=site({[count]:'5'});assert.deepEqual(old.codeDone(),old.first.slice(0,5));assert.equal(old.nextCode(),'Best Time to Buy and Sell Stock');
   old.finishCode('Best Time to Buy and Sell Stock');assert.equal(old.m.get(count),'6');assert.equal(old.nextCode(),'Maximum Subarray');assert.equal(old.codeDone().includes('Move Zeroes'),false);
-  const all=site({});for(const p of problems)all.finishCode(all.nextCode());assert.equal(new Set(all.codeDone()).size,42);assert.ok(all.nextCode());assert.equal(site({[count]:'30'}).codeDone().length,27);
+  const all=site({});for(let i=0;i<54;i++)all.finishCode(all.nextCode());assert.equal(new Set(all.codeDone()).size,54);assert.ok(all.nextCode());assert.equal(site({[count]:'30'}).codeDone().length,27);
 });
 test('values are written the Python way',()=>assert.equal(python([null,true,'a',{b:[1]}]),"[None, True, 'a', {'b': [1]}]"));
 test('one lesson for each technique: examples, exercises and answers are right',{skip:!exe&&'Python is not installed'},()=>{

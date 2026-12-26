@@ -17,9 +17,9 @@ const resting=()=>new Date().getDay()===0;
 function lessonStop(t){
   const a=t.assignment,[name,ja,code,color]=names[a.kind]||['Practice','練習','PR',green],timed=/^Timed practice: /.test(a.title);
   const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |Interview topic: |Timed practice: )/,'');
-  const parts=a.kind!=='code'?[]:timed?[['Solve it with a timer','25 min'],['Write down how it went','5 min']]:[['Try it on your own','30 min'],['Test it and explain it','15 min']];
-  const group=a.kind==='code'&&!t.complete&&problems.find(p=>p.title===title)?.group,learn=group&&!web.known(group);if(learn)parts.unshift(['Learn the technique','15 min']);
-  return{id:a.kind,name,ja,code,color,time:t.minutes+(learn?15:0)+' min',what:learn?`${group}: a short lesson, then ${title}.`:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:a.kind==='topic'?['See all interview topics',web.openTopics]:a.kind==='code'?allProblems:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
+  const again=a.kind==='code'&&!t.complete&&Study.dailyReview(title),parts=a.kind!=='code'?[]:again?[['Solve it again from memory','15 min'],['Try a second way, or explain it aloud','30 min']]:timed?[['Solve it with a timer','25 min'],['Write down how it went','5 min']]:[['Try it on your own','30 min'],['Test it and explain it','15 min']];
+  const group=a.kind==='code'&&!t.complete&&!again&&problems.find(p=>p.title===title&&p.stage!==3)?.group,learn=group&&!web.known(group);if(learn)parts.unshift(['Learn the technique','15 min']);
+  return{id:a.kind,name,ja,code,color,time:t.minutes+(learn?15:0)+' min',what:learn?`${group}: a short lesson, then ${title}.`:again?`Solve ${title} again.`:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:a.kind==='topic'?['See all interview topics',web.openTopics]:a.kind==='code'?allProblems:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
 }
 function cardStop(){
   const ready=scheduledCards(),due=ready.filter(c=>stateFor(c).reviews>0).length,fresh=ready.length-due,s=day();

@@ -569,5 +569,190 @@ flatten([[], [5]])  # [5]`,starter:`def flatten(items):
         else:
             result.append(item)
     return result`},
- 'When would you use recursion, and what can go wrong?','I use it when the data or problem contains smaller copies of itself, such as trees or nested folders. I write the base case first, then trust the smaller call. Without a base case that is always reached, it never stops. Deep recursion uses O(depth) memory, and Python limits it, so for a long list I would use a loop.')
+ 'When would you use recursion, and what can go wrong?','I use it when the data or problem contains smaller copies of itself, such as trees or nested folders. I write the base case first, then trust the smaller call. Without a base case that is always reached, it never stops. Deep recursion uses O(depth) memory, and Python limits it, so for a long list I would use a loop.'),
+
+lesson('Greedy and prefix sums','Two ways to go through a list only once: take the best choice now, or keep a running total.','array','library/itertools.html#itertools.accumulate',[
+ s('A prefix sum is the total of everything up to a position. Once you have them, the sum of any stretch is one subtraction.',
+`values = [3, 1, 4, 2]
+sums = [0]
+for value in values:
+    sums.append(sums[-1] + value)
+print(sums, sums[3] - sums[1])`,['[0, 3, 4, 8, 10] 5','[3, 4, 8, 10] 7','[0, 3, 4, 8, 10] 8'],0,'8 - 3 is 5, which is 1 + 4. The extra 0 at the start saves you a special case.'),
+ s('A greedy solution takes the choice that looks best right now, and never goes back.',
+`left = 63
+used = []
+for coin in [25, 10, 5, 1]:
+    while left >= coin:
+        used.append(coin)
+        left -= coin
+print(len(used), used)`,['4 [25, 25, 10, 3]','6 [25, 25, 10, 1, 1, 1]','7 [25, 10, 10, 10, 5, 1, 1]'],1,'Taking the largest coin first works for these coins.'),
+ s('Greedy isn’t always right. You have to be able to say why the choice is safe.',null,['It takes 4 + 1 + 1, but 3 + 3 is better','It works: 4 + 1 + 1 is best','It never finishes'],0,'After taking 4, only 1s fit. If you find an example like this, use dynamic programming instead.','The coins are 1, 3 and 4, and you need 6. What happens when you always take the largest?'),
+ s('Greedy solutions often start by sorting. The proof is usually a swap: if someone else’s best answer chose differently, swapping in your choice never makes it worse.',null,['The one that starts first','The shortest one','The one that ends first'],2,'It leaves the most time for the others. The one that starts first could last all day, and a short one could block two others.','You want to attend as many talks as possible. Which one do you choose first?')],
+ {goal:'Answer many questions about sums, quickly.',todo:['Finish `range_sums(values, questions)`. Each question is a pair `[first, last]`, with positions in `values`.','First, build a list of prefix sums that starts with 0.','For each question, find the sum from `first` to `last`, with both ends included. Use one subtraction, not a loop.','Return a list with all the answers.'],
+ example:`range_sums([3, 1, 4, 2], [[1, 2], [0, 3]])  # [5, 10]
+range_sums([5], [[0, 0]])  # [5]`,starter:`def range_sums(values, questions):
+    sums = [0]
+    # Build the running totals, then answer the questions.
+    answers = []
+    return answers
+`,hint:'sums[i] is the total of the first i numbers. The last number of a question is included, so you need sums[last + 1] - sums[first].',
+ tests:[['Two questions',[[3,1,4,2],[[1,2],[0,3]]],[5,10]],['One number',[[5],[[0,0]]],[5]],['Negative numbers',[[-2,0,3],[[0,1],[1,2]]],[-2,3]],['No questions',[[1,2],[]],[]],['The last number',[[1,2,3],[[2,2]]],[3]]],
+ solution:`def range_sums(values, questions):
+    sums = [0]
+    for value in values:
+        sums.append(sums[-1] + value)
+    answers = []
+    for first, last in questions:
+        answers.append(sums[last + 1] - sums[first])
+    return answers`},
+ 'How do you know that a greedy solution is right?','I look for a reason why the choice is always safe. Often I can show that swapping it into any best answer doesn’t make that answer worse. I also try small examples that could break it, such as coins of 1, 3 and 4. If one does, I use dynamic programming.'),
+
+lesson('Backtracking','Try a choice, go on from there, and take it back.','recursion','library/itertools.html#itertools.permutations',[
+ s('Backtracking explores every option with recursion. It uses one list for the current choices. After each call, the last choice is taken off again.',
+`path = []
+def explore(n):
+    if len(path) == n:
+        print(''.join(path), end=' ')
+        return
+    for letter in 'ab':
+        path.append(letter)
+        explore(n)
+        path.pop()
+
+explore(2)`,['ab ba','aa ab ba bb','aa bb'],1,'It tries “a” with everything after it, then “b”. That is 2 × 2 results.'),
+ s('Save a copy of the path, not the path itself. There is only one list, and it keeps changing.',
+`path, wrong, right = [1, 2], [], []
+wrong.append(path)
+right.append(path[:])
+path.pop()
+print(wrong, right)`,['[[1, 2]] [[1, 2]]','[[1]] [[1]]','[[1]] [[1, 2]]'],2,'`wrong` holds the same list, so it lost the 2 as well. `path[:]` made a copy.'),
+ s('Stop early when a path can’t work any more. This is called pruning, and it can save most of the work.',null,['As soon as the sum is above the target','Only when all numbers are used','Never, because you must try everything'],0,'All numbers are positive, so the sum can only grow. Every path from here is too large as well.','You look for positive numbers that add up to a target. When can you give up on a path?'),
+ s('The number of results tells you how slow it must be.',null,['n²','2ⁿ','2n'],1,'Each item is in or out: 2 × 2 × 2 and so on. For 20 items that is about a million, so inputs are usually small.','How many selections can you make from n items?')],
+ {goal:'List every correct way to write pairs of brackets.',todo:['Finish `brackets(n)`. It returns a list of strings, each with `n` pairs of `(` and `)`.','Build the text one character at a time. Try `(` first, then `)`.','You may add `(` while fewer than `n` are used.','You may add `)` only when there are more `(` than `)` so far.','Save the text when it has `2 * n` characters.'],
+ note:'Strings can’t be changed, so text + "(" makes a new one, and there is nothing to take back.',
+ example:`brackets(1)  # ['()']
+brackets(2)  # ['(())', '()()']`,starter:`def brackets(n):
+    result = []
+
+    def explore(text, opened, closed):
+        # Is it finished? If not, which characters may come next?
+        pass
+
+    explore('', 0, 0)
+    return result
+`,hint:'Inside explore, use two separate ifs, not if and else, because sometimes both characters are allowed. The first is: if opened < n: explore(text + "(", opened + 1, closed).',
+ tests:[['One pair',[1],['()']],['Two pairs',[2],['(())','()()']],['Three pairs',[3],['((()))','(()())','(())()','()(())','()()()']],['No pairs',[0],['']]],
+ solution:`def brackets(n):
+    result = []
+
+    def explore(text, opened, closed):
+        if len(text) == 2 * n:
+            result.append(text)
+            return
+        if opened < n:
+            explore(text + '(', opened + 1, closed)
+        if closed < opened:
+            explore(text + ')', opened, closed + 1)
+
+    explore('', 0, 0)
+    return result`},
+ 'What is backtracking, and when do you use it?','It builds an answer step by step with recursion, and takes back the last choice when a path is finished or can’t work. I use it when I need all combinations, orders or arrangements, or any one that follows certain rules. It is exponential, so I stop bad paths as early as I can.'),
+
+lesson('Shortest paths and ordering','Find the quickest way through a graph, or an order in which things can be done.','graph','library/heapq.html',[
+ s('When every step costs the same, a breadth-first search finds the shortest way. It reaches everything one step away first, then two, and so on.',
+`from collections import deque
+roads = {'A': ['B', 'C'], 'B': ['D'], 'C': ['D'], 'D': []}
+steps, queue = {'A': 0}, deque(['A'])
+while queue:
+    at = queue.popleft()
+    for to in roads[at]:
+        if to not in steps:
+            steps[to] = steps[at] + 1
+            queue.append(to)
+print(steps['D'])`,['1','3','2'],2,'B and C are one step away, and D is one more. The first time you reach a place is the shortest.'),
+ s('When roads have different lengths, fewer steps can take longer. Dijkstra’s algorithm always goes on from the closest place, and a heap finds it.',
+`import heapq
+heap = [(1, 'C'), (9, 'B')]
+time, at = heapq.heappop(heap)
+heapq.heappush(heap, (time + 2, 'B'))
+print(at, heapq.heappop(heap))`,["C (3, 'B')","B (9, 'B')","C (9, 'B')"],0,'Going through C takes 1 + 2 = 3, which beats the direct road of 9.'),
+ s('Dijkstra treats a place as finished once it leaves the heap. That is only right when nothing later can make the way shorter.',null,['Roads of length 0','Roads with a negative length','Two roads of the same length'],1,'A negative road could make a finished place closer after all. The Bellman-Ford algorithm can handle that.','What would break it?'),
+ s('Some graphs show what must happen first. A topological sort takes anything that waits for nothing, crosses it off, and repeats.',null,['They can be done in any order','They have to be done twice','They can never start, because they wait for each other'],2,'That is a circle, or cycle. It is how you find out that an order is impossible.','You have tasks left, but every one still waits for another. What does that mean?')],
+ {goal:'Find the fewest steps through a maze.',todo:['Finish `shortest(maze)`. `maze` is a list of strings. `.` is free and `#` is a wall.','Start at the top left, and go to the bottom right. Both are always free.','You can move up, down, left or right.','Use a queue, and remember how many steps each square took.','Return the number of steps, or `-1` if there is no way.'],
+ example:`shortest(['..', '#.'])  # 2
+shortest(['.#', '#.'])  # -1`,starter:`from collections import deque
+
+def shortest(maze):
+    rows, cols = len(maze), len(maze[0])
+    steps = {(0, 0): 0}
+    queue = deque([(0, 0)])
+    # Take a square from the front, and add its free neighbors.
+    return -1
+`,hint:'For each of the four neighbors, check that it is inside the maze, free, and not in steps yet. After the loop, return steps.get((rows - 1, cols - 1), -1).',
+ tests:[['Around a corner',[['..','#.']],2],['No way',[['.#','#.']],-1],['One square',[['.']],0],['A long way around',[['...','##.','...','.##','...']],10],['Two ways',[['...','.#.','...']],4]],
+ solution:`from collections import deque
+
+def shortest(maze):
+    rows, cols = len(maze), len(maze[0])
+    steps = {(0, 0): 0}
+    queue = deque([(0, 0)])
+    while queue:
+        r, c = queue.popleft()
+        for y, x in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
+            if 0 <= y < rows and 0 <= x < cols and maze[y][x] == '.' and (y, x) not in steps:
+                steps[(y, x)] = steps[(r, c)] + 1
+                queue.append((y, x))
+    return steps.get((rows - 1, cols - 1), -1)`},
+ 'When do you use breadth-first search, and when Dijkstra’s algorithm?','Breadth-first search finds the shortest way when every step costs the same, in O(places + connections). If the costs differ and none is negative, I use Dijkstra with a heap, which takes O(connections × log places). For an order in which tasks depend on each other, I use a topological sort.'),
+
+lesson('Tries','Store words letter by letter, so words that begin the same share their path.','trie','tutorial/datastructures.html#dictionaries',[
+ s('A trie is a tree of letters. Each node is a dictionary from a letter to the next node. “tea” and “ten” share the path t, e.',
+`trie = {}
+for word in ['tea', 'ten']:
+    node = trie
+    for letter in word:
+        node = node.setdefault(letter, {})
+print(trie)`,["{'t': {'e': {'a': {}, 'n': {}}}}","{'tea': {}, 'ten': {}}","{'t': {'e': {'a': {}}}, 'n': {}}"],0,'`setdefault` goes to the next node, and creates it when it is missing.'),
+ s('Following a path only shows that some word begins that way. To know that a word ends here, you need a mark.',
+`trie = {'t': {'e': {'a': {'end': True}}}}
+node = trie['t']['e']
+print('end' in node, 'end' in node['a'])`,['True True','False True','False False'],1,'“te” is only a beginning, and “tea” is a word.'),
+ s('Finding a word takes one step for each of its letters, however many words are stored.',null,['O(number of words)','O(all letters of all words)','O(length of the word)'],2,'A set is just as fast for whole words. But a set can’t tell you which words begin with “te” without looking at all of them.','How long does it take to look up a word in a trie?'),
+ s('So choose a trie when beginnings matter.',null,['Suggesting words while someone types','Counting how often each word appears','Checking if a list has duplicates'],0,'After each letter, you are at the node for that beginning, and everything below it is a suggestion. For the other two, a dictionary or set is simpler.','Which of these fits a trie best?')],
+ {goal:'Suggest the words that begin with what someone typed.',todo:['Finish `suggest(words, start)`. `words` is a list of strings, and `start` is what was typed.','Put every word in a trie. That part is done. A node with the key `end` finishes a word.','Follow the letters of `start`. If one is missing, return an empty list.','Collect every word below that node, and return them in alphabetical order.'],
+ example:`suggest(['tea', 'ten', 'cup'], 'te')  # ['tea', 'ten']
+suggest(['tea'], 'x')  # []`,starter:`def suggest(words, start):
+    trie = {}
+    for word in words:
+        node = trie
+        for letter in word:
+            node = node.setdefault(letter, {})
+        node['end'] = True
+    # Go to the node for start, then collect the words below it.
+`,hint:'Write a function collect(node, text). If "end" is in the node, save the text. Then call collect for every other key, with text + key. Sort the result at the end.',
+ tests:[['Two of three',[['tea','ten','cup'],'te'],['tea','ten']],['Nothing begins that way',[['tea'],'x'],[]],['The start is a word itself',[['to','top'],'to'],['to','top']],['Nothing typed yet',[['b','a'],''],['a','b']],['No words',[[],'a'],[]]],
+ solution:`def suggest(words, start):
+    trie = {}
+    for word in words:
+        node = trie
+        for letter in word:
+            node = node.setdefault(letter, {})
+        node['end'] = True
+    node = trie
+    for letter in start:
+        if letter not in node:
+            return []
+        node = node[letter]
+    found = []
+
+    def collect(node, text):
+        if 'end' in node:
+            found.append(text)
+        for key in node:
+            if key != 'end':
+                collect(node[key], text + key)
+
+    collect(node, start)
+    return sorted(found)`},
+ 'What is a trie good for, and when is a set better?','A trie stores words letter by letter, so I can find everything with the same beginning quickly. That suits suggestions, spell checking and searching a grid for many words. If I only need to know whether a whole word exists, a set is simpler and uses less memory.')
 ].sort((a,b)=>techniqueOrder.indexOf(a.title)-techniqueOrder.indexOf(b.title));
