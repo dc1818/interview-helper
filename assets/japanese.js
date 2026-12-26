@@ -43,8 +43,8 @@ const partsOf=p=>[['Pause and look words up',p.pause+' min'],p.watch&&['Just wat
 
 export function stop(){
   const p=plan(data.place,data.minutes),show=picked(),done=data.log[today()];
-  if(data.place===null)return{id:'japanese',name:'Watch in Japanese',ja:'日本語',code:'JP',color:'#e5482d',time:'25 min',what:'Watch one easy episode, so we know where to start.',parts:[],action:'Start',done:!!done,start:startingPoint};
-  return{id:'japanese',name:'Watch in Japanese',ja:'日本語',code:'JP',color:'#e5482d',time:p.pause+p.watch+' min',what:(show.where==='YouTube'?'Videos from ':'One episode of ')+show.title+'.',parts:partsOf(p),action:'Start watching',done:!!done,start:guide};
+  if(data.place===null)return{id:'japanese',name:'Watch in Japanese',ja:'日本語',code:'JP',color:'#e5482d',time:'25 min',what:'Watch one easy episode, so we know where to start.',parts:[],action:'Start',link:['See all shows, videos and podcasts',()=>openLibrary()],done:!!done,start:startingPoint};
+  return{id:'japanese',name:'Watch in Japanese',ja:'日本語',code:'JP',color:'#e5482d',time:p.pause+p.watch+' min',what:(show.where==='YouTube'?'Videos from ':'One episode of ')+show.title+'.',parts:partsOf(p),action:'Start watching',link:['Choose something else',()=>openLibrary()],done:!!done,start:guide};
 }
 const section=document.createElement('section');section.className='view';section.id='view-japanese';section.innerHTML='<div id="jpRoot"></div>';$('mainContent').append(section);
 const show=html=>{go('japanese');$('jpRoot').innerHTML=html;window.scrollTo({top:0});const h=$('jpRoot').querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});document.title=h.textContent+' · Interview Helper'};

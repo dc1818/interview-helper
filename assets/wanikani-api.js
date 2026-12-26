@@ -13,7 +13,7 @@ export const state=()=>sample?sampleState:read(keys.state,null);
 const saveState=s=>{if(sample)sampleState=s;else write(keys.state,s)};
 export const outbox=()=>sample?sampleOutbox:read(keys.outbox,[]);
 const saveOutbox=list=>{if(sample){sampleOutbox=list;return true}return write(keys.outbox,list)};
-export const settings=()=>({lessons:10,...read(keys.settings,{})});
+export const settings=()=>({lessons:10,reviews:100,...read(keys.settings,{})});
 export const saveSettings=s=>write(keys.settings,{...settings(),...s});
 export const pace=()=>read(keys.pace,{reviews:{n:0,sec:0}});
 export function addPace(seconds){if(sample)return;const p=pace();p.reviews.n++;p.reviews.sec+=Math.min(seconds,60);write(keys.pace,p)}
@@ -61,16 +61,19 @@ async function load(){
   const next=reviews.length?null:(await request('summary')).data.next_reviews_at;
   if(wasSample!==sample||!connected())return null;
   const s={at:Date.now(),level:u.level,vacation:!!u.current_vacation_started_at,batch:p.lessons_batch_size||5,order:p.reviews_presentation_order||'shuffled',playLessons:!!p.lessons_autoplay_audio,playReviews:!!p.reviews_autoplay_audio,next,
-    reviews:open(reviews),lessons:open(lessons),started:today.filter(a=>a.data.started_at&&new Date(a.data.started_at)>=midnight()).map(a=>a.id)};
+    reviews:open(reviews),lessons:open(lessons),started:today.filter(a=>a.data.started_at&&new Date(a.data.started_at)>=midnight()).map(a=>a.id),
+    // Items learned earlier that changed today: the closest the account gives to "reviewed today", wherever that happened.
+    reviewed:today.filter(a=>a.data.started_at&&new Date(a.data.started_at)<midnight()).map(a=>a.id)};
   saveState(s);return s;
 }
 /** What is left to do, not counting answers still waiting to be sent. */
 export function available(){
-  const s=state();if(!s||s.vacation)return{reviews:[],lessons:[],lessonsToday:0};
+  const s=state();if(!s||s.vacation)return{reviews:[],lessons:[],lessonsToday:0,reviewsToday:0};
   const waiting=outbox(),busy=new Set(waiting.map(x=>x.assignment)),fresh=s.at>=midnight().getTime();
   const started=new Set(fresh?s.started:[]);waiting.filter(x=>x.kind==='start').forEach(x=>started.add(x.assignment));
+  const reviewed=new Set(fresh?s.reviewed:[]);waiting.filter(x=>x.kind==='review').forEach(x=>reviewed.add(x.assignment));
   const reviews=s.reviews.filter(a=>!busy.has(a.id)),lessons=s.lessons.filter(a=>!busy.has(a.id));
-  return{reviews,lessons,lessonsToday:Math.min(lessons.length,Math.max(0,settings().lessons-started.size))};
+  return{reviews,lessons,reviewsToday:Math.min(reviews.length,Math.max(0,settings().reviews-reviewed.size)),lessonsToday:Math.min(lessons.length,Math.max(0,settings().lessons-started.size))};
 }
 
 // ---- WaniKani content, kept only in this browser
@@ -102,7 +105,9 @@ const update=(id,f)=>saveOutbox(outbox().flatMap(x=>x.assignment===id?f(x):[x]))
 function forget(item){
   update(item.assignment,()=>[]);const s=state();if(!s)return;
   s.reviews=s.reviews.filter(a=>a.id!==item.assignment);
-  if(item.kind==='start'){s.lessons=s.lessons.filter(a=>a.id!==item.assignment);if(s.at<midnight().getTime()){s.started=[];s.at=Date.now()}if(!s.started.includes(item.assignment))s.started.push(item.assignment)}
+  if(s.at<midnight().getTime()){s.started=[];s.reviewed=[];s.at=Date.now()}
+  if(item.kind==='start')s.lessons=s.lessons.filter(a=>a.id!==item.assignment);
+  const list=item.kind==='start'?s.started:s.reviewed??=[];if(!list.includes(item.assignment))list.push(item.assignment);
   saveState(s);
 }
 const locked=f=>navigator.locks?navigator.locks.request('interview-helper-wanikani-send',f):f();

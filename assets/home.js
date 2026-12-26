@@ -24,6 +24,8 @@ function cardStop(){
 }
 export function stops(){
   const lessons=dashboardLessons().map(lessonStop).sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+  // Without a textbook there is no math lesson yet, so the stop is where it gets added.
+  if(!resting()&&Study.needsTextbook()){const [name,ja,code,color]=names.math;lessons.splice(lessons[0]?.id==='code'?1:0,0,{id:'math',name,ja,code,color,time:'5 min',what:'Add your textbook to begin.',parts:[],action:'Add textbook',done:false,start:Study.math})}
   const skipped=day().skipped;
   return[wanikani.stop(),...lessons,cardStop(),japanese.stop()].map(s=>({...s,skipped:!s.done&&skipped.includes(s.id)}));
 }
@@ -35,17 +37,16 @@ export function render(){
   const focus=$('homeRoot').contains(document.activeElement)?document.activeElement.id||document.activeElement.dataset.stop:null;
   const sign=chosen?[chosen.name,chosen.ja,chosen.color]:rest?['Rest day','休み','#4a90c2']:['Last stop','終点','#e5482d'];
   $('homeRoot').innerHTML=`<section class="sign" aria-live="polite"><div class="name"><h1>${sign[0]}</h1><p class="ja" lang="ja">${sign[1]}</p></div><div class="band" style="background:${sign[2]}"><i></i></div><div class="ends"><span>${chosen&&i?'← '+list[i-1].name:''}</span><span>${!chosen?rest?'Your lessons wait until tomorrow':'You are done for today':next?'Next: '+next.name:'Then you are done'}</span></div></section>
-  ${chosen?`<section class="work"><div><h2>${chosen.done?'Done for today.':esc(chosen.what)}</h2>${chosen.note?`<p class="mute" style="margin:8px 0 0">${esc(chosen.note)}</p>`:''}${!chosen.done&&chosen.parts.length?`<div class="parts">${chosen.parts.map(p=>`<span>${p[0]}</span><span class="mute">${p[1]}</span>`).join('')}</div>`:!chosen.done?`<p class="mute" style="margin:8px 0 0">${esc(chosen.time)}</p>`:''}</div><div class="row">${chosen.done?open.length?'<button class="button go" id="homeNext">Next stop</button>':'':`<button class="button go" id="homeStart">${esc(chosen.action)}</button><button class="button secondary" id="homeSkip">Not today</button>`}</div></section>`:`<section class="work"><h2>${rest?'Nothing you have to do. Pick a stop only if you feel like it.':'Good work. Go and rest.'}</h2></section>`}
+  ${chosen?`<section class="work"><div><h2>${chosen.done?'Done for today.':esc(chosen.what)}</h2>${chosen.note?`<p class="mute" style="margin:8px 0 0">${esc(chosen.note)}</p>`:''}${!chosen.done&&chosen.parts.length?`<div class="parts">${chosen.parts.map(p=>`<span>${p[0]}</span><span class="mute">${p[1]}</span>`).join('')}</div>`:!chosen.done?`<p class="mute" style="margin:8px 0 0">${esc(chosen.time)}</p>`:''}${chosen.link?`<button class="text-link" id="homeLink">${esc(chosen.link[0])}</button>`:''}</div><div class="row">${chosen.done?open.length?'<button class="button go" id="homeNext">Next stop</button>':'':`<button class="button go" id="homeStart">${esc(chosen.action)}</button><button class="button secondary" id="homeSkip">Not today</button>`}</div></section>`:`<section class="work"><h2>${rest?'Nothing you have to do. Pick a stop only if you feel like it.':'Good work. Go and rest.'}</h2></section>`}
   <nav class="line" style="--stops:${list.length}" aria-label="Today’s stops">${list.map(s=>`<button data-stop="${s.id}" ${s===chosen?'aria-current="step"':''}><span class="code-badge" style="border-color:${s.done||s.skipped?'#b0b3b7':s.color}"><span>${s.done?'✓':s.code}</span></span><span><b>${s.name}</b><small>${s.done?s.time==='On vacation'?s.time:'Done':s.skipped?'Not today':esc(s.time)}</small></span></button>`).join('')}</nav>`;
   $('homeRoot').querySelectorAll('[data-stop]').forEach(b=>b.onclick=()=>{at=b.dataset.stop;render()});
   if($('homeStart'))$('homeStart').onclick=()=>{change(s=>{s.skipped=s.skipped.filter(x=>x!==chosen.id)});at=null;chosen.start()};
+  if($('homeLink'))$('homeLink').onclick=chosen.link[1];
   if($('homeSkip'))$('homeSkip').onclick=()=>{change(s=>{if(!s.skipped.includes(chosen.id))s.skipped.push(chosen.id)});at=null;render();$('homeStart')?.focus()};
   if($('homeNext'))$('homeNext').onclick=()=>{at=null;render();$('homeStart')?.focus()};
   if(focus)($(focus)||$('homeRoot').querySelector(`[data-stop="${focus}"]`))?.focus({preventScroll:true});
 }
 window.Home={render,stops};window.WaniKani=wanikani;window.Japanese=japanese;
-const more=$('moreList');
-for(const [title,text,run] of [['WaniKani','Lessons, reviews, and your connection',wanikani.open],['Japanese library','Shows, videos, podcasts and books',()=>japanese.openLibrary()],['Japanese plan','Your level and daily time',()=>japanese.startingPoint()]].reverse()){const b=document.createElement('button');b.innerHTML=`<b>${title}</b><span>${text}</span>`;b.onclick=run;more.prepend(b)}
 const before=go;go=function(view){if(view!=='wanikani')wanikani.leave();if(view!=='japanese')japanese.leave();before(view);if(view==='today'){render();wanikani.update()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wanikani.update()});
 render();wanikani.update();

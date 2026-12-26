@@ -28,9 +28,10 @@ try{
   await page.clock.setFixedTime(new Date('2026-10-23T15:00:00Z'));await page.goto(base);await ready();
   // Home: real stops, no invented ones, before anything is connected.
   assert.equal(await page.locator('.sign h1').innerText(),'WaniKani');assert.equal(await page.locator('#homeStart').innerText(),'Connect');
-  const ids=()=>page.locator('[data-stop]').evaluateAll(x=>x.map(b=>b.dataset.stop));assert.deepEqual(await ids(),['wanikani','code','python','jsden','rust','cards','japanese']);
+  const ids=()=>page.locator('[data-stop]').evaluateAll(x=>x.map(b=>b.dataset.stop));assert.deepEqual(await ids(),['wanikani','code','math','python','jsden','rust','cards','japanese']);
   await sizes('home');
   await page.click('#homeSkip');assert.equal(await page.locator('.sign h1').innerText(),'Algorithms');await page.reload();await ready();assert.equal(await page.locator('.sign h1').innerText(),'Algorithms','skipped stops stay skipped today');
+  assert.equal(await page.getByText('Everything else').count(),0);await page.click('[data-stop=math]');await page.click('#homeStart');await page.locator('#mathPDF').waitFor({state:'attached'});await page.click('#backDashboard');
   // Connect: a refused token is not kept; a good one never appears in the page address or home markup.
   await page.click('[data-stop=wanikani]');await page.click('#homeStart');await sizes('connect');
   await page.fill('#wkToken','11111111-1111-4111-8111-111111111111');await page.click('#wkConnect');await page.waitForFunction(()=>document.querySelector('#wkMessage').textContent.includes('did not accept'));assert.equal(await page.evaluate(()=>localStorage.getItem('interview-helper-wanikani-token-v1')),null);
@@ -38,6 +39,9 @@ try{
   await page.click('#wkSample');await page.click('#wkReviews');await page.locator('#wkAnswer').waitFor();await answer(false);await page.click('#backDashboard');assert.equal(writes.length,0);assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>/wanikani-(state|outbox|token)/.test(k))),false);
   await page.click('[data-stop=wanikani]');await page.click('#homeStart');await page.fill('#wkToken',token);await page.click('#wkConnect');await page.locator('#wkReviews').waitFor();await sizes('wanikani');
   await page.click('#backDashboard');assert.match(await page.locator('.work h2').innerText(),/^Eight reviews, then up to six lessons\.$/);
+  // The daily amount caps what the home page asks for, and the backlog stays out of sight.
+  await page.click('#homeLink');await page.click('#wkSettings');await page.fill('#wkDailyReviews','3');await page.press('#wkDailyReviews','Tab');await sizes('settings');await page.click('#backDashboard');assert.match(await page.locator('.work h2').innerText(),/^Three reviews, then/);
+  await page.click('#homeLink');await page.click('#wkSettings');await page.fill('#wkDailyReviews','8');await page.press('#wkDailyReviews','Tab');await page.click('#backDashboard');
   // Reviews: wrong kind of answer only warns, undo removes a mistake, one miss is reported exactly once.
   await page.click('#homeStart');await page.locator('#wkAnswer').waitFor();await sizes('review');
   while(!await page.locator('.ask.reading').count()){await answer(false);await page.press('#wkAnswer','Enter')}
@@ -66,7 +70,7 @@ try{
   await page.getByRole('button',{name:'Shows for Migaku'}).click();await page.locator('[data-item="2"]').click();assert.match(await page.locator('#jpRoot h1').innerText(),/Komi/);await page.click('[data-mins="35"]');await page.click('[data-how="1"]');await page.click('#jpDone');assert.match(await page.locator('[data-stop=japanese]').innerText(),/Done/);
   // Old cards screen and everything else.
   await page.click('[data-stop=cards]');await page.click('#homeStart');await page.click('#reveal');await sizes('cards');await page.click('[data-rate=good]');
-  for(const view of ['more','schedule','bank','resources','progress']){await page.evaluate(v=>go(v),view);await sizes(view)}
+  for(const view of ['schedule','bank','resources','progress']){await page.evaluate(v=>go(v),view);await sizes(view)}
   // Sunday is still a rest day, with nothing selected.
   await page.clock.setFixedTime(new Date('2026-10-25T15:00:00Z'));await page.evaluate(()=>go('today'));assert.equal(await page.locator('.sign h1').innerText(),'Rest day');assert.deepEqual(await ids(),['wanikani','cards','japanese']);assert.equal(await page.locator('#homeStart').count(),0);await sizes('rest');
   assert.deepEqual(errors,[]);console.log('PASS: home stops, skipping, rest day, WaniKani connect/reviews/lessons/notes/removal without double sending, Japanese plan, guide, library and log, narrow screens.');

@@ -14,7 +14,7 @@ A self-contained interview preparation dashboard for junior software engineering
 - Custom flashcard creation
 - Error log that turns mistakes into future review cards
 - Progress stored locally in the browser
-- Dark station look, with everything else behind one link
+- Dark station look
 - Responsive single-page design with no build step; integrated study tools load their documented runtimes on demand
 
 ## Run locally
@@ -45,7 +45,7 @@ See DESIGN.md for the approved visual direction and interface validation checkli
 
 ## Integrated study
 
-- **Learning tracks & textbook** opens the discrete mathematics importer, Rust foundations and all algorithm practice workspaces.
+- The **Discrete math** stop opens the textbook importer until a textbook is added, then your current section.
 - Import your own text-based Rosen PDF. The importer checks the title and author, detects numbered sections, and asks you to confirm physical PDF page ranges for your edition. Files are kept in this browser's IndexedDB; clearing site data removes them. Export math progress from Textbook & course. The export excludes the textbook and videos.
 - The real 85-video mapping comes from Discrete Mathematics Study Helper release 2.8.12. Watch completion is manual. Reading and exercise completion are shared across groups that revisit a section. The importer uses PDF bookmarks when available, preserves shared boundary pages, and links section exercises, odd-numbered answers and optional chapter material. Unmatched page references can be corrected manually. Practice now extracts individual questions, preserves their native formulas/tables/diagrams, and offers previous/next navigation, per-question drafts and reversible completion. Odd answers are linked to the exact section and exercise number, hidden by default, and remain available in the source PDF for diagrams. Answers are never fabricated or automatically graded.
 - Scanned PDFs require OCR before import. The web parser is a browser adaptation with editable boundaries, not the desktop PyMuPDF parser; see THIRD_PARTY.md.

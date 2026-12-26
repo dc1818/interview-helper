@@ -2,7 +2,7 @@
 
 The owner chose this look: a day is a train line, and each task is a stop on it. The home page shows one stop at a time, how long it takes, and what comes next. White pages were rejected as too bright, and the older green console look as looking machine-made.
 
-- Home: a platform sign (name, Japanese name, coloured band, next stop), then what to do, a time breakdown only where the lesson really has one, Start and Not today, then the line of stops. Everything else sits behind one "Everything else" link. No sidebar, no counters, no streaks.
+- Home: a platform sign (name, Japanese name, coloured band, next stop), then what to do, a time breakdown only where the lesson really has one, Start and Not today, then the line of stops. There is no menu of extras; a stop may carry one link to its own settings or library. A review backlog is capped by a daily amount. No sidebar, no counters, no streaks.
 - Colours: background #1d1e20, raised areas #292b2e, text #e4e4e0, quiet text #b0b3b7, lines #484b50. Algorithms, Python and web #3a9d70, math #f0b400, cards #4a90c2, Japanese #e5482d, WaniKani #d81b84. Main buttons are light with dark text.
 - BIZ UDPGothic, 18px body, 36px page titles, BIZ UDGothic for code. Nothing below 15px. 8px corners, no shadows, gradients or glow.
 - Stops, titles and minutes come from the existing schedule and saved progress. Never insert mock curriculum or invented numbers. WaniKani times are estimates until 50 answers have been timed.
@@ -28,7 +28,7 @@ Time splits follow Refold's published advice in our own words, with a link. Miga
 
 ## Integrated learning workspaces
 
-The approved lesson mockups extend the same shell. The home page remains the single entry point, with Learning tracks and textbook under Everything else. Math is added to study days after PDF import; Rust foundations can be toggled for Mon/Wed/Fri. Both add their actual minutes. Sunday stays a rest day.
+The approved lesson mockups extend the same shell. The home page remains the single entry point, and the math stop opens the textbook importer until one is added. Math is added to study days after PDF import; Rust foundations can be toggled for Mon/Wed/Fri. Both add their actual minutes. Sunday stays a rest day.
 
 Math uses Watch / Read / Practice / Review, with consecutive playlist groups and shared numbered-section progress. Learners import their own Rosen PDF into IndexedDB; no book is committed or uploaded. Title/author verification precedes editable page-boundary confirmation. Missing exercise/answer pages are explicitly unavailable until linked. No answers are generated. Introduction videos have no textbook work; uncovered sections remain reading-only units. Local videos override YouTube playback and are saved privately.
 

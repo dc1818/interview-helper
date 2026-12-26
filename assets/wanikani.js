@@ -19,12 +19,12 @@ export function stop(){
   if(!api.connected()||api.isSample())return{...base,time:'2 min',what:'Connect your account to begin.',action:'Connect',parts:[]};
   const s=api.state();if(!s)return{...base,time:refreshProblem?'Not loaded':'Loading',what:refreshProblem||'Getting your lessons and reviews.',action:'Open WaniKani',parts:[]};
   if(s.vacation)return{...base,time:'On vacation',done:true,what:'Vacation mode is on in your WaniKani account.',action:'Open WaniKani',parts:[]};
-  const {reviews,lessons,lessonsToday}=api.available(),r=estimate(reviews.length,api.pace().reviews,[8,16]),l=estimate(lessonsToday,null,[90,150]),range=x=>x[0]+' to '+x[1]+' min';
-  const total=[r,l].filter(Boolean).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]),first=Math.min(10,reviews.length);
-  const reviewText=reviews.length>10?'Reviews in sets of ten':words(first).replace(/^./,c=>c.toUpperCase())+(first===1?' review':' reviews'),lessonText='up to '+words(lessonsToday)+(lessonsToday===1?' lesson':' lessons');
-  return{...base,done:!reviews.length&&!lessonsToday,time:range(total),note:refreshProblem,
-    what:reviews.length?reviewText+(lessonsToday?', then '+lessonText:'')+'.':lessonsToday?lessonText.replace(/^u/,'U')+'.':'Nothing left for now.',
-    parts:[r&&['Reviews',range(r)],l&&['Lessons',range(l)]].filter(Boolean),action:reviews.length?'Start '+words(first)+(first===1?' review':' reviews'):lessonsToday?'Start lessons':'Open WaniKani',start:reviews.length?startReviews:lessonsToday?startLessons:open};
+  const {lessonsToday,reviewsToday}=api.available(),r=estimate(reviewsToday,api.pace().reviews,[8,16]),l=estimate(lessonsToday,null,[90,150]),range=x=>x[0]+' to '+x[1]+' min';
+  const total=[r,l].filter(Boolean).reduce((a,b)=>[a[0]+b[0],a[1]+b[1]],[0,0]),first=Math.min(10,reviewsToday);
+  const reviewText=reviewsToday>10?reviewsToday+' reviews today, in sets of ten':words(first).replace(/^./,c=>c.toUpperCase())+(first===1?' review':' reviews'),lessonText='up to '+words(lessonsToday)+(lessonsToday===1?' lesson':' lessons');
+  return{...base,done:!reviewsToday&&!lessonsToday,time:range(total),note:refreshProblem,link:['WaniKani settings and extra reviews',open],
+    what:reviewsToday?reviewText+(lessonsToday?', then '+lessonText:'')+'.':lessonsToday?lessonText.replace(/^u/,'U')+'.':'Nothing left for today.',
+    parts:[r&&['Reviews',range(r)],l&&['Lessons',range(l)]].filter(Boolean),action:reviewsToday?'Start '+words(first)+(first===1?' review':' reviews'):lessonsToday?'Start lessons':'Open WaniKani',start:reviewsToday?startReviews:lessonsToday?startLessons:open};
 }
 export async function update(maxAge=120000){
   if(!api.connected()||api.isSample()||run)return;
@@ -107,24 +107,25 @@ export function open(){begin();if(!api.connected())return settings();hub();updat
 function hub(){
   const s=api.state();
   if(!s){show(`<h1>WaniKani</h1>${refreshProblem?`<p class="problem">${esc(refreshProblem)}</p>`:'<p role="status">Getting your lessons and reviews…</p>'}<div class="row"><button class="button secondary" id="wkSettings">Connection settings</button></div>`);$('wkSettings').onclick=()=>settings();return}
-  const {reviews,lessons,lessonsToday}=api.available(),waiting=api.outbox().length;
+  const {reviews,lessons,lessonsToday,reviewsToday}=api.available(),waiting=api.outbox().length;
   const next=!reviews.length&&s.next?new Intl.DateTimeFormat(undefined,{weekday:'long',hour:'numeric',minute:'2-digit'}).format(new Date(s.next)):'';
   show(`<h1>WaniKani</h1><p class="mute">Level ${esc(s.level)}</p>${refreshProblem&&!api.isSample()?`<p class="problem">${esc(refreshProblem)} Showing what was saved earlier.</p>`:''}
-  <div class="list" style="margin-top:20px"><div><span><b>Reviews</b><br><span class="mute">${s.vacation?'Vacation mode is on.':reviews.length?plural(reviews.length,'review')+' ready'+(reviews.length>10?', in sets of ten':''):next?'None now. More from '+esc(next)+'.':'None now.'}</span></span>${reviews.length?'<button class="button go" id="wkReviews">Start a set</button>':''}</div>
+  <div class="list" style="margin-top:20px"><div><span><b>Reviews</b><br><span class="mute">${s.vacation?'Vacation mode is on.':reviews.length?(reviewsToday?reviewsToday+' left today':'Today’s reviews are done')+'. '+reviews.length+' waiting in all.':next?'None now. More from '+esc(next)+'.':'None now.'}</span></span>${reviews.length?`<button class="button ${reviewsToday?'':'secondary'}" id="wkReviews">${reviewsToday?'Start a set':'Do more anyway'}</button>`:''}</div>
   <div><span><b>Lessons</b><br><span class="mute">${lessonsToday?plural(lessonsToday,'lesson')+' left today':lessons.length?'You have done today’s lessons.':'None now.'}</span></span>${lessons.length?`<button class="button ${lessonsToday?'':'secondary'}" id="wkLessons">${lessonsToday?'Start lessons':'Do more anyway'}</button>`:''}</div>
   ${waiting?`<div><span><b>${plural(waiting,'answer')} not sent yet</b><br><span class="mute">Saved in this browser.</span></span><button class="button secondary" id="wkSend">Send now</button></div>`:''}
-  <div><span><b>Settings</b><br><span class="mute">Lessons a day, and your token</span></span><button class="button secondary" id="wkSettings">Open</button></div></div>${footer()}`);
+  <div><span><b>Settings</b><br><span class="mute">Reviews and lessons a day, and your token</span></span><button class="button secondary" id="wkSettings">Open</button></div></div>${footer()}`);
   if($('wkReviews'))$('wkReviews').onclick=startReviews;if($('wkLessons'))$('wkLessons').onclick=startLessons;$('wkSettings').onclick=()=>settings();
   if($('wkSend'))$('wkSend').onclick=async()=>{await send();if(problem)toast(problem);if(!run)hub()};
 }
 export function settings(message=''){
   begin();const on=api.connected()&&!api.isSample();
   show(`<div class="narrow"><h1>${on?'WaniKani settings':'Connect WaniKani'}</h1><p>${on?'Your account is connected in this browser.':'Your lessons and reviews will come from your account, and your answers will go back to it.'}</p><p class="problem" id="wkMessage" role="alert">${esc(message)}</p>
-  ${on?`<div class="field" style="margin:24px 0"><label for="wkDaily">New lessons a day</label><input id="wkDaily" type="number" min="0" max="50" value="${api.settings().lessons}" style="width:110px"></div><h2>Change your token</h2>`:''}
+  ${on?`<div class="field" style="margin:24px 0"><label for="wkDailyReviews">Reviews a day, most</label><input id="wkDailyReviews" type="number" min="0" max="1000" step="10" value="${api.settings().reviews}" style="width:110px"></div><div class="field" style="margin:24px 0"><label for="wkDaily">New lessons a day</label><input id="wkDaily" type="number" min="0" max="50" value="${api.settings().lessons}" style="width:110px"></div><h2>Change your token</h2>`:''}
   <form id="wkForm"><div class="list"><div><span><b>1. Make a new token on WaniKani</b><br><span class="mute">Tick these four: ${permissions.join(', ')}.</span></span><a class="button secondary" style="display:inline-flex;align-items:center" href="https://www.wanikani.com/settings/personal_access_tokens" target="_blank" rel="noopener">Open WaniKani</a></div><div style="padding-bottom:8px"><span><label for="wkToken"><b>2. Paste it here</b></label><br><span class="mute">It stays in this browser and is only sent to WaniKani.</span></span></div></div>
   <input id="wkToken" type="password" autocomplete="off" spellcheck="false" style="width:100%;min-height:60px"><div class="row" style="margin:16px 0 32px"><button class="button go" id="wkConnect">Connect</button>${on?'<button type="button" class="button secondary" id="wkRemove">Remove token</button>':'<button type="button" class="button secondary" id="wkSample">Try it with a made-up account</button>'}</div></form>
   <div class="soft"><h2>What gets saved to your WaniKani account</h2><p style="margin:6px 0 0">Lessons you finish, review answers, your synonyms and your notes. An answer is sent once every part of an item is right, and it can’t be taken back after that.</p></div>${footer()}</div>`);
   if($('wkDaily'))$('wkDaily').onchange=()=>{const n=Math.min(50,Math.max(0,Math.round(Number($('wkDaily').value)||0)));$('wkDaily').value=n;if(api.saveSettings({lessons:n})){toast('Saved.');window.Home?.render()}};
+  if($('wkDailyReviews'))$('wkDailyReviews').onchange=()=>{const n=Math.min(1000,Math.max(0,Math.round(Number($('wkDailyReviews').value)||0)));$('wkDailyReviews').value=n;if(api.saveSettings({reviews:n})){toast('Saved.');window.Home?.render()}};
   if($('wkRemove'))$('wkRemove').onclick=async()=>{const n=api.outbox().length;if(!confirm(n?`${plural(n,'answer')} not sent yet will be lost. Remove the token?`:'Remove the token from this browser? Your WaniKani progress is not affected.'))return;await api.disconnect();refreshProblem='';window.Home?.render();settings('');toast('Token removed.')};
   if($('wkSample'))$('wkSample').onclick=async()=>{resetSample();api.useSample(true);await api.refresh();hub()};
   $('wkForm').onsubmit=async e=>{e.preventDefault();const button=$('wkConnect');button.disabled=true;button.textContent='Connecting…';$('wkMessage').textContent='';
@@ -137,8 +138,8 @@ export async function startReviews(){
   const id=begin();show('<p role="status">Getting your reviews…</p>');
   try{
     if(!api.isSample()){await api.flush();await api.refresh()}
-    let list=api.available().reviews;if(id!==screen)return;if(!list.length)return hub();
-    if(api.state().order==='lower_levels_first'){const all=await api.subjects(list.map(a=>a.subject));list=shuffle(list).sort((a,b)=>(all.get(a.subject)?.data.level??99)-(all.get(b.subject)?.data.level??99)).slice(0,10)}else list=shuffle(list).slice(0,10);
+    const left=api.available(),size=Math.min(10,left.reviewsToday||10);let list=left.reviews;if(id!==screen)return;if(!list.length)return hub();
+    if(api.state().order==='lower_levels_first'){const all=await api.subjects(list.map(a=>a.subject));list=shuffle(list).sort((a,b)=>(all.get(a.subject)?.data.level??99)-(all.get(b.subject)?.data.level??99)).slice(0,size)}else list=shuffle(list).slice(0,size);
     const found=await api.subjects(list.map(a=>a.subject)),items=list.map(a=>found.get(a.subject)).filter(s=>s&&!s.data.hidden_at);if(id!==screen)return;
     if(!items.length)throw Error('WaniKani did not return these items.');
     const r=run=newRun({kind:'review',quiz:new Quiz(items),assignments:new Map(list.map(a=>[a.subject,a]))});const extras=loadExtras(r,items);await extras;if(id!==screen||run!==r)return;question();
@@ -183,11 +184,11 @@ function save(item){
 function finish(){
   const r=run,q=r.quiz,lesson=r.kind==='lesson';
   r.summary=()=>{
-    const {reviews,lessonsToday}=api.available(),unsent=api.outbox().length;
+    const {reviews,lessonsToday,reviewsToday}=api.available(),unsent=api.outbox().length;
     show(`<div class="narrow"><h1>${q.finished.length?lesson?'Lessons learned':'Set finished':'Nothing finished yet'}</h1><p class="mute" id="wkSync" role="status"></p><div class="list" style="margin:20px 0 28px">${q.finished.map(i=>{const a=r.assignments.get(i.subject.id),done=r.saved.get(a.id);return`<div><span class="row"><span class="chip k-${i.subject.object}"><b lang="ja">${face(i.subject)}</b></span> ${esc(mainMeaning(i.subject))}</span><span class="mute">${done?.refused?esc(done.refused):done?(lesson?'✓ Saved':`${esc(stageName(a.stage))} → <b style="color:var(--ink)">${esc(stageName(done.stage))}</b>`):problem?'Not sent yet':'Saving…'}</span></div>`}).join('')}</div>
-    <div class="row">${reviews.length&&!lesson?`<button class="button go" id="wkMore">Another ${words(Math.min(10,reviews.length))}</button>`:lessonsToday?`<button class="button go" id="wkLearn">${lesson?'More lessons':'Start lessons'}</button>`:''}${unsent&&problem?'<button class="button secondary" id="wkSend">Send now</button>':''}<button class="button ${(reviews.length&&!lesson)||lessonsToday?'secondary':'go'}" id="wkHome">Back to today</button></div>${footer()}</div>`);
+    <div class="row">${reviewsToday&&!lesson?`<span class="mute" style="width:100%">${reviewsToday} left today</span><button class="button go" id="wkMore">Another ${words(Math.min(10,reviewsToday))}</button>`:lessonsToday?`<button class="button go" id="wkLearn">${lesson?'More lessons':'Start lessons'}</button>`:''}${unsent&&problem?'<button class="button secondary" id="wkSend">Send now</button>':''}${!reviewsToday&&reviews.length&&!lesson?'<button class="button secondary" id="wkExtra">Ten extra</button>':''}<button class="button ${(reviewsToday&&!lesson)||lessonsToday?'secondary':'go'}" id="wkHome">Back to today</button></div>${footer()}</div>`);
     status();if(!problem&&!unsent&&$('wkSync'))$('wkSync').textContent=api.isSample()?'Sample account. Nothing was sent.':q.finished.length?'Everything is saved to WaniKani.':'';
-    if($('wkMore'))$('wkMore').onclick=startReviews;if($('wkLearn'))$('wkLearn').onclick=startLessons;if($('wkSend'))$('wkSend').onclick=send;$('wkHome').onclick=()=>go('today');
+    if($('wkMore'))$('wkMore').onclick=startReviews;if($('wkExtra'))$('wkExtra').onclick=startReviews;if($('wkLearn'))$('wkLearn').onclick=startLessons;if($('wkSend'))$('wkSend').onclick=send;$('wkHome').onclick=()=>go('today');
   };
   r.draw=r.refreshDetails=null;r.summary();
 }

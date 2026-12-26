@@ -19,19 +19,10 @@
   <a class="skip-link" href="#mainContent">Skip to content</a>
   <header class="site-header">
     <button class="site-brand" data-go="today" aria-label="Interview Helper, back to today">Interview Helper</button>
-    <button class="text-link" data-go="more" id="openMore">Everything else</button>
     <button class="text-link" data-go="today" id="backDashboard" hidden>Back to today</button>
   </header>
   <main class="workspace" id="mainContent">
     <section class="view active" id="view-today"><div id="homeRoot"><p role="status">Getting your day ready. If this stays here, reload the page.</p></div></section>
-
-    <section class="view" id="view-more"><h1>Everything else</h1><div class="list" id="moreList">
-      <button data-go="schedule"><b>Schedule and courses</b><span>Your week, and where you are in each course</span></button>
-      <button data-go="flashcards"><b>Code cards and mistakes</b><span>Review, add a card, or note something you got wrong</span></button>
-      <button data-go="bank"><b>Question bank</b><span>Interview questions with answers</span></button>
-      <button data-go="resources"><b>Resources</b><span>Links to the courses and references used here</span></button>
-      <button data-go="progress"><b>Progress</b><span>What you have finished so far</span></button>
-    </div></section>
 
     <section class="view" id="view-schedule">
       <div class="page-head"><div><h1>Schedule</h1><p>Odin: Tuesday, Thursday and Saturday. Monday, Wednesday and Friday: LeetCode, JS Den and CS50P Python. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
@@ -432,7 +423,7 @@ function toast(t){const el=document.getElementById("toast");el.textContent=t;el.
 function go(view){
   const target=document.getElementById("view-"+view);if(!target)return;
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v===target));
-  document.getElementById("backDashboard").hidden=view==="today";document.getElementById("openMore").hidden=view!=="today";
+  document.getElementById("backDashboard").hidden=view==="today";
   if(view==="today")renderToday();if(view==="schedule")renderPlanner();if(view==="flashcards")buildQueue();if(view==="bank")renderBank();if(view==="resources")renderResources("All");if(view==="progress")renderProgress();
   const heading=target.querySelector("h1");if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});document.title=(view==="today"?"Today":heading.textContent)+" · Interview Helper";}
   window.scrollTo({top:0,behavior:"auto"});
