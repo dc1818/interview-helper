@@ -26,7 +26,7 @@ try:
     for _test in _payload_data.get("tests", []):
         try:
             _args = copy.deepcopy(_test["args"])
-            _actual = _scope["solve"](*_args)
+            _actual = _scope[_payload_data.get("function") or "solve"](*_args)
             _expected = _test["expected"]
             _ok = _actual == _expected
             _title = _payload_data.get("title", "")

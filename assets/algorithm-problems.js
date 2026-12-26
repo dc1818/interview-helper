@@ -145,7 +145,7 @@ def solve(first, second):
     value, left, right = tree
     return [value, solve(right), solve(left)]`},
 {title:'Same Tree',level:'Easy',goal:'Say whether two trees are exactly the same.',
- gives:[['first','a tree'],['second','a tree']],returns:'`True` if both have the same values in the same places. Otherwise, `False`.',rules:[tree,'Python can compare lists with ==, but practise comparing them step by step. LeetCode’s trees can’t be compared that way.'],
+ gives:[['first','a tree'],['second','a tree']],returns:'`True` if both have the same values in the same places. Otherwise, `False`.',rules:[tree,'Python can compare lists with ==, but practice comparing them step by step. LeetCode’s trees can’t be compared that way.'],
  why:'Both have a 1 with nothing under it.',tests:[['The same tree',[[1,null,null],[1,null,null]],true],['The same values in other places',[[1,[2,null,null],null],[1,null,[2,null,null]]],false],['Two empty trees',[null,null],true],['One value is different',[[1,[2,null,null],null],[1,[3,null,null],null]],false],['Only one is empty',[null,[1,null,null]],false]],
  hint:'First handle the cases where one or both are empty. Then compare the values, then both sides.',idea:'Two trees match when their values match, their left sides match and their right sides match.',cost:'O(n) time. The space is the height of the tree.',
  answer:`def solve(first, second):
@@ -216,10 +216,10 @@ def solve(values, k):
                         seen.add((ny, nx))
                         stack.append((ny, nx))
     return islands`},
-{title:'Flood Fill',level:'Easy',goal:'Recolour an area, like the paint bucket in a drawing program.',
- gives:[['grid','a list of rows of colours, as numbers'],['row','the row to start in, from 0'],['col','the column to start in, from 0'],['color','the new colour']],returns:'The grid after the fill.',rules:['Fill the starting square, and every connected square that has the same colour as it.','Connected means above, below, left or right.','If the new colour is the same as the old one, nothing changes.'],
- why:'The three connected 1s become 2. The 0 stays.',tests:[['A corner stays as it was',[[[1,1],[1,0]],0,0,2],[[2,2],[2,0]]],['The same colour again',[[[1]],0,0,1],[[1]]],['Diagonals don’t connect',[[[1,0],[0,1]],0,0,5],[[5,0],[0,1]]],['Starting in the middle',[[[0,3,0],[3,3,3]],1,1,7],[[0,7,0],[7,7,7]]]],
- hint:'Remember the old colour first. What would happen if the old and new colours were the same?',idea:'Start from one square and spread to its neighbours that still have the old colour.',cost:'O(rows × columns) time and space.',
+{title:'Flood Fill',level:'Easy',goal:'Recolor an area, like the paint bucket in a drawing program.',
+ gives:[['grid','a list of rows of colors, as numbers'],['row','the row to start in, from 0'],['col','the column to start in, from 0'],['color','the new color']],returns:'The grid after the fill.',rules:['Fill the starting square, and every connected square that has the same color as it.','Connected means above, below, left or right.','If the new color is the same as the old one, nothing changes.'],
+ why:'The three connected 1s become 2. The 0 stays.',tests:[['A corner stays as it was',[[[1,1],[1,0]],0,0,2],[[2,2],[2,0]]],['The same color again',[[[1]],0,0,1],[[1]]],['Diagonals don’t connect',[[[1,0],[0,1]],0,0,5],[[5,0],[0,1]]],['Starting in the middle',[[[0,3,0],[3,3,3]],1,1,7],[[0,7,0],[7,7,7]]]],
+ hint:'Remember the old color first. What would happen if the old and new colors were the same?',idea:'Start from one square and spread to its neighbors that still have the old color.',cost:'O(rows × columns) time and space.',
  answer:`def solve(grid, row, col, color):
     old = grid[row][col]
     if old == color:
@@ -232,8 +232,8 @@ def solve(values, k):
             stack += [(r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)]
     return grid`},
 {title:'Clone Graph',level:'Medium',goal:'Make a full copy of a graph that shares nothing with the original.',
- gives:[['graph','a dictionary. Each key is a node, and its value is the list of its neighbours']],returns:'A new dictionary with the same nodes and neighbours.',rules:['Copy the neighbour lists too. Changing the copy must never change the original.','LeetCode uses Node objects with .val and .neighbors, so there you also need to remember which nodes you have copied.'],
- why:'It looks the same, but the dictionary and both lists are new.',tests:[['Two connected nodes',[{a:['b'],b:['a']}],{a:['b'],b:['a']}],['An empty graph',[{}],{}],['A node without neighbours',[{a:[]}],{a:[]}]],
+ gives:[['graph','a dictionary. Each key is a node, and its value is the list of its neighbors']],returns:'A new dictionary with the same nodes and neighbors.',rules:['Copy the neighbor lists too. Changing the copy must never change the original.','LeetCode uses Node objects with .val and .neighbors, so there you also need to remember which nodes you have copied.'],
+ why:'It looks the same, but the dictionary and both lists are new.',tests:[['Two connected nodes',[{a:['b'],b:['a']}],{a:['b'],b:['a']}],['An empty graph',[{}],{}],['A node without neighbors',[{a:[]}],{a:[]}]],
  hint:'graph.copy() makes a new dictionary, but it still holds the original lists.',idea:'Make a new list for every node, instead of reusing the old one.',cost:'O(nodes + connections) time and space.',
  answer:`def solve(graph):
     return {node: list(neighbors) for node, neighbors in graph.items()}`}]],
@@ -363,8 +363,8 @@ export function python(v){
   if(Array.isArray(v))return'['+v.map(python).join(', ')+']';if(typeof v==='object')return'{'+Object.entries(v).map(([k,x])=>python(k)+': '+python(x)).join(', ')+'}';return String(v);
 }
 /** Plain advice for a failed Python test. */
-export function pythonTip(t){
-  const e=t.error||'';let m;if(/^KeyError: 'solve'/.test(e))return'There is no function called solve. Keep the line that starts with def solve.';
+export function pythonTip(t,name='solve'){
+  const e=t.error||'';let m;if(e===`KeyError: '${name}'`)return`There is no function called ${name}. Keep the line that starts with def ${name}.`;
   if(m=e.match(/^NameError: name '(\w+)' is not defined/))return`There is nothing called ${m[1]}. Is it spelled the same way everywhere, and created before you use it?`;
   if(/^IndexError/.test(e))return'The code asked for a position that isn’t in the list. Check the first and last step of your loop, and the empty list.';
   if(/^RecursionError/.test(e))return'The function kept calling itself. It needs a case where it stops.';if(/^TypeError.*NoneType/.test(e))return'Something here is None. Check for the empty case first.';

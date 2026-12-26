@@ -14,7 +14,7 @@ try{
  await page.clock.setFixedTime(new Date('2026-10-23T15:00:00Z'));
  await page.goto(base);await page.waitForFunction(()=>window.Study);
  await page.evaluate(()=>localStorage.setItem('interview-helper-extra-tracks-v1',JSON.stringify({python:0,jsden:6,notes:{retained:'keep me'}})));
- await page.locator('[data-stop="code"]').click();await page.locator('#homeStart').click();assert.match(await page.locator('#workspaceRoot h1').textContent(),/Two Sum/);
+ await page.locator('[data-stop="code"]').click();await page.locator('#homeStart').click();await page.locator('#lessonLeave').click();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('interview-helper-web-lessons-v1'))['Hash maps'].known),true);assert.match(await page.locator('#workspaceRoot h1').textContent(),/Two Sum/);
  const solution='def solve(values, target):\n    for i in range(len(values)):\n        for j in range(i+1, len(values)):\n            if values[i]+values[j] == target: return [i,j]\n    return []';
  await page.locator('#studyCode').fill(solution);await page.locator('#studyReason').fill('Visit every pair. O(n²) time and O(1) auxiliary space. Distinct indices matter.');
  await page.locator('#studyRun').click();await page.waitForFunction(()=>!document.getElementById('studyRun').disabled);assert.equal(await page.locator('#runStatus').textContent(),'All 5 tests passed.');

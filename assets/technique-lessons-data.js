@@ -1,0 +1,364 @@
+// One short Python lesson for each algorithm technique, before its LeetCode problems. Written for this site.
+// Titles match the groups in algorithm-problems.js. A test runs every example, exercise and answer.
+const s=(say,code,options,answer,because,ask)=>({say,code,options,answer,because,ask});
+const handbook='https://www.techinterviewhandbook.org/algorithms/',docs='https://docs.python.org/3/';
+const lesson=(title,why,read,docsPage,steps,task,question,answer)=>({title,why,steps,question,answer,links:[['the Tech Interview Handbook',handbook+read+'/'],['the Python documentation',docs+docsPage]],
+  task:{...task,python:true,files:{'solution.py':task.starter},checks:task.tests.map(([name,args,expected])=>({name,args,expected}))}});
+const tree='A tree is `None` when it is empty. Otherwise it is `[value, left, right]`.';
+export const techniqueLessons=[
+lesson('Hash maps','Look things up at once, instead of searching for them.','hash-table','library/collections.html',[
+ s('A dictionary stores values under keys. Python turns the key into a number, its hash, and that tells it where to look. So finding a key takes about the same time in a small dictionary and a huge one.',
+`ages = {'Aki': 30, 'Mia': 25}
+ages['Ken'] = 41
+print('Mia' in ages, len(ages))`,['True 2','False 3','True 3'],2,'Ken was added, so there are three keys. `in` checks the keys without going through all of them.'),
+ s('A common use is counting. `get(key, 0)` gives the count so far, or 0 the first time you see a key.',
+`counts = {}
+for letter in 'banana':
+    counts[letter] = counts.get(letter, 0) + 1
+print(counts['a'])`,['3','1','6'],0,'Each “a” adds one to its own count. Python’s `Counter` does the same thing for you.'),
+ s('A set is a dictionary with only keys. Use it when all you need to know is “have I seen this before?”',
+`seen = set()
+for n in [4, 7, 4, 9]:
+    if n in seen:
+        print('again:', n)
+    seen.add(n)`,['again: 9','again: 4','again: 7'],1,'The second 4 is already in the set. One pass was enough.'),
+ s('Look for a loop inside a loop that searches for something. Remembering what you have seen in a dictionary often removes the inner loop.',null,['O(log n) time and no extra space','O(n) time, but it uses extra space','O(n²) time, but it uses less space'],1,'Each lookup is about O(1), so one pass is O(n). The price is the memory for the dictionary.','You replace the inner loop with a dictionary. What do you get?')],
+ {goal:'Find the first letter that appears only once.',todo:['Finish `first_single(text)`. `text` is a string.','First, go through the text and count each letter in a dictionary.','Then go through the text again, and return the first letter whose count is 1.','If there is no such letter, return `None`.'],
+ example:`first_single('noon')  # None
+first_single('level')  # 'v'`,starter:`def first_single(text):
+    counts = {}
+    # Count the letters, then find the first single one.
+`,hint:'You need two loops, one after the other, not one inside the other. The second loop goes over text again, because you want the first letter in the text.',
+ tests:[['One letter appears once',['level'],'v'],['The first of several',['swiss'],'w'],['Every letter repeats',['noon'],null],['An empty string',[''],null],['A single letter',['z'],'z']],
+ solution:`def first_single(text):
+    counts = {}
+    for letter in text:
+        counts[letter] = counts.get(letter, 0) + 1
+    for letter in text:
+        if counts[letter] == 1:
+            return letter
+    return None`},
+ 'When would you use a hash map, and what does it cost?','I use one when I need to look something up quickly, count things, or remember what I have seen. Lookups and inserts are O(1) on average, but O(n) in the worst case, if many keys collide. It also needs O(n) extra memory.'),
+
+lesson('Two pointers','Use two positions in a list, so you only go through it once.','array','tutorial/datastructures.html',[
+ s('A pointer here is just a variable that holds a position. Two of them can start at both ends and walk towards each other.',
+`word = 'level'
+left, right = 0, len(word) - 1
+while left < right:
+    print(word[left], word[right])
+    left += 1
+    right -= 1`,['l l\ne e\nv v','l l\ne e','l e\nv e'],1,'The loop stops when both reach the middle letter, because left is no longer smaller than right.'),
+ s('In a sorted list, moving a pointer has a known effect. Moving the left one to the right makes the sum larger. Moving the right one to the left makes it smaller.',
+`values = [1, 4, 6, 9]
+left, right = 0, 3
+# We want a sum of 10.
+if values[left] + values[right] > 10:
+    right -= 1
+elif values[left] + values[right] < 10:
+    left += 1
+print(left, right)`,['0 3','1 3','0 2'],0,'1 + 9 is exactly 10, so neither pointer moves.'),
+ s('Pointers can also go in the same direction. One reads every item, and the other marks where the next good item goes.',
+`values = [3, 0, 5, 0]
+write = 0
+for read in range(len(values)):
+    if values[read] != 0:
+        values[write] = values[read]
+        write += 1
+print(write, values[:write])`,['4 [3, 0, 5, 0]','2 [3, 0]','2 [3, 5]'],2,'Only 3 and 5 are kept. `write` moves on only when something was written.'),
+ s('Each time you move a pointer, you must be sure that you aren’t skipping the answer.',null,['Finding a pair with a given sum in a sorted list','Finding a pair with a given sum in an unsorted list','Counting how often each word appears'],0,'Sorted order is what tells you which pointer to move. Without it, you would sort first or use a dictionary.','Where do pointers from both ends work well?')],
+ {goal:'Join two sorted lists into one sorted list.',todo:['Finish `merge(first, second)`. Both are lists of numbers, smallest first.','Use one pointer for each list. Both start at 0.','Compare the two numbers they point at. Add the smaller one to the result, and move that pointer on.','When one list is finished, add everything left in the other.','Return the result. Don’t use `sort` or `sorted`: the lists are already in order.'],
+ example:`merge([1, 4, 9], [2, 3])  # [1, 2, 3, 4, 9]`,starter:`def merge(first, second):
+    result = []
+    i, j = 0, 0
+    # Compare first[i] with second[j], and keep the smaller one.
+    return result
+`,hint:'Loop while i < len(first) and j < len(second). After the loop, return result + first[i:] + second[j:]. One of those two parts is empty.',
+ tests:[['Two short lists',[[1,4,9],[2,3]],[1,2,3,4,9]],['One list is empty',[[],[5,6]],[5,6]],['The same number in both',[[1,2],[2,3]],[1,2,2,3]],['All of one comes first',[[1,2],[8,9]],[1,2,8,9]],['Both are empty',[[],[]],[]]],
+ solution:`def merge(first, second):
+    result = []
+    i, j = 0, 0
+    while i < len(first) and j < len(second):
+        if first[i] <= second[j]:
+            result.append(first[i])
+            i += 1
+        else:
+            result.append(second[j])
+            j += 1
+    return result + first[i:] + second[j:]`},
+ 'How do you know a problem might need two pointers?','The input is a list or string, and it is often sorted. I need a pair, or I compare both ends, or I move items within the list. Each step moves a pointer and safely rules something out, so it takes O(n) time and usually O(1) extra space.'),
+
+lesson('Binary search','Throw away half of what is left at every step.','sorting-searching','library/bisect.html',[
+ s('Think of finding a page in a book. You open it in the middle, see that you are too far, and ignore everything after it. Binary search does the same with a sorted list.',
+`low, high = 0, 100
+steps = 0
+while low < high:
+    middle = (low + high) // 2
+    high = middle
+    steps += 1
+print(steps)`,['7','100','50'],0,'100 is halved 7 times before nothing is left: 50, 25, 12, 6, 3, 1, 0. A million would take only about 20.'),
+ s('Keep one promise all the way through: if the target is there, it is between low and high. When the middle is too small, the middle itself is ruled out too.',
+`values = [2, 5, 8, 12, 16]
+target = 12
+low, high = 0, len(values) - 1
+middle = (low + high) // 2
+if values[middle] < target:
+    low = middle + 1
+print(low, high)`,['2 4','3 4','0 2'],1,'The middle is 8, at position 2. That is too small, so the search goes on from position 3.'),
+ s('The usual bug is a loop that never ends, because low and high stop changing.',
+`low, high = 3, 4
+middle = (low + high) // 2
+low = middle
+print(low, high)`,['4 4','3 3','3 4'],2,'Nothing changed, so this would repeat forever. `low = middle + 1` always makes progress.'),
+ s('You don’t need a target number. Any list that switches once from “no” to “yes” can be searched this way.',null,['The first day a sorted price list goes above 100','The largest number in an unsorted list','A word in a shuffled list'],0,'Every day before it is “no”, and every day from there on is “yes”. That single switch is all binary search needs.','What can you find with binary search?')],
+ {goal:'Find where a list switches from False to True.',todo:['Finish `first_true(values)`. The list has some `False` values, and then only `True` values.','Use binary search. Look at the middle: if it is `True`, the first one is there or to its left. If it is `False`, it is to its right.','Return the position of the first `True`, starting at 0.','If there is no `True`, return `-1`.'],
+ example:`first_true([False, False, True, True])  # 2
+first_true([False, False])  # -1`,starter:`def first_true(values):
+    low, high = 0, len(values)
+    # Narrow the range until low and high meet.
+`,hint:'While low < high: if values[middle] is True, set high = middle, because the middle might be the answer. Otherwise set low = middle + 1. At the end, check whether low is still inside the list.',
+ tests:[['The switch is in the middle',[[false,false,true,true]],2],['It never switches',[[false,false]],-1],['True from the start',[[true,true]],0],['Only the last one',[[false,false,false,true]],3],['An empty list',[[]],-1]],
+ solution:`def first_true(values):
+    low, high = 0, len(values)
+    while low < high:
+        middle = (low + high) // 2
+        if values[middle]:
+            high = middle
+        else:
+            low = middle + 1
+    return low if low < len(values) else -1`},
+ 'Why is binary search O(log n), and what does it need?','Every comparison removes half of what is left, so doubling the list adds only one step. It needs sorted data, or at least one clear switch from no to yes, and a way to jump straight to the middle.'),
+
+lesson('Trees','Solve the same small problem for each side.','tree','tutorial/controlflow.html#defining-functions',[
+ s('A tree starts with one value, the root. It can have a left side and a right side, and each of those is a tree too. On this site, a tree is written as `[value, left, right]`, and an empty one is `None`.',
+`tree = [5, [3, None, None], [8, None, None]]
+value, left, right = tree
+print(value, left[0], right[0])`,['5 None 8','3 5 8','5 3 8'],2,'The root is 5. `left` and `right` are whole trees, and their first item is their value.'),
+ s('Because each side is a tree, a function can call itself on both sides. This is recursion. The empty tree is where it stops.',
+`def count(tree):
+    if tree is None:
+        return 0
+    value, left, right = tree
+    return 1 + count(left) + count(right)
+
+print(count([5, [3, None, None], [8, None, None]]))`,['1','3','2'],1,'One for the root, plus one from each side. Every empty side adds 0.'),
+ s('It helps to trust the function. Assume it already gives the right answer for each side, and only decide how to combine the two.',null,['The larger of the two sides’ depths, plus 1','Both sides’ depths added together','The left side’s depth, plus 1'],0,'The deepest path goes through the deeper side, and the root adds one more level.','You know the depth of the left side and of the right side. What is the depth of the whole tree?'),
+ s('When you visit matters. Doing the left side first, then the value, then the right side is called in-order.',
+`def show(tree):
+    if tree is None:
+        return
+    value, left, right = tree
+    show(left)
+    print(value, end=' ')
+    show(right)
+
+show([5, [3, None, None], [8, None, None]])`,['5 3 8','3 8 5','3 5 8'],2,'In a binary search tree, smaller values are on the left and larger ones on the right. So in-order gives them sorted.')],
+ {goal:'Add up every number in a tree.',todo:['Finish `total(tree)`. '+tree,'If the tree is empty, return `0`.','Otherwise, return its value plus the total of the left side and the total of the right side.'],
+ example:`total([5, [3, None, None], [8, None, None]])  # 16
+total(None)  # 0`,starter:`def total(tree):
+    if tree is None:
+        return 0
+    value, left, right = tree
+    # Call total on both sides, and combine the results.
+`,hint:'The last line adds three things: value, total(left) and total(right).',
+ tests:[['Two levels',[[5,[3,null,null],[8,null,null]]],16],['An empty tree',[null],0],['One value',[[7,null,null]],7],['One long side',[[1,[2,[3,null,null],null],null]],6],['Negative numbers',[[5,[-5,null,null],null]],0]],
+ solution:`def total(tree):
+    if tree is None:
+        return 0
+    value, left, right = tree
+    return value + total(left) + total(right)`},
+ 'How do you write a recursive function for a tree?','I start with the empty tree, because that is where it stops. Then I assume the function works for the left and right sides, and combine their answers with the root’s value. It visits every node once, so it takes O(n) time. The space is the height of the tree, because of the calls that are still waiting.'),
+
+lesson('Heaps','Always have the smallest item ready.','heap','library/heapq.html',[
+ s('A heap is a list kept in a special order, so that the smallest item is always first. Python’s `heapq` works on a normal list.',
+`import heapq
+heap = []
+for n in [5, 1, 8]:
+    heapq.heappush(heap, n)
+print(heap[0])`,['5','8','1'],2,'The smallest item is always at position 0, whatever order you added them in.'),
+ s('`heappop` removes the smallest item and gives it to you. Then the next smallest moves to the front.',
+`import heapq
+heap = [4, 9, 2, 7]
+heapq.heapify(heap)
+print(heapq.heappop(heap), heapq.heappop(heap))`,['2 4','4 9','2 7'],0,'`heapify` turns a list into a heap in O(n) time. Each push or pop takes O(log n).'),
+ s('`heapq` only gives you the smallest. To get the largest, store the numbers as negatives, and turn them back when you take them out.',
+`import heapq
+heap = [-4, -9, -2]
+heapq.heapify(heap)
+print(-heapq.heappop(heap))`,['2','9','-9'],1,'−9 is the smallest of the negatives, so 9 is the largest of the real numbers.'),
+ s('A heap is not a fully sorted list. Only the first item is guaranteed. If you need everything in order once, sorting is simpler.',null,['You need the whole list sorted once','You need to find an item by its name','New items keep arriving, and you keep needing the smallest'],2,'Sorting again after every new item would be slow. A heap only does the little work that is needed.','When is a heap the better choice?')],
+ {goal:'Take the k smallest numbers from a list.',todo:['Finish `smallest(values, k)`. `values` is a list of numbers, and `k` is how many you want.','Make a copy of the list, and turn the copy into a heap with `heapq.heapify`.','Pop the smallest item `k` times, and put each one in a result list.','Return the result, smallest first. `k` is never larger than the list.'],
+ example:`smallest([7, 2, 9, 4], 2)  # [2, 4]`,starter:`import heapq
+
+def smallest(values, k):
+    heap = list(values)
+    # Turn heap into a real heap, then pop k times.
+`,hint:'heapq.heapify(heap) changes the list itself and returns nothing, so don’t write heap = heapq.heapify(heap).',
+ tests:[['The two smallest',[[7,2,9,4],2],[2,4]],['None at all',[[3,1],0],[]],['All of them',[[3,1,2],3],[1,2,3]],['Equal numbers',[[5,5,1],2],[1,5]],['Negative numbers',[[0,-3,4],1],[-3]]],
+ solution:`import heapq
+
+def smallest(values, k):
+    heap = list(values)
+    heapq.heapify(heap)
+    return [heapq.heappop(heap) for _ in range(k)]`},
+ 'What is a heap, and when is it better than sorting?','A heap keeps its smallest item at the front, and adding or removing takes O(log n). It is better than sorting when I only need the top few, or when items keep arriving. For the k largest, I keep a heap of size k, which takes O(n log k) time.'),
+
+lesson('Graphs and grids','Visit everything that is connected, once.','graph','library/collections.html#collections.deque',[
+ s('A graph is a set of nodes with connections between them, like stations on a train map. In Python, a dictionary can list each node’s neighbors.',
+`trains = {'A': ['B', 'C'], 'B': ['A'], 'C': ['A', 'D'], 'D': ['C']}
+print(len(trains['C']))`,['2','4','1'],0,'C is connected to A and D.'),
+ s('To visit everything you can reach, keep a list of nodes that are still waiting, and a set of those you have seen. Without the set, A and B would send you back and forth forever.',
+`trains = {'A': ['B'], 'B': ['A'], 'C': []}
+seen = {'A'}
+waiting = ['A']
+while waiting:
+    node = waiting.pop()
+    for other in trains[node]:
+        if other not in seen:
+            seen.add(other)
+            waiting.append(other)
+print(sorted(seen))`,["['A', 'B', 'C']","['A']","['A', 'B']"],2,'C isn’t connected to A, so it is never reached.'),
+ s('If you take the newest waiting node, you go deep first. That is depth-first search, with a stack. If you take the oldest, you go level by level. That is breadth-first search, with a queue.',
+`from collections import deque
+waiting = deque(['A', 'B', 'C'])
+print(waiting.popleft(), waiting.pop())`,['C A','A C','A B'],1,'`popleft` takes the oldest and `pop` takes the newest. Use a deque for a queue, because `pop(0)` on a list is slow.'),
+ s('A grid is a graph too. Each square is a node, and its neighbors are the squares above, below, left and right.',
+`row, col = 0, 2
+rows, cols = 2, 3
+for r, c in [(row + 1, col), (row - 1, col), (row, col + 1), (row, col - 1)]:
+    if 0 <= r < rows and 0 <= c < cols:
+        print(r, c)`,['1 2\n0 1','1 2\n-1 2\n0 3\n0 1','0 1'],0,'The other two are outside the grid. Always check this first: in Python, `grid[-1]` is the last row, not an error.')],
+ {goal:'Find every station you can reach on a train map.',todo:['Finish `reachable(trains, start)`. `trains` is a dictionary: each station has a list of its neighbors. `start` is where you begin.','Keep a set of the stations you have seen, and a list of stations that are waiting.','Take a station from the list. Add each neighbor you haven’t seen to both.','When nothing is waiting, return the stations you have seen as a sorted list. It includes `start`.'],
+ example:`reachable({'A': ['B'], 'B': ['A'], 'C': []}, 'A')  # ['A', 'B']`,starter:`def reachable(trains, start):
+    seen = {start}
+    waiting = [start]
+    # Visit until nothing is waiting.
+    return sorted(seen)
+`,hint:'Use while waiting: with node = waiting.pop(). Add a neighbor to seen at the same moment you add it to waiting, so it can’t get in twice.',
+ tests:[['One station can’t be reached',[{A:['B'],B:['A'],C:[]},'A'],['A','B']],['No neighbors',[{A:['B'],B:['A'],C:[]},'C'],['C']],['A long line',[{A:['B'],B:['A','C'],C:['B','D'],D:['C']},'A'],['A','B','C','D']],['A circle',[{A:['B'],B:['C'],C:['A']},'B'],['A','B','C']],['One-way tracks',[{A:['B'],B:[]},'B'],['B']]],
+ solution:`def reachable(trains, start):
+    seen = {start}
+    waiting = [start]
+    while waiting:
+        node = waiting.pop()
+        for other in trains[node]:
+            if other not in seen:
+                seen.add(other)
+                waiting.append(other)
+    return sorted(seen)`},
+ 'What is the difference between breadth-first and depth-first search?','Breadth-first search uses a queue and visits level by level, so it finds the path with the fewest steps when every connection counts the same. Depth-first search uses a stack or recursion and follows one path to its end first. Both need a set of seen nodes, and both take O(nodes + connections) time.'),
+
+lesson('Intervals','Sort time ranges, then compare neighbors.','interval','howto/sorting.html',[
+ s('An interval is a start and an end, such as a meeting from 9 to 11. Two intervals overlap when each one starts before the other ends.',
+`def overlap(a, b):
+    return a[0] < b[1] and b[0] < a[1]
+
+print(overlap([9, 11], [10, 12]), overlap([9, 10], [11, 12]))`,['True True','False True','True False'],2,'10 is between 9 and 11, so the first two overlap. The second pair is over before the other starts.'),
+ s('Always ask what happens when two intervals only touch. It decides between `<` and `<=`.',
+`first, second = [9, 10], [10, 11]
+print(second[0] < first[1], second[0] <= first[1])`,['True True','False True','False False'],1,'With `<` they don’t overlap, and with `<=` they do. The problem has to tell you which one it means.'),
+ s('Almost every interval problem starts by sorting. Python sorts lists of pairs by their first item. A `key` can choose something else.',
+`meetings = [[5, 6], [1, 9], [2, 3]]
+print(sorted(meetings)[0], sorted(meetings, key=lambda m: m[1])[0])`,['[1, 9] [2, 3]','[5, 6] [2, 3]','[1, 9] [1, 9]'],0,'[1, 9] starts first, but [2, 3] ends first.'),
+ s('After sorting by start, an interval can only overlap the ones just before it. So you need one pass, not every pair.',null,['O(n²), because of the pairs','O(n), because of the pass','O(n log n), because of the sort'],2,'The pass afterwards is only O(n), so the sort decides the total.','You sort n intervals and then go through them once. How long does it take?')],
+ {goal:'Check whether one person can attend every meeting.',todo:['Finish `can_attend(meetings)`. It gets a list of `[start, end]` pairs, in any order.','Sort the meetings by their start.','Compare each meeting with the one before it. If it starts before that one ends, return `False`.','If none overlap, return `True`. Meetings that only touch, such as `[9, 10]` and `[10, 11]`, are fine.'],
+ example:`can_attend([[13, 14], [9, 10]])  # True
+can_attend([[9, 11], [10, 12]])  # False`,starter:`def can_attend(meetings):
+    meetings = sorted(meetings)
+    # Compare each meeting with the one before it.
+`,hint:'Loop with for i in range(1, len(meetings)). Compare meetings[i][0], the start, with meetings[i - 1][1], the previous end.',
+ tests:[['Not in order, no overlap',[[[13,14],[9,10]]],true],['Two overlap',[[[9,11],[10,12]]],false],['They only touch',[[[9,10],[10,11]]],true],['No meetings',[[]],true],['One inside another',[[[1,9],[20,21],[2,3]]],false]],
+ solution:`def can_attend(meetings):
+    meetings = sorted(meetings)
+    for i in range(1, len(meetings)):
+        if meetings[i][0] < meetings[i - 1][1]:
+            return False
+    return True`},
+ 'How do you approach a problem about time ranges?','I ask whether ranges that only touch count as overlapping. Then I sort, usually by start, so that I only compare each range with the last one I kept. When I want to keep as many as possible, I sort by end. The sort makes it O(n log n).'),
+
+lesson('Stacks','The last thing in is the first thing out.','stack','tutorial/datastructures.html#using-lists-as-stacks',[
+ s('A stack is like a pile of plates: you add to the top and take from the top. A Python list does this with `append` and `pop`.',
+`stack = []
+stack.append('a')
+stack.append('b')
+stack.append('c')
+stack.pop()
+print(stack[-1])`,['c','b','a'],1,'c was on top, so it left first. `stack[-1]` looks at the top without removing it.'),
+ s('Use a stack when the most recent thing has to be finished first. Brackets work this way, and so does the undo button.',
+`stack = []
+for c in '([':
+    stack.append(c)
+print('Close', stack.pop(), 'first')`,['Close [ first','Close ( first','Close ([ first'],0,'[ was opened last, so it has to be closed before (.'),
+ s('Taking from an empty stack is an error, so check it first. An empty list counts as false.',
+`stack = []
+if stack and stack[-1] == '(':
+    print('match')
+else:
+    print('no match')`,['match','an error','no match'],2,'`stack and …` stops at once when the stack is empty, so `stack[-1]` never runs.'),
+ s('A stack can also hold things that are waiting for an answer. When a new item answers some of them, you take those off the top.',
+`waiting = [70, 65, 60]
+today = 68
+while waiting and waiting[-1] < today:
+    waiting.pop()
+print(waiting)`,['[70]','[70, 65, 60]','[]'],0,'68 is warmer than 60 and 65, so both leave. 70 is still waiting. This is called a monotonic stack, because its numbers stay in order.')],
+ {goal:'Remove neighboring letters that are the same, until none are left.',todo:['Finish `remove_pairs(text)`.','Go through the text one letter at a time, and keep a stack.','If the letter is the same as the top of the stack, take the top off. Both letters are gone.','Otherwise, put the letter on the stack.','Return what is left on the stack as a string.'],
+ example:`remove_pairs('abbac')  # 'c'`,starter:`def remove_pairs(text):
+    stack = []
+    # Compare each letter with the top of the stack.
+    return ''.join(stack)
+`,hint:'In abbac, bb goes first. That puts the two a’s next to each other, and the stack handles this by itself. Check that the stack isn’t empty before you use stack[-1].',
+ tests:[['One pair makes another',['abbac'],'c'],['Nothing to remove',['abc'],'abc'],['Everything goes',['noon'],''],['An empty string',[''],''],['Three in a row',['aaa'],'a']],
+ solution:`def remove_pairs(text):
+    stack = []
+    for letter in text:
+        if stack and stack[-1] == letter:
+            stack.pop()
+        else:
+            stack.append(letter)
+    return ''.join(stack)`},
+ 'When would you use a stack?','When the most recent item has to be handled first: matching brackets, undo, or visiting a graph depth-first. It also helps when items wait for a later one, such as the next warmer day. Adding and removing at the top are both O(1).'),
+
+lesson('Dynamic programming','Solve small versions first, and remember the answers.','dynamic-programming','library/functools.html#functools.cache',[
+ s('Some problems are made of smaller copies of themselves. In the Fibonacci numbers, each one is the sum of the two before it. Plain recursion works, but it solves the same small problems again and again.',
+`calls = 0
+def fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(6), calls)`,['8 6','8 25','8 7'],1,'It took 25 calls for such a small number. For 40 it would take over 300 million.'),
+ s('The fix is to remember each answer. This is called memoization, and Python’s `cache` does it for you.',
+`from functools import cache
+calls = 0
+
+@cache
+def fib(n):
+    global calls
+    calls += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(6), calls)`,['8 7','8 25','6 7'],0,'Each number from 0 to 6 is worked out once.'),
+ s('You can also start with the smallest answers and build up in a list. There is no recursion, and it is easier to follow step by step.',
+`best = [0, 1]
+for n in range(2, 7):
+    best.append(best[n - 1] + best[n - 2])
+print(best)`,['[0, 1, 2, 3, 4, 5, 6]','[0, 1, 1, 2, 3, 5]','[0, 1, 1, 2, 3, 5, 8]'],2,'Every new answer uses the two before it. If you only need the last two, you can keep two variables instead of a list.'),
+ s('To find the rule, look at the last choice you make. Say you take from a house or skip it, and you can never take from two next to each other.',null,['The best up to the previous house, plus 9','The best up to two houses back, plus 9','Just 9'],1,'If you take this house, the previous one is not allowed. Then compare that with skipping, and keep the larger.','This house has 9. What is the best total if you take it?')],
+ {goal:'Climb a staircase as cheaply as possible.',todo:['Finish `cheapest(costs)`. `costs[i]` is what you pay when you stand on step `i`. There are at least two steps.','You can start on step 0 or step 1.','From a step, you can go up 1 or 2 steps.','The top is just after the last step. Return the lowest total cost to get there.'],
+ note:'Work out the cheapest way to reach each step, starting from the bottom.',
+ example:`cheapest([10, 15, 20])  # 15
+cheapest([1, 100, 1, 1])  # 2`,starter:`def cheapest(costs):
+    # reach[i] is the cheapest way to get to step i, before paying for it.
+    # Getting to step 0 or step 1 is free, because you can start there.
+    reach = [0, 0]
+    return reach[-1]
+`,hint:'You come to step i from step i - 1 or step i - 2, and you pay for the one you leave. So reach[i] is the smaller of reach[i - 1] + costs[i - 1] and reach[i - 2] + costs[i - 2]. Go up to i = len(costs), which is the top.',
+ tests:[['Start on step 1 and jump',[[10,15,20]],15],['Avoid the expensive step',[[1,100,1,1]],2],['Two steps',[[5,3]],3],['Free steps',[[0,0,0]],0],['A longer staircase',[[1,100,1,1,1,100,1,1,100,1]],6]],
+ solution:`def cheapest(costs):
+    reach = [0, 0]
+    for i in range(2, len(costs) + 1):
+        one = reach[i - 1] + costs[i - 1]
+        two = reach[i - 2] + costs[i - 2]
+        reach.append(min(one, two))
+    return reach[-1]`},
+ 'What is dynamic programming, and how do you spot it?','It means solving smaller versions of a problem and reusing their answers. I look for two signs: the best answer is built from the best answers to smaller parts, and the same parts come up again and again. I write the rule for the last choice, set the first answers, and then either cache a recursive function or fill a list.')
+];

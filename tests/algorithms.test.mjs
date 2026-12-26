@@ -1,6 +1,6 @@
 // Runs every answer with the site's own Python checking code. Needs Python on this computer.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {spawnSync} from 'node:child_process';
-import {problems,python,pythonTip} from '../assets/algorithm-problems.js';
+import {problems,python,pythonTip} from '../assets/algorithm-problems.js';import {techniqueLessons} from '../assets/technique-lessons-data.js';
 const frame=fs.readFileSync(new URL('../assets/runner-frame.html',import.meta.url),'utf8'),checker=frame.match(/runPythonAsync\(`([\s\S]*?)`\)/)[1].trimEnd();
 const exe=['python','python3'].find(p=>spawnSync(p,['--version']).status===0);
 function run(jobs){const body=checker.split('\n');body[body.length-1]='print(json.dumps(_result))';
@@ -19,3 +19,15 @@ test('mistakes get a line number and plain advice',{skip:!exe&&'Python is not in
   const syntax=one('def solve(values, target)\n    pass');assert.match(syntax.error,/line 1/);assert.doesNotMatch(syntax.error,/_payload/);
   const clone=problems.find(p=>p.title==='Clone Graph');assert.equal(run([{title:clone.title,tests:clone.tests,code:'def solve(graph):\n    return graph.copy()'}])[0].tests[0].passed,false)});
 test('values are written the Python way',()=>assert.equal(python([null,true,'a',{b:[1]}]),"[None, True, 'a', {'b': [1]}]"));
+test('one lesson for each technique: examples, exercises and answers are right',{skip:!exe&&'Python is not installed'},()=>{
+  assert.deepEqual(techniqueLessons.map(l=>l.title),[...new Set(problems.map(p=>p.group))]);
+  const steps=techniqueLessons.flatMap(l=>l.steps),shown=steps.filter(x=>!x.ask);for(const x of steps){assert.equal(new Set(x.options).size,3);assert.ok(x.ask||x.code)}
+  const n=[0,0,0];steps.forEach(x=>n[x.answer]++);assert.ok(Math.min(...n)>=8,n.join());
+  const print='import json,sys,io,contextlib\nfor code in json.load(sys.stdin):\n    out=io.StringIO()\n    with contextlib.redirect_stdout(out):\n        exec(code,{})\n    print(json.dumps(out.getvalue().strip()))\n';
+  const r=spawnSync(exe,['-X','utf8','-c',print],{input:JSON.stringify(shown.map(x=>x.code)),encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.deepEqual(r.stdout.trim().split('\n').map(x=>JSON.parse(x)),shown.map(x=>x.options[x.answer]));
+  const name=t=>t.starter.match(/def (\w+)/)[1],job=(t,code)=>({code,tests:t.checks,function:name(t)}),tasks=techniqueLessons.map(l=>l.task);
+  run(tasks.map(t=>job(t,t.solution))).forEach((x,i)=>{assert.deepEqual(x.tests?.filter(y=>!y.passed),[],techniqueLessons[i].title+(x.error||''));assert.equal(x.tests.length,tasks[i].checks.length)});
+  run(tasks.map(t=>job(t,t.starter))).forEach((x,i)=>assert.ok(x.tests.some(y=>!y.passed),techniqueLessons[i].title));
+  // The examples in the instructions are real too.
+  for(const t of tasks){const lines=t.example.split('\n').map(x=>x.match(/^(.*?)  # (.+)$/));assert.ok(lines.every(Boolean));const y=run([{code:t.solution+'\ndef solve():\n    return ['+lines.map(m=>m[1]).join(',')+']',tests:[{name:'x',args:[],expected:null}]}])[0];assert.equal(y.tests[0].actual,'['+lines.map(m=>m[2]).join(', ')+']')}
+});
