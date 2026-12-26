@@ -6,9 +6,9 @@ A self-contained interview preparation dashboard for junior software engineering
 
 - A home page that shows today as a train line: one stop at a time, with how long it takes
 - WaniKani lessons and reviews from your own account (unofficial), sent back as you finish them
-- Web development lessons that teach, check and quiz each topic on the site (the first section, 11 lessons, so far)
+- Web development lessons that teach, check and quiz each topic on the site (17 of 53 so far: JavaScript, and React up to state and effects). React on Monday, Wednesday and Friday, the rest on the other study days
 - A Japanese watching guide with a library of shows, videos, podcasts and books
-- Sequential Odin, CS50P, JavaScript and algorithm study tracks
+- Sequential web development, CS50P and algorithm study tracks
 - A sourced interview-question bank covering software, web, algorithms, SQL, data engineering, testing, system design, and behavioral interviews
 - Concise and expanded answers with examples, common traps, question-bank attribution, and technical-reference links
 - Browser-based spaced-repetition scheduling with Again, Hard, Good, and Easy ratings
@@ -51,7 +51,7 @@ See DESIGN.md for the approved visual direction and interface validation checkli
 - The real 85-video mapping comes from Discrete Mathematics Study Helper release 2.8.12. Watch completion is manual. Reading and exercise completion are shared across groups that revisit a section. The importer uses PDF bookmarks when available, preserves shared boundary pages, and links section exercises, odd-numbered answers and optional chapter material. Unmatched page references can be corrected manually. Practice now extracts individual questions, preserves their native formulas/tables/diagrams, and offers previous/next navigation, per-question drafts and reversible completion. Odd answers are linked to the exact section and exercise number, hidden by default, and remain available in the source PDF for diagrams. Answers are never fabricated or automatically graded.
 - Scanned PDFs require OCR before import. The web parser is a browser adaptation with editable boundaries, not the desktop PyMuPDF parser; see THIRD_PARTY.md.
 - Scheduled algorithms have original Python exercises and runnable practice tests. Python can use small imported text/CSV/JSON files and supplied stdin lines. They are temporary per run.
-- JavaScript runs in a worker. Odin workspaces also offer a sandboxed HTML/CSS/JavaScript preview. Backend servers/databases and official course checks remain in the linked development environment.
+- JavaScript runs in a worker. Web development lessons show pages and React components in a sandboxed preview. React and Babel load from jsDelivr at pinned versions with integrity checks, so React lessons need an internet connection. Backend servers/databases and official course checks remain in the linked development environment.
 - Rust currently provides four foundation lessons (mutability, functions, borrowing, Option/match) with real compilation via Rust Playground. Running code sends only that code to the public service, as stated beside the button.
 - Runtime downloads and YouTube require internet access. Code and notes remain saved if a service fails. Code drafts are private browser storage, not cloud synchronization.
 

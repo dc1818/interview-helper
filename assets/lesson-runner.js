@@ -53,6 +53,38 @@ export function pageDocument(task,files){
 <script>(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));${safe(runner(task.checks))}
 parent.postMessage({type:'lesson-page',results:__results,error:__errors.join('\\n')},'*')})()</script></body></html>`;
 }
+// React 18 is the last version that comes as plain script files. The parts taught here work the same in newer versions.
+const cdn='https://cdn.jsdelivr.net/npm/',reactFiles=[['react@18.3.1/umd/react.development.js','hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L'],['react-dom@18.3.1/umd/react-dom.development.js','u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm']];
+export const babelFile=[cdn+'@babel/standalone@7.26.4/babel.min.js','sha384-x/ilTFv/u/eu6YSmkFDZl5V5Mm/pkxxcVv2cVJOrr1J0rvILhMvRBCy6yA75wYBj'];
+/** Turn one JSX file into plain JavaScript. The Babel library is passed in. */
+export function compileReact(babel,code){
+  if(!/export\s+default/.test(code))code+='\nexport default App;';
+  return babel.transform(code,{filename:'App.jsx',presets:[['react',{runtime:'classic'}]],plugins:['transform-modules-commonjs']}).code;
+}
+/** A page that shows a React component, then runs the checks on fresh copies of it. */
+export function reactDocument(task,compiled){
+  const safe=s=>s.replace(/<\/script/gi,'<\\/script');
+  return`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/; style-src 'unsafe-inline'; img-src data:;"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{color-scheme:dark;background:#26272b;color:#e6e6e1}body{font:18px sans-serif;padding:16px}button,input{font:inherit;padding:6px 12px;margin:3px}input[type=checkbox]{width:20px;height:20px}</style></head><body><div id="root"></div>
+<script>const __errors=[],warnings=[],timers=new Set();const __note=m=>{m=String(m);if(!__errors.includes(m))__errors.push(m)};
+addEventListener('error',e=>{if(e.message)__note(e.message)});addEventListener('unhandledrejection',e=>__note(e.reason&&e.reason.message||e.reason));
+console.error=(...a)=>{let i=1;warnings.push(typeof a[0]==='string'?a[0].replace(/%s/g,()=>String(a[i++])):String(a[0]))};console.warn=console.info=()=>{};
+const __set=setInterval,__clear=clearInterval;window.setInterval=(...a)=>{const id=__set(...a);timers.add(id);return id};window.clearInterval=id=>{timers.delete(id);__clear(id)};
+addEventListener('submit',e=>{if(!e.defaultPrevented){e.preventDefault();__note('The form would reload the page here. Call event.preventDefault() first.')}});</script>
+${reactFiles.map(([f,hash])=>`<script src="${cdn+f}" integrity="sha384-${hash}" crossorigin="anonymous"></script>`).join('')}
+<script>const exports={};(function(exports,require){${safe(compiled)}
+})(exports,name=>{if(name==='react')return React;throw new Error('This practice page only has react, not '+name)});</script>
+<script>(async()=>{
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),h=window.React&&React.createElement,send=(results,error)=>parent.postMessage({type:'lesson-page',results,error},'*');
+if(!window.React||!window.ReactDOM)return send(null,'React could not be loaded. Check your internet connection and try again.');
+const {default:App,...parts}=exports;if(!App)return send(null,__errors.join('\\n')||'App.jsx needs a default export.');
+const show=async element=>{const el=document.createElement('div');document.body.append(el);const root=ReactDOM.createRoot(el);root.render(element);await wait(20);const v={el,text:()=>el.innerText,
+  click:async s=>{const x=el.querySelector(s);if(!x)throw new Error('There is no '+s+' on the page.');x.click();await wait(20)},press:async label=>{const b=[...el.querySelectorAll('button')].find(x=>x.textContent.trim()===label);if(!b)throw new Error('There is no '+label+' button.');b.click();await wait(20)},
+  type:async(s,text)=>{const x=el.querySelector(s);if(!x)throw new Error('There is no '+s+' on the page.');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(x,text);x.dispatchEvent(new Event('input',{bubbles:true}));await wait(20)},
+  update:async e=>{root.render(e);await wait(20)},gone:async()=>{root.unmount();el.remove();await wait(10)}};__open.push(v);return v},__open=[];
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));await wait(30);
+${safe(`const {${task.parts?.join(',')||''}}=parts;`+runner(task.checks.map(([n,c])=>[n,`try{${c}}finally{for(const v of __open.splice(0))await v.gone()}`])))}
+send(__results,__errors.join('\\n'))})()</script></body></html>`;
+}
 export function readResults(output){
   const text=String(output||''),i=text.lastIndexOf(marker);if(i<0)return{output:text,results:null};
   return{output:text.slice(0,i),results:JSON.parse(text.slice(i+marker.length).split('\n')[0])};

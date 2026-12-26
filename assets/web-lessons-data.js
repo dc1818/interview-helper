@@ -1,5 +1,6 @@
 // Web development lessons, written for this site to match the course's topics in order.
 // A step shows code and asks what it prints; tests run every example to confirm the marked answer.
+import {reactLessons} from './react-lessons-data.js';
 const p=(say,code,options,answer,because)=>({say,code,options,answer,because});
 const q=(say,ask,options,answer,because,code)=>({say,ask,options,answer,because,code});
 const lesson='https://www.theodinproject.com/lessons/',mdn='https://developer.mozilla.org/en-US/docs/';
@@ -409,8 +410,8 @@ form.addEventListener('submit', async event => {
 <p id="temp"></p>
 <p id="message"></p>
 <button id="unit" type="button">Switch °F / °C</button>
-`,'style.css':`body { font: 18px sans-serif; padding: 20px; background: #fff3d6; }
-body.cold { background: #cfe3f5; }
+`,'style.css':`body { font: 18px sans-serif; padding: 20px; background: #3a2f1c; color: #f2ead8; }
+body.cold { background: #1c3247; }
 #temp { font-size: 40px; margin: 0; }
 `},hint:'Keep let weather = null and let celsius = false at the top. Write show(), which fills the page from those two. The submit handler gets the data, saves it in weather and calls show(). The unit button flips celsius and calls show() again.',
   checks:[['Searching for Tokyo shows its name and 68°F',`await __search('Tokyo');const t=document.querySelector('#temp').textContent;return /Tokyo/.test(document.querySelector('#place').textContent)&&/68/.test(t)&&/F/.test(t)||'The temperature shows: '+(t||'nothing')`],['The button switches to 20°C, and back',`const t=document.querySelector('#temp'),b=document.querySelector('#unit');b.click();await wait(10);const c=t.textContent;b.click();await wait(10);return /20/.test(c)&&/C/.test(c)&&/68/.test(t.textContent)||'After switching it shows: '+(c||'nothing')`],['Oslo looks cold, and Tokyo doesn’t',`await __search('Oslo');const cold=document.body.classList.contains('cold');await __search('Tokyo');return cold&&!document.body.classList.contains('cold')`],['An unknown place shows "Place not found"',`await __search('Nowhere');const m=document.querySelector('#message').textContent;return /place not found/i.test(m)||'The message shows: '+(m||'nothing')`],['The message goes away after a good search',`await __search('Nowhere');const before=document.querySelector('#message').textContent;await __search('Oslo');return !!before&&!document.querySelector('#message').textContent.trim()`]],
@@ -555,4 +556,5 @@ function analyzeArray(numbers) {
  question:'caesarCipher might use a helper that shifts one letter. Should you test that helper directly?',answer:'Usually not. Test the function other code uses. If the helper is wrong, those tests fail too, and you stay free to rewrite the helper without changing any tests.'}
 ];
 webLessons.find(l=>l.task.page).task.setup+=`const __search=async name=>{document.querySelector('#search').value=name;document.querySelector('form').requestSubmit();await new Promise(r=>setTimeout(r,20))};`;
+webLessons.push(...reactLessons);
 export const solutionFiles=l=>typeof l.task.solution==='string'?{...l.task.files,[Object.keys(l.task.files)[0]]:l.task.solution}:l.task.solution;

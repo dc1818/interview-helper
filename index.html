@@ -25,7 +25,7 @@
     <section class="view active" id="view-today"><div id="homeRoot"><p role="status">Getting your day ready. If this stays here, reload the page.</p></div></section>
 
     <section class="view" id="view-schedule">
-      <div class="page-head"><div><h1>Schedule</h1><p>Odin: Tuesday, Thursday and Saturday. Monday, Wednesday and Friday: LeetCode, JS Den and CS50P Python. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
+      <div class="page-head"><div><h1>Schedule</h1><p>Web development every study day: React on Monday, Wednesday and Friday, the rest on Tuesday, Thursday and Saturday. LeetCode and CS50P Python on Monday, Wednesday and Friday. Lessons stay in sequence; unfinished lessons remain selected until you mark them complete.</p></div><button class="button secondary" id="jumpCurrent">Jump to today</button></div>
       <div class="planner">
         <aside class="card week-panel"><strong>Learning tracks</strong><div class="week-grid" id="weekGrid"></div><p style="margin:9px 0 0;color:var(--muted);font-size:.74rem">Completion is stored on this device.</p></aside>
         <article class="card planner-main"><div class="week-title"><div><span class="badge" id="weekTag"></span><h2 id="weekTitle"></h2><p id="weekOutcome"></p></div><span class="time-label">13 hr total</span></div><div class="day-tabs" id="dayTabs"></div><div class="day-summary"><div><h3 id="dayTitle"></h3><p id="dayFocus"></p></div><span class="time-label" id="dayTime"></span></div><div class="task-list" id="taskList"></div></article>
@@ -142,7 +142,7 @@ function extraAssignment(kind){if(kind==="python"){const l=pythonLessons[cs50Sta
 const weekdays=[
   {
     "name": "Monday",
-    "focus": "Algorithms, JS Den and Python",
+    "focus": "Algorithms, React and Python",
     "minutes": 120,
     "tasks": [
       [
@@ -159,9 +159,9 @@ const weekdays=[
       ],
       [
         30,
-        "JS Den",
-        "Review the next question batch.",
-        "jsden"
+        "Web development",
+        "Next React lesson.",
+        "odin"
       ],
       [
         30,
@@ -192,7 +192,7 @@ const weekdays=[
   },
   {
     "name": "Wednesday",
-    "focus": "Algorithms, JS Den and Python",
+    "focus": "Algorithms, React and Python",
     "minutes": 120,
     "tasks": [
       [
@@ -209,9 +209,9 @@ const weekdays=[
       ],
       [
         30,
-        "JS Den",
-        "Review the next question batch.",
-        "jsden"
+        "Web development",
+        "Next React lesson.",
+        "odin"
       ],
       [
         30,
@@ -242,7 +242,7 @@ const weekdays=[
   },
   {
     "name": "Friday",
-    "focus": "Algorithms, JS Den and Python",
+    "focus": "Algorithms, React and Python",
     "minutes": 120,
     "tasks": [
       [
@@ -259,9 +259,9 @@ const weekdays=[
       ],
       [
         30,
-        "JS Den",
-        "Review the next question batch.",
-        "jsden"
+        "Web development",
+        "Next React lesson.",
+        "odin"
       ],
       [
         30,
@@ -373,7 +373,7 @@ const cards=[
  card("null-sql",12,"Data","Junior","datalemur","postgres","How does SQL NULL affect comparisons?","NULL represents unknown or missing, so ordinary comparisons produce unknown rather than true.","Use IS NULL or IS NOT NULL. Three-valued logic affects WHERE, joins and NOT IN behavior.","WHERE deleted_at=NULL matches nothing; use IS NULL.","NOT IN can surprise when its subquery contains NULL; NOT EXISTS is often safer.")
 ];
 const resources=[
-["JS Den Interview Prep","Question bank","Software","Scheduled Monday, Wednesday and Friday: verified question links and personal review notes.","jsden"],
+["JS Den Interview Prep","Question bank","Software","Optional: question links for extra interview practice.","jsden"],
 ["CS50P Python","Course","Software","Lessons and checked programming problems in CS50’s coding environment.","pythonFiles"],
 ["CS50P File I/O","Course","Data","File and CSV lessons with programming problem sets.","pythonData"],
 ["CS50 coding environment","Technical reference","Software","Preconfigured browser workspace for CS50P and check50.","pythonVenv"],
@@ -414,6 +414,8 @@ function allCards(){return cards.concat(custom)}function stateFor(c){return srs[
 function localDate(now=new Date()){return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-")}
 function studyTasks(){const out=[];for(let w=1;w<=12;w++)for(let d=0;d<6;d++)weekdays[d].tasks.forEach((t,i)=>out.push({w,d,i,id:key(w,d,i),minutes:t[0]}));return out}
 function currentLesson(){return odinLessons.findIndex((l,i)=>!odinState.done[i])}
+// React (stage 1) on Monday, Wednesday and Friday, everything else on the other days. When one runs out, the other fills in.
+function webLesson(d){const react=[0,2,4].includes(d),i=odinLessons.findIndex((l,i)=>!odinState.done[i]&&(l.stage===1)===react);return i<0?currentLesson():i}
 function position(now=new Date()){const idx=currentLesson();return{week:idx<0?12:odinLessons[idx].stage+1,day:(now.getDay()+6)%7,started:true}}
 function persistOdin(){localStorage.setItem(odinKey,JSON.stringify(odinState));renderPlanner();renderToday();renderAllProgress()}
 function reviewPool(){const stage=position().week-1,ids=odinStages.slice(0,stage+1).flatMap(x=>x[4].split(" "));return allCards().filter(c=>ids.includes(c.id)||c.category==="Algorithms"||c.category==="Personal"||c.level==="Personal")}
@@ -446,7 +448,7 @@ const codingSets=[
 ["Valid Palindrome","Maximum Depth of Binary Tree","House Robber"]
 ];
 
-function assignment(w,d,i){const t=weekdays[d].tasks[i],kind=t[3],idx=currentLesson(),l=idx<0?null:odinLessons[idx];if(kind==="python"||kind==="jsden")return extraAssignment(kind);if(kind==="odin")return{title:l?"Odin: "+l.title:"Odin track complete",steps:l?["Open the "+["Databases","NodeJS","React","JavaScript"].find(n=>l.url.includes(n.toLowerCase()))+" course link and select the exact lesson “"+l.title+"”.","Complete its Assignment and Knowledge Check. For projects, work on the next unfinished requirement." ]:["Polish your strongest project or revisit a weak topic."],done:"Complete the lesson assignment and knowledge checks before marking it complete.",url:l?l.url:null,kind,finished:!l};
+function assignment(w,d,i){const t=weekdays[d].tasks[i],kind=t[3],idx=webLesson(d),l=idx<0?null:odinLessons[idx];if(kind==="python"||kind==="jsden")return extraAssignment(kind);if(kind==="odin")return{title:l?"Odin: "+l.title:"Odin track complete",steps:l?["Open the "+["Databases","NodeJS","React","JavaScript"].find(n=>l.url.includes(n.toLowerCase()))+" course link and select the exact lesson “"+l.title+"”.","Complete its Assignment and Knowledge Check. For projects, work on the next unfinished requirement." ]:["Polish your strongest project or revisit a weak topic."],done:"Complete the lesson assignment and knowledge checks before marking it complete.",url:l?l.url:null,kind,finished:!l};
 if(kind==="srs")return{title:"Flashcards: answer aloud",steps:["Answer due cards aloud, then reveal and rate your recall.","Review up to five new cards. Stop when the allotted time is up."],done:"Finish the queue or use the allotted time.",kind};
 if(kind==="notes")return{title:"Save your stopping point + one useful card",steps:["Write the exact Odin section, exercise or bug to resume.","If you learned a concept you could not explain, add one short question and a verified answer to Flashcards. Include its lesson URL in your answer.","If nothing new needs a card, test an edge case and record the result."],done:"Save a resume note and, when useful, one personal flashcard.",kind};
 const n=Number(localStorage.getItem("interview-helper-code-next-v1")||0),flat=codingSets.flat(),name=flat[n%flat.length];return{title:(d===5?"Timed practice: ":"LeetCode: ")+name,steps:["Open the search result with the exact title “"+name+"”. Use Python. Solve locally if you prefer not to sign in.",d===5?"Set a 25-minute timer, then spend five minutes recording the result.":"Spend 30 minutes attempting the problem without solutions, then 15 minutes testing and explaining complexity.","If you are stuck, record a useful hint and resume this same problem next time. Advance only when you have reviewed the attempt and understand the approach."],done:"Save code, test cases, complexity and one recognition cue.",url:"https://leetcode.com/problemset/?search="+encodeURIComponent(name),kind:"code"};
@@ -456,7 +458,7 @@ function openLegacyAssignment(w,d,i){const openedDate=localDate(),a=assignment(w
 if(a.questionLinks)a.questionLinks.forEach(q=>link(q.title,q.url));
 const actions=add("div","");actions.className="lesson-actions";
 if(a.kind==="srs"){const b=document.createElement("button");b.textContent="Review aloud";actions.append(b);b.className="button";b.onclick=()=>{document.getElementById("lessonDialog").close();document.getElementById("deckFilter").value="due";go("flashcards")};}
-if(!a.finished&&isToday&&!completed[blockId]){const done=add("button",a.kind==="srs"?"Mark review session complete":a.kind==="code"?"Mark problem complete":a.kind==="jsden"?"Mark question batch complete":"Mark lesson complete");done.className="button";actions.append(done);done.onclick=()=>{if(localDate()!==openedDate||completed[blockId]){document.getElementById("lessonDialog").close();renderToday();return}if(a.kind==="odin"){const idx=currentLesson();if(idx>=0){odinState.done[idx]=true;persistOdin()}}else if(a.kind==="python"){cs50State.index=Math.min(pythonLessons.length,cs50State.index+1);saveCS50()}else if(a.kind==="jsden"){extraState.jsden=Math.min(jsdenQuestions.length,extraState.jsden+3);saveExtra()}else if(a.kind==="code"){localStorage.setItem("interview-helper-code-next-v1",String(Number(localStorage.getItem("interview-helper-code-next-v1")||0)+1))}completed[blockId]=true;completionTitles[blockId]=a.title;localStorage.setItem("interview-helper-completion-titles-v1",JSON.stringify(completionTitles));localStorage.setItem(progressKey,JSON.stringify(completed));document.getElementById("lessonDialog").close();renderToday();renderScheduleTasks();renderAllProgress();toast("Marked complete.")};}if(!isToday)add("p","Schedule preview. This block will appear on Today on its scheduled day.");document.getElementById("lessonDialog").showModal()}
+if(!a.finished&&isToday&&!completed[blockId]){const done=add("button",a.kind==="srs"?"Mark review session complete":a.kind==="code"?"Mark problem complete":a.kind==="jsden"?"Mark question batch complete":"Mark lesson complete");done.className="button";actions.append(done);done.onclick=()=>{if(localDate()!==openedDate||completed[blockId]){document.getElementById("lessonDialog").close();renderToday();return}if(a.kind==="odin"){const idx=webLesson(d);if(idx>=0){odinState.done[idx]=true;persistOdin()}}else if(a.kind==="python"){cs50State.index=Math.min(pythonLessons.length,cs50State.index+1);saveCS50()}else if(a.kind==="jsden"){extraState.jsden=Math.min(jsdenQuestions.length,extraState.jsden+3);saveExtra()}else if(a.kind==="code"){localStorage.setItem("interview-helper-code-next-v1",String(Number(localStorage.getItem("interview-helper-code-next-v1")||0)+1))}completed[blockId]=true;completionTitles[blockId]=a.title;localStorage.setItem("interview-helper-completion-titles-v1",JSON.stringify(completionTitles));localStorage.setItem(progressKey,JSON.stringify(completed));document.getElementById("lessonDialog").close();renderToday();renderScheduleTasks();renderAllProgress();toast("Marked complete.")};}if(!isToday)add("p","Schedule preview. This block will appear on Today on its scheduled day.");document.getElementById("lessonDialog").showModal()}
 
 function taskList(target,w,d,only=null,append=false,idOverride=null){if(!append)target.replaceChildren();weekdays[d].tasks.forEach((t,i)=>{if(only!==null&&i!==only)return;const row=document.createElement("div");row.className="task";if(!t[0]){row.textContent="Rest. Unfinished lessons wait.";target.append(row);return}const a=assignment(w,d,i),finishedToday=!!(idOverride&&completed[idOverride]);const time=document.createElement("span");time.className="task-time";time.textContent=t[0]+" min";const copy=document.createElement("div"),title=document.createElement("div"),note=document.createElement("div");title.className="task-name";title.textContent=finishedToday?(completionTitles[idOverride]||({odin:"Odin: Full Stack JavaScript",python:"CS50P",jsden:"JS Den",code:"LeetCode",srs:"Flashcards"}[a.kind])):a.title;note.className="task-note";note.textContent=finishedToday?"Completed today. The next item waits for this track’s next scheduled day.":a.finished?"Selected track complete.":a.steps[0];copy.append(title,note);const b=document.createElement(finishedToday||a.finished?"span":"button");b.className="task-link";b.textContent=finishedToday?"✓ Complete":a.finished?"Track complete":"View assignment";if(!finishedToday&&!a.finished)b.onclick=()=>openAssignment(w,d,i);row.style.gridTemplateColumns="52px minmax(0,1fr) auto";row.append(time,copy,b);target.append(row)})}
 function dashboardLessons(now=new Date()){

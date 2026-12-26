@@ -4,8 +4,8 @@ import * as wanikani from './wanikani.js';
 import * as japanese from './japanese.js';
 import * as web from './web-lessons.js';
 const key='interview-helper-home-v1',green='#3a9d70';
-const names={code:['Algorithms','アルゴリズム','AL',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],jsden:['JavaScript','ジャバスクリプト','JS',green],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
-const order=['code','math','python','jsden','odin','rust'];
+const names={code:['Algorithms','アルゴリズム','AL',green],math:['Discrete math','離散数学','DM','#f0b400'],python:['Python','パイソン','PY',green],odin:['Web development','ウェブ開発','WB',green],rust:['Rust','ラスト','RS',green]};
+const order=['code','math','python','odin','rust'];
 let at=null,shown='';
 const day=()=>{const s=read(key,null);return s?.date===localDate()?s:{date:localDate(),skipped:[],cards:false}};
 const change=f=>{const s=day();f(s);write(key,s)};
@@ -13,7 +13,7 @@ const resting=()=>new Date().getDay()===0;
 
 function lessonStop(t){
   const a=t.assignment,[name,ja,code,color]=names[a.kind]||['Practice','練習','PR',green],timed=/^Timed practice: /.test(a.title);
-  const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |JS Den: |Timed practice: )/,'');
+  const title=(t.complete?completionTitles[t.id]||name:a.title).replace(/^(Odin: |CS50P: |LeetCode: |Timed practice: )/,'');
   const parts=a.kind!=='code'?[]:timed?[['Solve it with a timer','25 min'],['Write down how it went','5 min']]:[['Try it on your own','30 min'],['Test it and explain it','15 min']];
   return{id:a.kind,name,ja,code,color,time:t.minutes+' min',what:title.replace(/[^.?!]$/,'$&.'),parts,action:'Start',done:t.complete||!!a.finished,link:a.kind==='odin'?['See all web development lessons',web.openList]:null,start:()=>t.open?t.open():openAssignment(t.w,t.d,t.i)};
 }

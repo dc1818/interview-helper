@@ -1,7 +1,7 @@
 // Web development lessons: learn it, write it, say it. Content is in web-lessons-data.js.
 import {read,write,esc,$} from './study-store.js';
 import {webLessons,solutionFiles} from './web-lessons-data.js';
-import {program,pageDocument,readResults} from './lesson-runner.js';
+import {program,pageDocument,readResults,reactDocument,compileReact,babelFile} from './lesson-runner.js';
 const key='interview-helper-web-lessons-v1';let saved=read(key,{});
 const section=document.createElement('section');section.className='view';section.id='view-lesson';section.innerHTML='<div id="lessonRoot"></div>';$('mainContent').append(section);
 const root=$('lessonRoot'),save=()=>write(key,saved);
@@ -30,9 +30,9 @@ function step(s,i){
   const show=()=>{
     shell(`<div class="narrow"><p class="mute">${i+1} of ${n}</p><p class="lesson-say">${inline(s.say)}</p>${s.code?`<pre class="lesson-code">${esc(s.code)}</pre>`:''}
     <h2 style="margin:24px 0 14px">${esc(s.ask||'What does this print?')}</h2><div class="stack" role="group" aria-label="Answers">${s.options.map((o,j)=>`<button class="button secondary choice ${chosen===null?'':j===s.answer?'right':j===chosen?'wrong':''}" data-answer="${j}" ${chosen===null?'':'disabled'}>${esc(o)}</button>`).join('')}</div>
-    <div role="status">${chosen===null?'':`<p class="soft" style="margin:20px 0"><b>${chosen===s.answer?'Yes.':'Not quite.'}</b> ${inline(s.because)}</p>`}</div>
+    <div role="status">${chosen===null?'':`<p class="soft" style="margin:20px 0"><b>${chosen===s.answer?'Yes.':'Not quite.'}</b> ${inline(s.because)}</p>`}</div>${s.react&&chosen!==null?'<p class="mute" style="margin:0">Try it yourself:</p><div id="lessonPage" class="small-page"></div>':''}
     <div class="row" style="margin-top:20px">${chosen!==null?`<button class="button go" id="lessonNext">${i+1<n?'Next':'Now write it'}</button>`:''}${i?'<button class="button secondary" id="lessonBack">Back</button>':''}${chosen===null?'<button class="text-link" id="lessonSkip">I know this. Go to the exercise</button>':''}</div></div>`);
-    root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.answer);show();$('lessonNext').focus()});
+    root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{chosen=Number(b.dataset.answer);show();$('lessonNext').focus();if(s.react)runPage({react:true,checks:[]},{'App.jsx':s.code}).then(x=>{if(x.error&&$('lessonPage'))$('lessonPage').textContent=x.error})});
     if($('lessonNext'))$('lessonNext').onclick=()=>jump(i+1);if($('lessonBack'))$('lessonBack').onclick=()=>jump(i-1);if($('lessonSkip'))$('lessonSkip').onclick=()=>jump(n);
   };show();
 }
@@ -70,14 +70,21 @@ function runCode(code){return new Promise(resolve=>{
   const timer=setTimeout(()=>end({error:'Stopped after 8 seconds. Look for a loop that never ends, or a promise that never finishes.'}),8000);
   stopRunning=()=>end({});addEventListener('message',hear);document.body.append(frame);
 })}
-function runPage(t,files){return new Promise(resolve=>{
+let babel;
+const loadBabel=()=>babel??=new Promise((ok,no)=>{const s=document.createElement('script');[s.src,s.integrity]=babelFile;s.crossOrigin='anonymous';s.onload=()=>ok(window.Babel);s.onerror=()=>{babel=null;s.remove();no(Error('The React tools could not be loaded. Check your internet connection and try again.'))};document.head.append(s)});
+async function runPage(t,files){
+  if(!t.react)return framePage(checks=>pageDocument({...t,checks},files),t);
+  try{const compiled=compileReact(await loadBabel(),files['App.jsx']),parts=[...files['App.jsx'].matchAll(/export\s+(?:function|const|class)\s+(\w+)/g)].map(m=>m[1]);return await framePage(checks=>reactDocument({...t,parts,checks},compiled),t)}
+  catch(e){return{error:String(e.message).replace(/^\/?App\.jsx: /,'')}}
+}
+function framePage(document_,t){return new Promise(resolve=>{
   const make=()=>{const f=document.createElement('iframe');f.title='Your page';f.sandbox='allow-scripts allow-forms';return f},frame=make();
   const end=r=>{clearTimeout(timer);removeEventListener('message',hear);stopRunning=null;resolve(r)};
   const hear=e=>{if(e.source!==frame.contentWindow||e.data.type!=='lesson-page')return;
     // Show a fresh copy to play with, without what the checks typed.
-    const fresh=make();fresh.srcdoc=pageDocument({...t,checks:[]},files);frame.replaceWith(fresh);end({error:e.data.error,results:e.data.results})};
-  const timer=setTimeout(()=>{frame.remove();end({error:'Stopped after 8 seconds. Look for a loop that never ends.'})},8000);
-  stopRunning=()=>end({});addEventListener('message',hear);frame.srcdoc=pageDocument(t,files);$('lessonPage').replaceChildren(frame);
+    const fresh=make();if(t.checks.length){fresh.srcdoc=document_([]);frame.replaceWith(fresh)};end({error:e.data.error,results:e.data.results})};
+  const timer=setTimeout(()=>{frame.remove();end({error:'Stopped after 8 seconds. Look for a loop that never ends.'})},t.react?20000:8000);
+  stopRunning=()=>end({});addEventListener('message',hear);const place=$('lessonPage');if(!place)return end({});frame.srcdoc=document_(t.checks);place.replaceChildren(frame);
 })}
 
 function say(){
@@ -103,7 +110,7 @@ function notWritten(title,done){
 /** Every lesson in order. Ticking one says you already know it; the day's lesson is the first without a tick. */
 export function openList(){
   leave();go('lesson');now=null;
-  root.innerHTML=`<h1>Web development</h1><p>Tick anything you already know. Your next lesson is the first one without a tick.</p>${odinStages.map((s,i)=>`<h2 style="margin:28px 0 6px">${esc(s[0])}</h2><div class="list web-list">${odinLessons.map((l,j)=>l.stage!==i?'':`<div><label class="row"><input type="checkbox" data-know="${j}" ${odinState.done[j]?'checked':''}> <span>${esc(l.title)}</span></label>${hasLesson(l.title)?`<button class="button secondary small" data-open="${j}">Open</button>`:'<span class="mute small-text">Not written yet</span>'}</div>`).join('')}</div>`).join('')}`;
+  root.innerHTML=`<h1>Web development</h1><p>Tick anything you already know. Each day opens the first lesson without a tick: React on Monday, Wednesday and Friday, and the others on Tuesday, Thursday and Saturday.</p>${odinStages.map((s,i)=>`<h2 style="margin:28px 0 6px">${esc(s[0])}</h2><div class="list web-list">${odinLessons.map((l,j)=>l.stage!==i?'':`<div><label class="row"><input type="checkbox" data-know="${j}" ${odinState.done[j]?'checked':''}> <span>${esc(l.title)}</span></label>${hasLesson(l.title)?`<button class="button secondary small" data-open="${j}">Open</button>`:'<span class="mute small-text">Not written yet</span>'}</div>`).join('')}</div>`).join('')}`;
   root.querySelectorAll('[data-know]').forEach(b=>b.onchange=()=>{odinState.done[b.dataset.know]=b.checked;persistOdin()});
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openLesson(odinLessons[b.dataset.open].title,()=>{odinState.done[b.dataset.open]=true;persistOdin();toast('Lesson finished.');openList()}));
   window.scrollTo({top:0});

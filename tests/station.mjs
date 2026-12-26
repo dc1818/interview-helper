@@ -28,7 +28,7 @@ try{
   await page.clock.setFixedTime(new Date('2026-10-23T15:00:00Z'));await page.goto(base);await ready();
   // Home: real stops, no invented ones, before anything is connected.
   assert.equal(await page.locator('.sign h1').innerText(),'WaniKani');assert.equal(await page.locator('#homeStart').innerText(),'Connect');
-  const ids=()=>page.locator('[data-stop]').evaluateAll(x=>x.map(b=>b.dataset.stop));assert.deepEqual(await ids(),['wanikani','code','math','python','jsden','rust','cards','japanese']);
+  const ids=()=>page.locator('[data-stop]').evaluateAll(x=>x.map(b=>b.dataset.stop));assert.deepEqual(await ids(),['wanikani','code','math','python','odin','rust','cards','japanese']);
   await sizes('home');
   await page.click('#homeSkip');assert.equal(await page.locator('.sign h1').innerText(),'Algorithms');await page.reload();await ready();assert.equal(await page.locator('.sign h1').innerText(),'Algorithms','skipped stops stay skipped today');
   assert.equal(await page.getByText('Everything else').count(),0);await page.click('[data-stop=math]');await page.click('#homeStart');await page.locator('#mathPDF').waitFor({state:'attached'});await page.click('#backDashboard');
